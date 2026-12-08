@@ -1,0 +1,1 @@
+{ "name": "shop", "private": true, "packageManager": "pnpm@12.23.0", "devDependencies": { "turbo": "2.11.0", "typescript": "6.0.3", "eslint": "10.0.0", "prettier": "3.0.0" } }

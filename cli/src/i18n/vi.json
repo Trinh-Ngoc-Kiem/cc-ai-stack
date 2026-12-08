@@ -48,5 +48,16 @@
   "scaffold.later": "Đã khai báo nhưng chưa sinh (thêm thành task)",
   "scaffold.node": "Node {version} quá cũ cho generator. Dùng 22.22.3+, 24.15+ hoặc 26+.",
   "scaffold.noCommands": "CLAUDE.md không còn dòng \"Lệnh\" mẫu; hãy tự thêm lệnh của dự án vào đó.",
-  "scaffold.next": "Tiếp theo: chép .env.example thành .env, rồi pnpm install && pnpm db:up && pnpm lint && pnpm test && pnpm build"
+  "scaffold.next": "Tiếp theo: chép .env.example thành .env, rồi pnpm install && pnpm db:up && pnpm lint && pnpm test && pnpm build",
+  "detect.field": "Trường",
+  "detect.value": "Giá trị",
+  "detect.confidence": "Độ tin cậy",
+  "detect.evidence": "Bằng chứng",
+  "detect.apps": "Ứng dụng",
+  "detect.agents": "Cấu hình AI agent đang có",
+  "detect.warnings": "Cảnh báo",
+  "detect.warn.broken": "Không đọc được {path}; đã bỏ qua.",
+  "detect.warn.conflict": "Dấu hiệu mâu thuẫn ở {field}: {values}.",
+  "detect.warn.env": "File môi trường đang được commit vào git: {files}. Hãy kiểm tra secret.",
+  "detect.warn.truncated": "Repo lớn: chỉ quét được một phần."
 }

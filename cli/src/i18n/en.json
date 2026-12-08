@@ -48,5 +48,16 @@
   "scaffold.later": "Declared but not generated (add them as tasks)",
   "scaffold.node": "Node {version} is too old for the generators. Use 22.22.3+, 24.15+ or 26+.",
   "scaffold.noCommands": "CLAUDE.md has no \"Commands\" placeholder; add the project commands there yourself.",
-  "scaffold.next": "Next: copy .env.example to .env, then pnpm install && pnpm db:up && pnpm lint && pnpm test && pnpm build"
+  "scaffold.next": "Next: copy .env.example to .env, then pnpm install && pnpm db:up && pnpm lint && pnpm test && pnpm build",
+  "detect.field": "Field",
+  "detect.value": "Value",
+  "detect.confidence": "Confidence",
+  "detect.evidence": "Evidence",
+  "detect.apps": "Apps",
+  "detect.agents": "Existing agent configuration",
+  "detect.warnings": "Warnings",
+  "detect.warn.broken": "Cannot parse {path}; it was ignored.",
+  "detect.warn.conflict": "Conflicting signals for {field}: {values}.",
+  "detect.warn.env": "Environment files are committed to git: {files}. Check them for secrets.",
+  "detect.warn.truncated": "The repository is large: only part of it was scanned."
 }

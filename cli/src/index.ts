@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { formatReport, runDoctor } from './commands/doctor';
+import { detectCommand } from './commands/detect';
 import { init } from './commands/init';
 import { scaffold } from './commands/scaffold';
 import { detectLang } from './i18n/i18n';
@@ -19,6 +20,8 @@ Commands:
     --force                 Add missing files to a non-empty directory
   scaffold [--dir <path>] Generate the base code for a recommended stack
     --dry-run               Only list what would run
+  detect [dir]            Show the stack of an existing project (writes nothing)
+    --json                  Machine-readable output
   doctor [--dir <path>]   Check the tools a project needs
 
 Options:
@@ -40,6 +43,7 @@ async function main(argv: string[]): Promise<number> {
       yes: { type: 'boolean', short: 'y' },
       force: { type: 'boolean' },
       'dry-run': { type: 'boolean' },
+      json: { type: 'boolean' },
     },
   });
 
@@ -53,6 +57,9 @@ async function main(argv: string[]): Promise<number> {
   }
   if (positionals[0] === 'init' && positionals.length <= 2) {
     return init({ ...values, dir: positionals[1] });
+  }
+  if (positionals[0] === 'detect' && positionals.length <= 2) {
+    return detectCommand({ dir: positionals[1] ?? values.dir, json: values.json, lang: values.lang });
   }
   if (positionals[0] === 'scaffold' && positionals.length === 1) {
     return scaffold({ dir: values.dir, dryRun: values['dry-run'], lang: values.lang });

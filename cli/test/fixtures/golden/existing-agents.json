@@ -1,0 +1,280 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "name": "existing-agents",
+    "origin": "adopt",
+    "type": "frontend",
+    "layout": {
+      "kind": "polyrepo",
+      "tool": "none",
+      "packageManager": "yarn"
+    },
+    "language": "typescript",
+    "backend": {
+      "framework": "none",
+      "api": [
+        "none"
+      ]
+    },
+    "frontend": {
+      "framework": "react-vite",
+      "ui": [
+        "none"
+      ],
+      "state": [
+        "none"
+      ]
+    },
+    "mobile": "none",
+    "data": {
+      "db": "auto",
+      "orm": "auto",
+      "cache": "none",
+      "queue": "none",
+      "search": "none",
+      "storage": "none"
+    },
+    "auth": "auto",
+    "aiFeatures": "none",
+    "infra": {
+      "target": "auto",
+      "iac": "none",
+      "envs": [
+        "dev",
+        "prod"
+      ],
+      "observability": "none"
+    },
+    "workflow": {
+      "git": "auto",
+      "ci": "none",
+      "tasks": "auto",
+      "unit": "none",
+      "e2e": "none",
+      "coverage": 80,
+      "lint": "none",
+      "loadTest": "none",
+      "commitHooks": "none",
+      "dependencyBot": "none"
+    },
+    "ai": {
+      "agents": [
+        "claude-code",
+        "cursor"
+      ],
+      "lang": "en"
+    },
+    "notes": {}
+  },
+  "fields": {
+    "ai.agents": {
+      "value": [
+        "claude-code",
+        "cursor"
+      ],
+      "confidence": "high",
+      "evidence": [
+        ".claude/settings.json",
+        ".cursorrules",
+        "AGENTS.md",
+        "CLAUDE.md"
+      ]
+    },
+    "aiFeatures": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "auth": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "backend.api": {
+      "value": [
+        "none"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "backend.framework": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.cache": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.db": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "data.orm": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "data.queue": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.search": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.storage": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "frontend.framework": {
+      "value": "react-vite",
+      "confidence": "high",
+      "evidence": [
+        "package.json: react + vite"
+      ]
+    },
+    "frontend.state": {
+      "value": [
+        "none"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "frontend.ui": {
+      "value": [
+        "none"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "infra.envs": {
+      "value": [
+        "dev",
+        "prod"
+      ],
+      "confidence": "low",
+      "evidence": []
+    },
+    "infra.iac": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "infra.observability": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "infra.target": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "language": {
+      "value": "typescript",
+      "confidence": "high",
+      "evidence": [
+        "package.json"
+      ]
+    },
+    "layout.kind": {
+      "value": "polyrepo",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "layout.packageManager": {
+      "value": "yarn",
+      "confidence": "high",
+      "evidence": [
+        "yarn.lock"
+      ]
+    },
+    "layout.tool": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "mobile": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "type": {
+      "value": "frontend",
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.ci": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.commitHooks": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.coverage": {
+      "value": 80,
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.dependencyBot": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.e2e": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.git": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.lint": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.loadTest": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.tasks": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.unit": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    }
+  },
+  "apps": [
+    {
+      "path": ".",
+      "language": "typescript",
+      "frameworks": [
+        "react-vite"
+      ]
+    }
+  ],
+  "existingAgents": [
+    ".claude/settings.json",
+    ".cursorrules",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "warnings": []
+}

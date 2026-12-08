@@ -1,0 +1,1 @@
+{ "name": "legacy", "scripts": { "start": "node index.js", "test": "echo \"Error: no test specified\" && exit 1" }, "dependencies": { "express": "5.0.0", "mongoose": "8.0.0" } }
