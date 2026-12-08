@@ -4,9 +4,29 @@
 [Claude Code](https://claude.com/claude-code). It guides each task through analysis, planning, tests,
 implementation, review and deployment, with human approval at the decisions that matter.
 
-> **Status: pre-alpha.** What you can use today is the **Claude Code plugin** `cc`.
-> The `cc-ai-stack` command-line tool in this npm package is **not implemented yet**: this release
-> only reserves the name and documents the project.
+> **Status: pre-alpha.** `init` **only writes configuration** (project manifest, agent rules, doc
+> templates, git). It does not generate application code yet: scaffolding arrives in `0.2.0`.
+
+## Set up a project
+
+Requires Node.js 20.12 or later and Git.
+
+```bash
+npx cc-ai-stack@latest init my-app                              # answer questions
+npx cc-ai-stack@latest init my-app --preset nest-next-pg --yes  # no questions
+npx cc-ai-stack@latest doctor                                   # check the tools you need
+```
+
+| Option | Effect |
+|---|---|
+| `--preset <name>` | `nest-next-pg` or `nest-react-pg` |
+| `--config <file>` | Use an existing `project.yaml` |
+| `--yes` | Do not ask anything |
+| `--force` | Add missing files to a non-empty directory; nothing is overwritten |
+| `--lang <en\|vi>` | Language of the questions and documents (default: from the locale) |
+
+`init` creates `.claude-stack/project.yaml`, `CLAUDE.md` (plus `AGENTS.md` for other agents),
+`.claude/`, `docs/` templates, `.gitignore`, `.editorconfig` and a first commit.
 
 ## Install the plugin
 
@@ -24,7 +44,7 @@ claude plugin marketplace add Trinh-Ngoc-Kiem/cc-ai-stack
 claude plugin install cc@cc-ai-stack
 ```
 
-Start a new Claude Code session afterwards. There is no need to `npm install` this package.
+Projects created by `init` already declare the plugin; Claude Code asks you to trust it on first use.
 
 ## Usage
 
@@ -92,7 +112,8 @@ A failing test reproduces the bug first, then the root cause is fixed.
 
 The following are planned and **not available yet**:
 
-- `npx cc-ai-stack init <dir>`: set up a new project by answering questions about stack and infrastructure
+- `/cc:kickoff`: requirements and architecture for a new project (next plugin release)
+- `cc-ai-stack scaffold`: generate the application code for the recommended stacks
 - `npx cc-ai-stack adopt`: add the workflow to an existing repository without touching application code
 - Project-level skills: discovery, architecture, infrastructure, scaffolding, backlog
 

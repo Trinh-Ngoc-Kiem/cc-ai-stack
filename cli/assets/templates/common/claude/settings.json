@@ -1,0 +1,8 @@
+{
+  "extraKnownMarketplaces": {
+    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+  },
+  "enabledPlugins": {
+    "cc@cc-ai-stack": true
+  }
+}
