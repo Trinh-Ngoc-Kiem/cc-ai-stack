@@ -2,9 +2,9 @@
 
 [Tiếng Việt](README.vi.md) · English
 
-> **Status: pre-alpha — under construction.** Available now: the **`cc` plugin** (`/cc:next` and the `/cc:dev-*` skills).
-> The CLI and everything marked _(planned)_ describe the target design and do not exist yet
-> (see [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
+> **Status: pre-alpha.** Available now: the CLI (`init`, `scaffold`, `doctor`) and the `cc` plugin (`/cc:kickoff`,
+> `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:next`, `/cc:dev-*`). Everything marked _(planned)_ describes the
+> target design and does not exist yet (see [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
 
 A toolkit of **skills, workflows, sub-agents and project templates** for running software projects with AI coding agents
 (primarily [Claude Code](https://claude.com/claude-code)) — from the first idea to production:
@@ -14,7 +14,7 @@ Discovery → Architecture & infra → Scaffold → Backlog → Plan → Code �
 ```
 
 - **One command** to start a new project, with questions about stack, infrastructure and task management.
-- **One command** to adopt an existing project, without touching your application code.
+- **One command** to adopt an existing project, without touching your application code. _(planned)_
 - **Next-step guidance** after every step: which model to use, when to `/clear`, which command to run next.
 - **Human approval gates** at the decisions that matter (requirements, architecture, plan, production deploy).
 - **Bilingual** (English / Tiếng Việt) CLI, templates and docs.
@@ -23,17 +23,17 @@ Discovery → Architecture & infra → Scaffold → Backlog → Plan → Code �
 
 | Tool | Needed for |
 |---|---|
-| Node.js ≥ 20 (+ pnpm via `corepack enable`) | CLI, TypeScript stacks |
+| Node.js ≥ 20.12 (`scaffold` and generated projects: 22.22.3+, 24.15+ or 26+), pnpm via `corepack enable` | CLI, TypeScript stacks |
 | Git | everything |
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) | AI steps (`/cc:*` commands) |
 | GitHub CLI `gh` (logged in) | creating repos, issues, PRs |
 | Docker + Docker Compose | local DB, tests, deploy (T1 stack) |
 
-Run `npx cc-ai-stack doctor` to check them. _(planned)_
+Run `npx cc-ai-stack doctor` to check them.
 
 ## Quick start
 
-### New project _(planned)_
+### New project
 
 ```bash
 npx cc-ai-stack@latest init my-app          # interactive questions (stack, infra, tasks, language…)
@@ -64,18 +64,19 @@ claude
 /plugin install cc@cc-ai-stack
 ```
 
-## CLI commands _(planned)_
+## CLI commands
 
 | Command | What it does |
 |---|---|
-| `init [dir]` | Ask questions → write `.claude-stack/project.yaml`, `CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/` → `git init` → install plugin |
+| `init [dir]` | Ask questions → write `.claude-stack/project.yaml`, `CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/` → `git init`; the plugin is declared in `.claude/settings.json` |
 | `init --preset <name> \| --config <file> \| --yes \| --lang vi\|en` | Non-interactive / preset / language |
-| `adopt [dir]` | Integrate into an existing repo. Flags: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
-| `detect [dir]` | Print the detected stack with evidence; writes nothing |
+| `adopt [dir]` _(planned)_ | Integrate into an existing repo. Flags: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
+| `detect [dir]` _(planned)_ | Print the detected stack with evidence; writes nothing |
+| `scaffold [--dry-run]` | Generate the base code for a recommended stack with pinned generators and tested overlays |
 | `doctor` | Check required tools and logins |
 | `add <module>` _(planned)_ | Add a module later (mobile, e2e, …) |
 | `update` _(planned)_ | Update templates/plugin; shows a diff and never overwrites your edits |
-| `remove` | Remove everything cc-ai-stack added (asks about files you changed) |
+| `remove` _(planned)_ | Remove everything cc-ai-stack added (asks about files you changed) |
 
 Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma).
 
@@ -84,12 +85,12 @@ Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` 
 | Command | Step | Suggested model |
 |---|---|---|
 | `/cc:next` | "What now?" — reads project state and prints the next step | any |
-| `/cc:kickoff` _(planned)_ | Orchestrates a new project: discovery → architecture → infra → scaffold → backlog | opus |
+| `/cc:kickoff` | Orchestrates a new project: discovery → architecture → infra → scaffold → backlog | opus |
 | `/cc:onboard` _(planned)_ | Existing project: architecture as-is, ADR-0000, test baseline, adoption report | opus |
-| `/cc:discovery` _(planned)_ | Idea → `docs/prd.md` + open questions | opus |
-| `/cc:architecture` _(planned)_ | PRD → options, ADRs, C4 diagram | opus |
+| `/cc:discovery` | Idea → `docs/prd.md` + open questions | opus |
+| `/cc:architecture` | PRD → options, ADRs, C4 diagram | opus |
 | `/cc:infra` _(planned)_ | Environments, hosting, CI/CD, observability, cost | opus |
-| `/cc:scaffold` _(planned)_ | Official generators + tested overlay (lint, test, Docker, CI) | sonnet |
+| `/cc:scaffold` | Official generators + tested overlay (lint, test, Docker, CI) | sonnet |
 | `/cc:backlog` _(planned)_ | Epics/stories/tasks sized S/M/L → GitHub Issues | opus |
 | `/cc:dev-workflow` | Per-task flow: size the task, route to the steps below | opus |
 | `/cc:dev-test-matrix` | Test-case matrix + ambiguities, for your approval | opus |
@@ -121,7 +122,7 @@ Every step ends with a block like this:
 |---|---|---|---|
 | `init` / `adopt` | `/cc:kickoff` / `/cc:onboard` | opus | new session |
 | PRD approved | `/cc:architecture` | opus | yes |
-| Infra approved | `/cc:scaffold` | sonnet | yes |
+| Architecture approved | `/cc:scaffold` | sonnet | yes |
 | Scaffold green | `/cc:backlog` | opus | yes |
 | Matrix + plan approved | `/cc:dev-implement` | **sonnet** | **yes** |
 | Implementation green | `/cc:dev-review` → PR | sonnet | no |
@@ -131,19 +132,21 @@ Every step ends with a block like this:
 Rule of thumb: **opus** for thinking and deciding (requirements, architecture, plans, reviews), **sonnet** for executing a
 clear plan. **`/clear` whenever the step's output is saved in `docs/`** — switch model at the same time.
 
-## What gets added to your project _(planned)_
+## What gets added to your project
 
 ```
 .claude-stack/project.yaml     # stack manifest — the single source of truth for all skills
 .claude-stack/managed.json     # files/blocks managed by cc-ai-stack (for update/remove)
 CLAUDE.md                      # project rules + "Project profile" (marked cc-ai-stack block)
 AGENTS.md                      # shared rules for Codex, Cursor, Gemini CLI, Copilot…
-.claude/settings.json          # plugin enabled at project scope, safety hooks
+.claude/settings.json          # plugin enabled at project scope (safety hooks _(planned)_)
 .claude/test-checklist.md      # case types that were missed before
 docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-matrix-*.md, runbook.md
 ```
 
-## Supported stacks _(planned)_
+## Supported stacks
+
+Only T1 has a tested overlay today. The T2 reference docs are _(planned)_; T2 and T3 are scaffolded AI-guided.
 
 | Tier | Meaning | Examples |
 |---|---|---|
@@ -154,20 +157,19 @@ docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-
 ## Repository layout
 
 ```
-cli/                 # npm package cc-ai-stack (init, adopt, detect, doctor, …)
-plugins/cc/          # Claude Code plugin: skills, agents, hooks
-plugins/cc-quality/  # (planned) security, perf, a11y
-plugins/stacks/      # stack packs (references + overlays)
-templates/           # project, docs, CI and infra templates (vi/en)
-presets/             # nest-next-pg.yaml, nest-react-pg.yaml, …
-evals/               # behaviour evals for skills
-scripts/             # validate.sh, validate.py
-docs/                # plan and design docs of this repo
+cli/                 # npm package cc-ai-stack
+  src/               # init, scaffold, doctor
+  assets/            # stack packs, presets, project templates (en/vi)
+plugins/cc/          # Claude Code plugin: skills and agents
+  evals/             # behaviour evals for skills
+scripts/             # validate.sh, validate.py, stacks-check.mjs
+docs/                # plans and design docs of this repo
 ```
 
 ## Development
 
 ```bash
+pnpm install && pnpm lint && pnpm test    # CLI
 python3 -m unittest discover -s scripts   # validator tests
 ./scripts/validate.sh                      # skill/plugin structure, links, secret scan (needs gitleaks)
 claude --plugin-dir plugins/cc             # try the plugin from your working copy
