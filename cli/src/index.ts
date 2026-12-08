@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { formatReport, runDoctor } from './commands/doctor';
+import { loadManifest, MANIFEST_PATH } from './manifest/io';
+
+const HELP = `Usage: cc-ai-stack <command> [options]
+
+Commands:
+  doctor [--dir <path>]   Check the tools a project needs
+
+Options:
+  -h, --help              Show this help
+  -v, --version           Show the version
+
+"init" and "scaffold" are not available yet. Use the Claude Code plugin for now:
+  claude plugin marketplace add Trinh-Ngoc-Kiem/cc-ai-stack
+  claude plugin install cc@cc-ai-stack`;
+
+async function main(argv: string[]): Promise<number> {
+  const [command] = argv;
+  if (command === 'init' || command === 'scaffold') {
+    throw new Error(`"${command}" is not available yet. See: cc-ai-stack --help`);
+  }
+
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
+      dir: { type: 'string' },
+    },
+  });
+
+  if (values.version) {
+    console.log((createRequire(import.meta.url)('../package.json') as { version: string }).version);
+    return 0;
+  }
+  if (values.help || positionals.length === 0) {
+    console.log(HELP);
+    return 0;
+  }
+  if (positionals[0] !== 'doctor' || positionals.length > 1) {
+    throw new Error(`Unknown command: ${positionals.join(' ')}. See: cc-ai-stack --help`);
+  }
+
+  const file = join(resolve(values.dir ?? '.'), MANIFEST_PATH);
+  const report = await runDoctor({ manifest: existsSync(file) ? loadManifest(file) : undefined });
+  console.log(formatReport(report));
+  return report.ok ? 0 : 1;
+}
+
+main(process.argv.slice(2)).then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: Error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  },
+);

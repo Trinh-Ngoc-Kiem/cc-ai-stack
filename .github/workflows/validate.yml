@@ -12,12 +12,12 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code@2.1.332
       - name: Install gitleaks
@@ -34,3 +34,25 @@ jobs:
         run: python3 -m unittest discover -s scripts
       - name: Validate
         run: REQUIRE_TOOLS=1 ./scripts/validate.sh
+
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      # The build tools need a newer Node, so check the minimum supported runtime on the built output.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20.12.0
+          package-manager-cache: false
+      - run: node cli/dist/index.js --help
+      - name: Doctor runs on the minimum Node version
+        run: node cli/dist/index.js doctor | grep -q "✔ node"

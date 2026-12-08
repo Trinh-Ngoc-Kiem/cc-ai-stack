@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 1 — CLI `init` + kickoff tối thiểu + stack pack T1
 
-- **Trạng thái:** Đã duyệt 2026-12-08, chờ lệnh triển khai M1
+- **Trạng thái:** Đã duyệt 2026-12-08; M1 xong (chờ merge PR), M2–M5 chưa làm
 - **Ngày tạo:** 2026-12-08
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b, 7 — giai đoạn 1, 8b)
 - **Cỡ task:** L → chia 5 mốc, mỗi mốc là một PR và một bản phát hành được
@@ -215,4 +215,35 @@ Rollback: mỗi mốc là một PR riêng; bản npm lỗi thì `npm deprecate` 
 
 ## 11. Kết quả triển khai
 
-_(Chưa triển khai.)_
+### M1 — Nền CLI (2026-12-08, nhánh `feat/phase1-m1-cli-foundation`)
+
+**Đã làm:** pnpm workspace; `cli/` TypeScript + `tsup` + ESLint + Vitest (bỏ `cli/bin/`); `doctor`; `catalog/ids.ts`; schema manifest + load/save; `fs/writer.ts` + `managed.json`; job CI `cli`, nâng `checkout`/`setup-node` lên v7.
+
+**Kiểm thử:**
+
+| Hạng mục | Kết quả |
+|---|---|
+| Round 1 — unit + integration (Vitest) | 50/50 pass (100%) |
+| Coverage `cli/src` (trừ `index.ts`, chỉ chạy qua tiến trình con) | lines 97,14%, branches 91,01% |
+| Typecheck, lint, `validate.sh`, test Python (10/10) | Pass |
+| Chạy thật `doctor` trên máy dev, và trên Node 20.12.0 | Pass |
+| Round 2, 3 (trình duyệt) | Không áp dụng: M1 không có giao diện web |
+| Chưa chạy | gitleaks ở local (chưa cài, CI chạy); job CI mới chỉ chạy khi mở PR |
+
+**Kiểm chứng mục 3.3** (Claude Code 2.1.332, config dir tạm): khoá đúng như dự kiến, template M2 dùng:
+
+```json
+{
+  "extraKnownMarketplaces": { "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } } },
+  "enabledPlugins": { "cc@cc-ai-stack": true }
+}
+```
+
+**Khác với plan / điểm cần chú ý:**
+
+- `execa` ghim 9.6.1 (bản 10 cần Node ≥ 22). `engines` là `>=20.12.0` (yêu cầu của `@clack/prompts`). Build/test cần Node ≥ 22.
+- TypeScript 6.0.3 (không phải 7: `typescript-eslint` chưa hỗ trợ); `typescript-eslint` 8.74.0 để không phải bỏ qua `minimumReleaseAge` của pnpm.
+- `packageManager` ghim `pnpm@12.23.0` (bản đang có trên máy dev).
+- Giá trị `other` được mô tả ở `notes.<đường.dẫn.trường>`. Thêm trường tuỳ chọn `data.search`, `workflow.loadTest/commitHooks/dependencyBot` (có trong bảng 4b nhưng thiếu ở ví dụ).
+- `doctor` mới có tiếng Anh; i18n làm ở M2. Chưa đặt version tối thiểu cho Docker Compose (máy dev là 2.3.3, khá cũ) → xét ở M4.
+- **M5 cần sửa:** `npx github:Trinh-Ngoc-Kiem/cc-ai-stack init` sẽ không chạy vì `package.json` gốc là private, không có `bin`. Pilot nên dùng gói npm hoặc `npm pack`.
