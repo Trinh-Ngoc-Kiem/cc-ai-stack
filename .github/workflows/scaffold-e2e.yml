@@ -9,6 +9,10 @@ on:
       - 'cli/assets/stacks/**'
       - 'cli/assets/presets/**'
       - 'cli/src/scaffold/**'
+      - 'cli/src/commands/scaffold.ts'
+      - 'cli/src/fs/writer.ts'
+      - 'cli/src/catalog/**'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/scaffold-e2e.yml'
   workflow_dispatch:
 
@@ -69,6 +73,7 @@ jobs:
         with:
           name: scaffold-${{ matrix.preset }}
           path: ${{ runner.temp }}/scaffold.log
+          if-no-files-found: ignore
 
   report:
     needs: scaffold
@@ -78,7 +83,9 @@ jobs:
     permissions:
       issues: write
     steps:
+      # A failure before the log exists leaves no artifact; the issue must still be filed.
       - uses: actions/download-artifact@v5
+        continue-on-error: true
         with:
           path: logs
       - env:
@@ -90,6 +97,7 @@ jobs:
           {
             echo "Run: $RUN_URL"
             for log in logs/*/scaffold.log; do
+              [ -f "$log" ] || continue
               printf '\n### %s\n\n```\n' "$(basename "$(dirname "$log")")"
               tail -n 60 "$log"
               printf '```\n'

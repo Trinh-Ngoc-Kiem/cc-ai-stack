@@ -6,6 +6,15 @@ try {
   // Optional: CI provides the variables directly.
 }
 
+// The tests write data and run migrations, so they refuse anything but a "_test" database.
+function testDatabaseUrl(): string {
+  const url = process.env.DATABASE_URL_TEST;
+  if (!url || !new URL(url).pathname.endsWith('_test')) {
+    throw new Error('DATABASE_URL_TEST must point to a database whose name ends with "_test"');
+  }
+  return url;
+}
+
 // Set E2E_BASE_URL to test an already running stack (for example docker compose).
 const external = process.env.E2E_BASE_URL;
 const WEB_PORT = 3100;
@@ -22,7 +31,7 @@ export default defineConfig({
         {
           command: 'pnpm --filter api db:deploy && pnpm --filter api start:prod',
           url: `http://localhost:${API_PORT}/api/health`,
-          env: { PORT: String(API_PORT), DATABASE_URL: process.env.DATABASE_URL_TEST ?? '' },
+          env: { PORT: String(API_PORT), DATABASE_URL: testDatabaseUrl() },
           reuseExistingServer: false,
         },
         {

@@ -104,6 +104,21 @@ describe('scaffold run', () => {
     expect(read(root, 'apps/api/prisma/schema.prisma')).toMatch(/importFileExtension\s*=\s*"js"/);
   });
 
+  // The apps are always packages "api" and "web"; the root must not share their name.
+  it.each(['api', 'web'])('renames the root package of a project called %s', async (name) => {
+    const root = tempDir();
+    const manifest = { ...preset(), name };
+    writeFiles(root, projectFiles(manifest));
+    await runScaffold(root, manifest, fakeGenerate);
+    expect(json(root, 'package.json').name).toBe(`${name}-root`);
+  });
+
+  it('guards the browser tests against a database that is not a test database', async () => {
+    const { root, manifest } = initialized();
+    await runScaffold(root, manifest, fakeGenerate);
+    expect(read(root, 'apps/web/playwright.config.ts')).toContain("endsWith('_test')");
+  });
+
   it.each([['en', 'Commands'], ['vi', 'Lệnh']] as const)('fills the commands into CLAUDE.md (%s)', async (lang, label) => {
     const { root, manifest } = initialized('nest-next-pg', lang);
     await runScaffold(root, manifest, fakeGenerate);

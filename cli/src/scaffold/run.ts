@@ -62,6 +62,8 @@ export async function runScaffold(root: string, manifest: Manifest, generate: Ge
 
     const values = {
       PROJECT_NAME: manifest.name,
+      // The apps are always "api" and "web", and pnpm filters by package name.
+      ROOT_PACKAGE: ['api', 'web'].includes(manifest.name) ? `${manifest.name}-root` : manifest.name,
       COVERAGE: String(manifest.workflow.coverage),
       PNPM_VERSION: versions().pnpm!,
       WEB_CONTAINER_PORT: manifest.frontend.framework === 'react-vite' ? '80' : '3000',

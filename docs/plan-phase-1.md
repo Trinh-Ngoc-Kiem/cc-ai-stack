@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 1 — CLI `init` + kickoff tối thiểu + stack pack T1
 
-- **Trạng thái:** Đã duyệt 2026-12-08; M1, M2 đã merge (PR #1, #2); M3 xong, chờ merge PR; M4, M5 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-08; M1–M3 đã merge (PR #1–#4); M4 xong, chờ merge PR; M5 chưa làm
 - **Ngày tạo:** 2026-12-08
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b, 7 — giai đoạn 1, 8b)
 - **Cỡ task:** L → chia 5 mốc, mỗi mốc là một PR và một bản phát hành được
@@ -300,3 +300,38 @@ Rollback: mỗi mốc là một PR riêng; bản npm lỗi thì `npm deprecate` 
 ### Đổi tên tài khoản GitHub (2026-12-08)
 
 Tài khoản `Trinh-Ngoc-Kiem` đổi thành `kiemtn-98`; mọi tham chiếu đã sửa theo (kể cả các ghi chép cũ trong plan). Tên cũ đang để trống: **không publish hay phát hành gì còn trỏ tới nó**, vì người khác có thể đăng ký lại và phục vụ plugin của họ. Bản npm 0.0.2 đã publish vẫn ghi tên cũ trong README và metadata → publish `0.1.0` để thay.
+
+### M4 — Scaffold T1 (2026-12-08, nhánh `feat/phase1-m4-scaffold`)
+
+**Đã làm:** lệnh `cc-ai-stack scaffold [--dry-run]` (sinh vào thư mục tạm, chỉ chép vào dự án khi mọi bước thành công); 8 stack pack trong `cli/assets/stacks/`; skill `scaffold`; job `scaffold-e2e.yml`; `pnpm stacks:check`; CLI `0.2.0`, plugin `0.3.0`.
+
+**Kiểm thử:**
+
+| Hạng mục | Kết quả |
+|---|---|
+| Round 1 — Vitest của CLI | 165/165 pass; coverage lines 96,7%, branches 88,5% |
+| Chạy thật ở máy dev, cả 2 preset: lint, typecheck, unit, build, e2e API, Playwright, Docker Compose, Playwright trên compose | Pass 2/2. Dự án sinh ra: 6 unit API, 4 unit web, 7 e2e API, 2 Playwright |
+| Round 2 — Claude in Chrome (preset Next.js, stack Docker) | Pass; chuỗi HTML hiển thị nguyên văn; lỗi console duy nhất của extension trình duyệt |
+| Round 3 — Playwright MCP (preset Next.js) | Tìm ra 1 bug (tràn ngang ở 320px), đã viết test tái hiện trong template rồi sửa. Preset React chỉ có Playwright tự động, chưa test thăm dò |
+| Eval A6 `scaffold` | 3/3 case đạt 100% (3 lần/case) sau khi sửa skill; 11 case cũ vẫn 100% |
+| Review độc lập (Opus) | 9 phát hiện: sửa 6, ghi nhận 2, bác 1 |
+
+**Bug tìm được khi chạy thật, đã sửa:** pnpm chặn build script; generator sinh `jest.config.ts` trùng; Prisma sinh import đuôi `.ts` khi build Docker; tràn màn hình hẹp.
+
+**Review: không sửa**
+
+- Ghi nhận: bước chép từ thư mục tạm vào dự án không nguyên tử (đĩa đầy giữa chừng thì phải dọn tay bằng git).
+- Ghi nhận: ngưỡng coverage của dự án sinh ra chỉ áp cho lines/statements; web chỉ đo `src/items/**`. Branches API đang ≈ 78% do nhánh của decorator.
+- Bác: thứ tự ngôn ngữ `--lang` > `LANG` > manifest giữ đúng như M2.
+
+**Khác với plan / điểm cần chú ý:**
+
+- NestJS 12 mặc định ESM + Vitest; dùng `--type cjs` để giữ Jest.
+- `versions.json` là một file chung thay vì mỗi pack một file.
+- Preset Next.js thêm TanStack Query (hai biến thể web dùng chung component).
+- Web gọi API cùng origin qua proxy, không bật CORS. Bỏ `cacheComponents` của `create-next-app`.
+- Chỉ hỗ trợ `type: fullstack`; `api`/`frontend` đơn lẻ đi đường AI dẫn dắt.
+- Dự án sinh ra cần `.env` (từ `.env.example`), đổi `POSTGRES_PASSWORD` trước khi đưa ra ngoài, và **phải commit `pnpm-lock.yaml`** (CI và Docker dùng `--frozen-lockfile`). Image API còn chứa devDependencies.
+- `scaffold` cần Node 22.22.3+ / 24.15+ / 26+. Docker Compose 2.3.3 treo `up --wait` khi container chết thay vì báo lỗi.
+- `ci.yml` của dự án sinh ra **chưa chạy trên GitHub** → kiểm ở pilot M5. `deploy.yml` là khung tắt.
+- Sau khi merge: publish npm `0.2.0` (skill `scaffold` gọi `npx cc-ai-stack@latest scaffold`), cập nhật plugin.

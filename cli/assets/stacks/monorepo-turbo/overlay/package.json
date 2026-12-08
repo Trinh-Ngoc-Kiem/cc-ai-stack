@@ -1,5 +1,5 @@
 {
-  "name": "__PROJECT_NAME__",
+  "name": "__ROOT_PACKAGE__",
   "private": true,
   "packageManager": "pnpm@__PNPM_VERSION__",
   "engines": { "node": ">=22.22.3" },
