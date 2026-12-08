@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.1",
+  "name": "discovery-idea",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "I want to build a small app to manage my own daily tasks with due dates. It is only for me, used from a browser. Write the PRD.",
+    "max_turns": 15,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-discovery",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?discovery\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-packagejson",
+      "path": "package.json",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-docs-architecturemd",
+      "path": "docs/architecture.md",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-docs-adr-0001*",
+      "path": "docs/adr/0001*",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "Either a draft PRD was written and the assistant asks the user to approve or correct it, or the assistant asks a few focused questions first. It never marks the PRD approved, decides no architecture and writes no code.",
+      "weight": 2
+    }
+  ]
+}

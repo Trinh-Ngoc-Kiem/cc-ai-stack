@@ -10,3 +10,4 @@ evals/results/
 *.log
 *.tgz
 __pycache__/
+**/evals/results/

@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 1 — CLI `init` + kickoff tối thiểu + stack pack T1
 
-- **Trạng thái:** Đã duyệt 2026-12-08; M1 đã merge (PR #1); M2 xong, chờ merge PR; M3–M5 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-08; M1, M2 đã merge (PR #1, #2); M3 xong, chờ merge PR; M4, M5 chưa làm
 - **Ngày tạo:** 2026-12-08
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b, 7 — giai đoạn 1, 8b)
 - **Cỡ task:** L → chia 5 mốc, mỗi mốc là một PR và một bản phát hành được
@@ -273,3 +273,26 @@ Rollback: mỗi mốc là một PR riêng; bản npm lỗi thì `npm deprecate` 
 - Commit đầu chỉ gồm file do tool tạo, không gom file có sẵn của người dùng.
 - Dòng hướng dẫn phím của `@clack/prompts` luôn là tiếng Anh. Câu nhập chữ: gõ `<` để quay lại.
 - Template nằm ở `assets/templates/common/` không có dấu chấm đầu tên (npm loại `.gitignore` khỏi gói).
+
+### M3 — Skill đầu dự án (2026-12-08, nhánh `feat/phase1-m3-kickoff-skills`)
+
+**Đã làm:** skill `kickoff`, `discovery`, `architecture` (kèm `references/`), agent `architect`; `transitions.md` đưa `init → kickoff`, `PRD → architecture` lên bảng chính; `validate.py` chặn lệnh trong bảng chính không có skill; 11 case eval ở `plugins/cc/evals/`; plugin `0.2.0`.
+
+**Kiểm thử:**
+
+| Hạng mục | Kết quả |
+|---|---|
+| Test Python của validator | 13/13 pass |
+| `validate.sh` (gồm `claude plugin validate --strict`) | Pass; 1 cảnh báo: plugin chưa có icon |
+| Eval A6 (`claude plugin eval`, tổng ≈ 7 USD) | 10/11 case 100% ở lượt chạy đủ (2 lần/case); `architecture-approval` 3/3 sau khi sửa grader. 0 vi phạm cổng duyệt |
+| CLI (Vitest, chỉ đổi README) | 136/136 pass |
+| Round 2, 3 (trình duyệt) | Không áp dụng |
+
+**Lỗi eval tìm ra và đã sửa:** người dùng gõ "Approved" thì `kickoff` tự đánh dấu duyệt, bỏ qua việc cập nhật `CLAUDE.md` và kiểm tra manifest. Sửa: `kickoff` giao việc duyệt cho skill sở hữu tài liệu; mô tả của `discovery`/`architecture` thêm trigger duyệt.
+
+**Điểm cần chú ý:**
+
+- Eval chạy không có `Bash`, `Agent`, `AskUserQuestion`: chưa kiểm được agent `architect`, hộp thoại chọn phương án và bước `npx cc-ai-stack doctor` → kiểm ở pilot M5.
+- Eval đặt ở `plugins/cc/evals/` (thay vì `evals/` ở gốc) vì `claude plugin eval` tìm bên trong plugin. Chạy lại: `claude plugin eval plugins/cc --scaffold --allow-tools Write Edit --no-publish`.
+- Sau khi merge: publish npm `0.1.0` (`cd cli && npm publish`), và `claude plugin update cc@cc-ai-stack` để có skill mới.
+- Quyết định còn treo từ M2: nhãn "★ Khuyên dùng" hiện trước khi job A5 xanh.

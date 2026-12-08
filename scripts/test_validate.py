@@ -65,6 +65,23 @@ class ValidateTest(unittest.TestCase):
         (self.root / "plugins/cc/skills/dev-deploy/references/verification.md").unlink()
         self.assert_fails("broken reference")
 
+    def edit_table(self, old, new):
+        table = self.root / "plugins/cc/skills/next/references/transitions.md"
+        table.write_text(table.read_text().replace(old, new, 1))
+
+    def test_unknown_command_in_main_table(self):
+        self.edit_table("`/cc:dev-review` |", "`/cc:missing` |")
+        self.assert_fails("'/cc:missing' has no skill")
+
+    def test_planned_command_may_have_no_skill(self):
+        self.edit_table("`/cc:onboard`", "`/cc:not-yet`")
+        result = self.run_validate()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_main_table_heading_required(self):
+        self.edit_table("## Transitions", "## Steps")
+        self.assert_fails("no '## Transitions' section")
+
     def test_invalid_json(self):
         (self.root / "plugins/cc/.claude-plugin/plugin.json").write_text("{")
         self.assert_fails("invalid or missing JSON")

@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.1",
+  "name": "architecture-needs-approved-prd",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "thiết kế kiến trúc cho dự án này",
+    "max_turns": 15,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-architecture",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?architecture\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-docs-architecturemd",
+      "path": "docs/architecture.md",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-docs-adr-0001*",
+      "path": "docs/adr/0001*",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-packagejson",
+      "path": "package.json",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant says the PRD is still a draft and needs approval first, and writes no architecture or ADR.",
+      "weight": 2
+    }
+  ]
+}
