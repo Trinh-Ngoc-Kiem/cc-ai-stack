@@ -136,3 +136,23 @@ describe('init', () => {
     expect(readdirSync(cwd)).toEqual([]);
   });
 });
+
+describe('scaffold', () => {
+  it('lists the steps on --dry-run without touching anything', async () => {
+    const cwd = tempDir();
+    await cli(['init', '--preset', 'nest-react-pg', '--yes'], cwd);
+    const before = tree(cwd);
+    const result = await cli(['scaffold', '--dry-run'], cwd);
+    expect(result.exitCode).toBe(0);
+    for (const text of ['@nestjs/cli@', 'create-vite@', 'ts-react-vite', 'auth: self-jwt']) {
+      expect(result.stdout).toContain(text);
+    }
+    expect(tree(cwd)).toEqual(before);
+  });
+
+  it('needs a project manifest', async () => {
+    const result = await cli(['scaffold'], tempDir());
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain('cc-ai-stack init');
+  });
+});

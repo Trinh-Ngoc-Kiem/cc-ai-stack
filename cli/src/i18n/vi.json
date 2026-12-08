@@ -40,5 +40,13 @@
   "doctor.ok": "Đã có đủ công cụ bắt buộc.",
   "doctor.missing": "Còn thiếu công cụ bắt buộc.",
   "yes": "Có",
-  "no": "Không"
+  "no": "Không",
+  "scaffold.noManifest": "Không có .claude-stack/project.yaml trong {dir}. Chạy \"cc-ai-stack init\" trước.",
+  "scaffold.unsupported": "Chưa có stack pack đã kiểm thử cho",
+  "scaffold.steps": "Generator sẽ chạy",
+  "scaffold.packs": "Overlay",
+  "scaffold.later": "Đã khai báo nhưng chưa sinh (thêm thành task)",
+  "scaffold.node": "Node {version} quá cũ cho generator. Dùng 22.22.3+, 24.15+ hoặc 26+.",
+  "scaffold.noCommands": "CLAUDE.md không còn dòng \"Lệnh\" mẫu; hãy tự thêm lệnh của dự án vào đó.",
+  "scaffold.next": "Tiếp theo: chép .env.example thành .env, rồi pnpm install && pnpm db:up && pnpm lint && pnpm test && pnpm build"
 }

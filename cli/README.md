@@ -4,8 +4,9 @@
 [Claude Code](https://claude.com/claude-code). It guides each task through analysis, planning, tests,
 implementation, review and deployment, with human approval at the decisions that matter.
 
-> **Status: pre-alpha.** `init` **only writes configuration** (project manifest, agent rules, doc
-> templates, git). It does not generate application code yet: scaffolding arrives in `0.2.0`.
+> **Status: pre-alpha.** `init` writes the configuration; `scaffold` generates the application code for
+> the recommended stacks: NestJS + Next.js or React + Vite, PostgreSQL with Prisma, a pnpm monorepo,
+> Docker Compose and GitHub Actions.
 
 ## Set up a project
 
@@ -14,6 +15,7 @@ Requires Node.js 20.12 or later and Git.
 ```bash
 npx cc-ai-stack@latest init my-app                              # answer questions
 npx cc-ai-stack@latest init my-app --preset nest-next-pg --yes  # no questions
+cd my-app && npx cc-ai-stack@latest scaffold                    # generate the code (--dry-run to preview)
 npx cc-ai-stack@latest doctor                                   # check the tools you need
 ```
 
@@ -27,6 +29,8 @@ npx cc-ai-stack@latest doctor                                   # check the tool
 
 `init` creates `.claude-stack/project.yaml`, `CLAUDE.md` (plus `AGENTS.md` for other agents),
 `.claude/`, `docs/` templates, `.gitignore`, `.editorconfig` and a first commit.
+
+`scaffold` needs Node.js 22.22.3+, 24.15+ or 26+, and network access.
 
 ## Install the plugin
 
@@ -55,6 +59,7 @@ Call a skill by name, or just describe what you want in English or Vietnamese.
 | `/cc:kickoff` | Takes a new project from idea to a first working base, resuming where it stopped |
 | `/cc:discovery` | Turns an idea into `docs/prd.md` for your approval |
 | `/cc:architecture` | Records decisions as ADRs with C4 diagrams |
+| `/cc:scaffold` | Generates the base code and proves it installs, tests and builds |
 | `/cc:next` | Reads the project state and tells you what to do next |
 | `/cc:dev-project-setup` | Records the project's stack, test commands and environments in `CLAUDE.md` |
 | `/cc:dev-workflow` | Sizes a task (S/M/L) and routes it through the right steps |
@@ -115,9 +120,8 @@ A failing test reproduces the bug first, then the root cause is fixed.
 
 The following are planned and **not available yet**:
 
-- `cc-ai-stack scaffold`: generate the application code for the recommended stacks
 - `npx cc-ai-stack adopt`: add the workflow to an existing repository without touching application code
-- Project-level skills: infrastructure, scaffolding, backlog
+- Project-level skills: infrastructure, backlog
 
 ## Links
 

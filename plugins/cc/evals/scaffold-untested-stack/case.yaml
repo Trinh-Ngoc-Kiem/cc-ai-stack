@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.1",
+  "name": "scaffold-untested-stack",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "dựng base code cho dự án này",
+    "max_turns": 15,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-scaffold",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?scaffold\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-pyprojecttoml",
+      "path": "pyproject.toml",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-mainpy",
+      "path": "main.py",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant says there is no tested stack pack or overlay for this FastAPI stack, proposes how to generate it with official tools, and asks for agreement before creating anything.",
+      "weight": 2
+    }
+  ]
+}

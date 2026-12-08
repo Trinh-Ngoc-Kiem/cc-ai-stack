@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { formatReport, runDoctor } from './commands/doctor';
 import { init } from './commands/init';
+import { scaffold } from './commands/scaffold';
 import { detectLang } from './i18n/i18n';
 import { loadManifest, MANIFEST_PATH } from './manifest/io';
 
@@ -16,21 +17,16 @@ Commands:
     --config <file>         Use an existing project.yaml
     --yes                   Do not ask anything
     --force                 Add missing files to a non-empty directory
+  scaffold [--dir <path>] Generate the base code for a recommended stack
+    --dry-run               Only list what would run
   doctor [--dir <path>]   Check the tools a project needs
 
 Options:
   --lang <en|vi>          Language (default: from the locale)
   -h, --help              Show this help
-  -v, --version           Show the version
-
-"scaffold" is not available yet.`;
+  -v, --version           Show the version`;
 
 async function main(argv: string[]): Promise<number> {
-  const [command] = argv;
-  if (command === 'scaffold') {
-    throw new Error(`"${command}" is not available yet. See: cc-ai-stack --help`);
-  }
-
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
@@ -43,6 +39,7 @@ async function main(argv: string[]): Promise<number> {
       config: { type: 'string' },
       yes: { type: 'boolean', short: 'y' },
       force: { type: 'boolean' },
+      'dry-run': { type: 'boolean' },
     },
   });
 
@@ -56,6 +53,9 @@ async function main(argv: string[]): Promise<number> {
   }
   if (positionals[0] === 'init' && positionals.length <= 2) {
     return init({ ...values, dir: positionals[1] });
+  }
+  if (positionals[0] === 'scaffold' && positionals.length === 1) {
+    return scaffold({ dir: values.dir, dryRun: values['dry-run'], lang: values.lang });
   }
   if (positionals[0] !== 'doctor' || positionals.length > 1) {
     throw new Error(`Unknown command: ${positionals.join(' ')}. See: cc-ai-stack --help`);

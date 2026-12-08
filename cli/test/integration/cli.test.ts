@@ -46,11 +46,6 @@ describe('cc-ai-stack binary', () => {
     expect(result.stderr).not.toContain('    at ');
   });
 
-  it('says scaffold is not available yet', async () => {
-    const result = await cli(['scaffold']);
-    expect(result.exitCode).toBe(1);
-    expect(result.stderr).toContain('not available yet');
-  });
 
   it('doctor passes with all tools', async () => {
     expect((await cli(['doctor'])).exitCode).toBe(0);

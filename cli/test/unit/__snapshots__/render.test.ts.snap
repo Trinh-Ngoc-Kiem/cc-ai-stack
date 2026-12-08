@@ -18,7 +18,8 @@ frontend:
   framework: nextjs
   ui:
     - tailwind
-  state: []
+  state:
+    - tanstack-query
 mobile: none
 data:
   db: postgres
@@ -115,7 +116,7 @@ The declared stack is in \`.claude-stack/project.yaml\`. Read it instead of gues
 
 - **Type:** fullstack (typescript)
 - **Backend:** nestjs, API: rest
-- **Frontend:** nextjs, tailwind
+- **Frontend:** nextjs, tailwind, tanstack-query
 - **Data:** postgres with prisma
 - **Auth:** self-jwt
 - **Repository:** monorepo (turborepo), pnpm
@@ -221,7 +222,8 @@ frontend:
   framework: nextjs
   ui:
     - tailwind
-  state: []
+  state:
+    - tanstack-query
 mobile: none
 data:
   db: postgres
@@ -318,7 +320,7 @@ Stack đã khai báo nằm ở \`.claude-stack/project.yaml\`. Đọc file này 
 
 - **Loại:** fullstack (typescript)
 - **Backend:** nestjs, API: rest
-- **Frontend:** nextjs, tailwind
+- **Frontend:** nextjs, tailwind, tanstack-query
 - **Dữ liệu:** postgres với prisma
 - **Xác thực:** self-jwt
 - **Repo:** monorepo (turborepo), pnpm

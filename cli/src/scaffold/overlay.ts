@@ -1,0 +1,60 @@
+// A stack pack is: files to remove from the generator output, files to copy and a package.json patch.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { assetUrl, readAsset } from '../assets-dir';
+
+type Json = Record<string, unknown>;
+export type Pack = { target: string; remove?: string[]; package?: Json };
+
+export const listFiles = (root: string, dir = root): string[] =>
+  readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.name !== 'node_modules' && entry.name !== '.git')
+    .flatMap((entry) => {
+      const path = join(dir, entry.name);
+      return entry.isDirectory() ? listFiles(root, path) : [relative(root, path)];
+    });
+
+const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Deep merge where null removes the key. */
+export function mergeJson(base: Json, patch: Json): Json {
+  const result = { ...base };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null) delete result[key];
+    else result[key] = isObject(value) ? mergeJson(isObject(result[key]) ? result[key] : {}, value) : value;
+  }
+  return result;
+}
+
+// npm drops dotfiles such as .gitignore from packages, so assets use a leading "_" instead.
+const toTargetPath = (path: string): string => path.split(sep).map((part) => part.replace(/^_/, '.')).join('/');
+
+const fill = (text: string, values: Record<string, string>): string =>
+  text.replace(/__([A-Z][A-Z_]*)__/g, (whole, key: string) => {
+    const value = values[key];
+    if (value === undefined) throw new Error(`Unknown placeholder ${whole}`);
+    return value;
+  });
+
+export function applyPack(staging: string, name: string, values: Record<string, string>): void {
+  const pack = JSON.parse(readAsset(`stacks/${name}/pack.json`)) as Pack;
+  const target = join(staging, pack.target);
+
+  for (const path of pack.remove ?? []) rmSync(join(target, path), { force: true });
+
+  const source = fileURLToPath(assetUrl(`stacks/${name}/overlay`));
+  if (existsSync(source)) {
+    for (const path of listFiles(source)) {
+      const destination = join(target, toTargetPath(path));
+      mkdirSync(dirname(destination), { recursive: true });
+      writeFileSync(destination, fill(readFileSync(join(source, path), 'utf8'), values));
+    }
+  }
+
+  if (pack.package) {
+    const file = join(target, 'package.json');
+    const current = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Json) : {};
+    writeFileSync(file, `${JSON.stringify(mergeJson(current, pack.package), null, 2)}\n`);
+  }
+}

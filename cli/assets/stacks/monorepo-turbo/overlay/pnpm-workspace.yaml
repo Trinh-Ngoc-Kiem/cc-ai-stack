@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+# Dependencies may only run install scripts when listed here with "true".
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  # Ships prebuilt binaries.
+  '@parcel/watcher': false
+  # Install-time telemetry.
+  '@scarf/scarf': false

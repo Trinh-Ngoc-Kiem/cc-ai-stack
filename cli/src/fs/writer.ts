@@ -7,7 +7,7 @@ export const MANAGED_PATH = '.claude-stack/managed.json';
 /** Files created by this tool, with the hash of what was written (used to detect user edits later). */
 export type Managed = { schemaVersion: 1; files: Record<string, string> };
 
-export type OutputFile = { path: string; content: string };
+export type OutputFile = { path: string; content: string | Buffer };
 
 const statOrNull = (path: string): Stats | null => {
   try {

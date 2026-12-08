@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+coverage/
+.next/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+apps/api/src/generated/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.log
+.claude/settings.local.json
+.DS_Store

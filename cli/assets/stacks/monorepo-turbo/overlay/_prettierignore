@@ -1,0 +1,9 @@
+dist
+build
+coverage
+.next
+.turbo
+pnpm-lock.yaml
+**/generated
+playwright-report
+test-results

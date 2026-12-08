@@ -1,0 +1,49 @@
+---
+name: scaffold
+description: Generate the base code of a new project from its manifest and prove it works (install, lint, tests, build, containers). Use after the architecture is approved, or when the user says "scaffold the project", "generate the base code", "set up the monorepo", "dựng base code", "tạo khung dự án", "scaffold dự án". Not for adding a feature or module to code that already exists (use dev-workflow).
+---
+
+# Scaffold the base code
+
+Tested stack packs cover only a fullstack TypeScript monorepo (pnpm + Turborepo) with NestJS (REST), Next.js or React + Vite, PostgreSQL with Prisma, Jest, Playwright and ESLint + Prettier. Anything else is step 2b.
+
+## Step 1: Check
+
+1. Read `.claude-stack/project.yaml`. Without it, suggest `npx cc-ai-stack@latest init --force` and stop.
+2. If `docs/prd.md` exists with requirements but the architecture is not Approved (`Đã duyệt`), say so and ask whether to go back to `architecture` or to scaffold anyway.
+3. If `apps/`, `package.json` or other application code exists, do not generate over it. Say what is there and ask.
+4. Run `npx cc-ai-stack@latest scaffold --dry-run`. It lists the generators and overlays, or the fields without a tested pack, and what is left for later.
+
+Show that list in a few lines and run the real thing only after the user agrees (it downloads packages).
+
+## Step 2a: Tested stack
+
+1. `npx cc-ai-stack@latest scaffold`
+2. Copy `.env.example` to `.env` if there is none. Check the ports are free first (`DB_PORT`, `DB_TEST_PORT`, `API_PORT`, `WEB_PORT`); if taken, change them and the matching URLs. Never stop someone else's process or container.
+
+## Step 2b: No tested pack
+
+Follow `references/ai-guided.md`. Say plainly that there is no tested overlay.
+
+## Step 3: Verify
+
+In order, stopping at the first failure. Commands for the tested stack:
+
+1. `pnpm install`
+2. `pnpm lint && pnpm typecheck && pnpm test && pnpm build`
+3. `pnpm db:up && pnpm test:e2e`
+4. `pnpm --filter web exec playwright install chromium && pnpm e2e`
+5. `docker compose up -d --build --wait`, then request `/api/health` through the web port, then `docker compose down` (without `-v`).
+
+Fix failures with the `dev-bugfix` approach. Never weaken or skip a test, lower the coverage threshold, or approve an install script you cannot explain. Known problems: `references/troubleshooting.md`.
+
+## Step 4: Record
+
+- Check that "Commands" in the project profile of `CLAUDE.md` matches what ran; correct it.
+- Report each step as passed, failed or not run, with test counts and coverage.
+- List what was declared but not generated as the first backlog tasks.
+- Ask before committing. The commit must include the lockfile, because CI installs with `--frozen-lockfile`.
+
+## Wrap up
+
+End with the "Next step" block defined in `../next/references/transitions.md`.
