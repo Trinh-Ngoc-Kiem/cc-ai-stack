@@ -1,6 +1,6 @@
 # Plan: Claude-stack-AI — bộ skill, workflow, sub-agent cho dự án dùng AI coding agent
 
-- **Trạng thái:** Đang triển khai giai đoạn 0 (phần local xong; chờ xác nhận để push, publish, chuyển sang plugin)
+- **Trạng thái:** Giai đoạn 0 gần xong, chỉ còn publish npm `cc-ai-stack@0.0.1` (chờ `npm login`)
 - **Ngày tạo:** 2026-12-08
 - **Cập nhật lần cuối:** 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
 
@@ -265,12 +265,12 @@ cc-ai-stack/
 |---|---|---|---|---|
 | (Dự án có sẵn) Onboard | `onboard` (+ `dev-project-setup`) | — | `docs/architecture.md` hiện trạng, `docs/adr/0000-*`, `docs/adoption-report.md`, baseline test | **Duyệt báo cáo** |
 | 0. Khám phá yêu cầu | `discovery` | — | `docs/prd.md` | **Duyệt PRD** |
-| 1. Kiến trúc | `architecture` | `architect` (so sánh 2–3 phương án) | `docs/adr/000x-*.md`, `docs/architecture.md` (C4/mermaid) | **Duyệt ADR** |
+| 1. `git init`, `.gitignore`, LICENSE, CHANGELOG | Xong |
 | 2. Infra | `infra` | `infra-reviewer` | `docs/infra.md`, ước tính chi phí, ma trận môi trường | **Duyệt** |
 | 3. Dựng base code | `scaffold` + stack pack | — | Monorepo/polyrepo chạy được, lint/test/CI xanh, `CLAUDE.md` có "Hồ sơ dự án" | Xem demo chạy |
 | 4. Backlog | `backlog` | — | `docs/backlog.md` + GitHub issues/milestones (qua `gh`) | **Duyệt backlog** |
-| 5. Từng task | `dev-workflow` → `dev-test-matrix` → `dev-implement` | — | `docs/plan-*.md`, ma trận case, code + test | Duyệt plan |
-| 6. Review | `dev-review` | `independent-reviewer` | báo cáo review | Xem báo cáo |
+| 5. Repo GitHub public + publish `cc-ai-stack@0.0.1` | Repo `Trinh-Ngoc-Kiem/cc-ai-stack` đã push; npm **chưa publish** (chờ `npm login`) |
+| 6. Gỡ bản cũ ở `~/.claude`, cài qua plugin, sửa `~/.claude/CLAUDE.md` | Xong; bản cũ lưu ở `~/.claude/backups/pre-cc-plugin-2026-12-08/` |
 | 7. Deploy | `dev-deploy` | — | log deploy, kết quả kiểm tra sau deploy | **Từng cổng** |
 | 8. Vận hành (sau) | `incident` / `postmortem` | — | `docs/postmortem-*.md` | — |
 | Xuyên suốt | `dev-bugfix`, `dev-token-efficiency` | — | test tái hiện, `.claude/test-checklist.md` | — |
@@ -468,18 +468,20 @@ Khi hoàn thành mỗi giai đoạn, ghi vào mục 11: số test theo từng l�
 
 | Bước | Trạng thái |
 |---|---|
-| 1. `git init`, `.gitignore`, LICENSE, CHANGELOG | Xong (chưa commit: chờ chốt tài khoản và email tác giả); `<github-user>` trong README chưa thay |
+| 1. `git init`, `.gitignore`, LICENSE, CHANGELOG | Xong |
 | 2. Chuyển 8 skill `dev-*` + `independent-reviewer`, dịch tiếng Anh, trigger tiếng Việt | Xong |
 | 3. Skill `next` + `transitions.md`, mục "Wrap up" | Xong |
-| 4. `plugin.json`, `marketplace.json`, `validate.sh`, CI | Xong (CI chưa chạy lần nào vì chưa push) |
-| 5. Repo GitHub public + publish `cc-ai-stack@0.0.1` | Chờ xác nhận; cần `npm login` |
-| 6. Gỡ bản cũ ở `~/.claude`, cài qua plugin, sửa `~/.claude/CLAUDE.md` | Chờ xác nhận |
+| 4. `plugin.json`, `marketplace.json`, `validate.sh`, CI | Xong, CI xanh |
+| 5. Repo GitHub public + publish `cc-ai-stack@0.0.1` | Repo `Trinh-Ngoc-Kiem/cc-ai-stack` đã push; npm **chưa publish** (chờ `npm login`) |
+| 6. Gỡ bản cũ ở `~/.claude`, cài qua plugin, sửa `~/.claude/CLAUDE.md` | Xong; bản cũ lưu ở `~/.claude/backups/pre-cc-plugin-2026-12-08/` |
 
 **Kiểm thử:**
 
 - Unit validator: 10/10 pass (100%). Chưa đo coverage (chưa có `cli/` để áp ngưỡng 80%).
 - `claude plugin validate --strict`: pass (1 cảnh báo của plugin directory: chưa có icon, không chặn).
 - Trigger (A6 thủ công, `claude -p`, model sonnet, chỉ tool `Skill`): 8/8 đúng (7 prompt nên trigger, 1 không nên).
-- **Chưa test:** quét secret bằng gitleaks (máy chưa cài, chỉ chạy ở CI); hành vi đầy đủ của skill (khối "Bước tiếp theo", cổng duyệt); round 2–3 (trình duyệt) không áp dụng vì giai đoạn này chưa có giao diện web.
+- CI trên GitHub: xanh (unit test, `validate`, gitleaks).
+- Sau khi cài từ GitHub: 3/3 prompt gọi đúng skill `cc:*`; chi phí thường trực của plugin khoảng 1.445 token/phiên (ước tính của `claude plugin details`).
+- **Chưa test:** hành vi đầy đủ của skill (khối "Bước tiếp theo", cổng duyệt); round 2–3 (trình duyệt) không áp dụng vì giai đoạn này chưa có giao diện web.
 
-**Lưu ý vận hành:** skill project-level chưa có (`kickoff`, `onboard`…) được đánh dấu _planned_ trong `transitions.md` để `/cc:next` không gợi ý lệnh không tồn tại; khi thêm skill nào thì chuyển dòng tương ứng lên bảng chính.
+**Lưu ý vận hành:** sửa skill trong repo → push → tăng `version` trong `plugin.json` → `claude plugin update cc@cc-ai-stack`. CI còn cảnh báo `actions/checkout@v4`, `setup-node@v4` dùng Node 20 đã deprecated. skill project-level chưa có (`kickoff`, `onboard`…) được đánh dấu _planned_ trong `transitions.md` để `/cc:next` không gợi ý lệnh không tồn tại; khi thêm skill nào thì chuyển dòng tương ứng lên bảng chính.
