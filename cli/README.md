@@ -33,14 +33,14 @@ npx cc-ai-stack@latest doctor                                   # check the tool
 Requires Claude Code and Git. Inside Claude Code:
 
 ```
-/plugin marketplace add Trinh-Ngoc-Kiem/cc-ai-stack
+/plugin marketplace add kiemtn-98/cc-ai-stack
 /plugin install cc@cc-ai-stack
 ```
 
 Or from your terminal:
 
 ```bash
-claude plugin marketplace add Trinh-Ngoc-Kiem/cc-ai-stack
+claude plugin marketplace add kiemtn-98/cc-ai-stack
 claude plugin install cc@cc-ai-stack
 ```
 
@@ -121,9 +121,9 @@ The following are planned and **not available yet**:
 
 ## Links
 
-- [Source code and full documentation](https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack)
-- [Hướng dẫn tiếng Việt](https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack/blob/main/README.vi.md)
-- [Report an issue](https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack/issues)
+- [Source code and full documentation](https://github.com/kiemtn-98/cc-ai-stack)
+- [Hướng dẫn tiếng Việt](https://github.com/kiemtn-98/cc-ai-stack/blob/main/README.vi.md)
+- [Report an issue](https://github.com/kiemtn-98/cc-ai-stack/issues)
 
 ## License
 

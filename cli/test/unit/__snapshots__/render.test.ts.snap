@@ -55,7 +55,7 @@ notes: {}
 ",
   ".claude/settings.json": "{
   "extraKnownMarketplaces": {
-    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+    "cc-ai-stack": { "source": { "source": "github", "repo": "kiemtn-98/cc-ai-stack" } }
   },
   "enabledPlugins": {
     "cc@cc-ai-stack": true
@@ -258,7 +258,7 @@ notes: {}
 ",
   ".claude/settings.json": "{
   "extraKnownMarketplaces": {
-    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+    "cc-ai-stack": { "source": { "source": "github", "repo": "kiemtn-98/cc-ai-stack" } }
   },
   "enabledPlugins": {
     "cc@cc-ai-stack": true
@@ -462,7 +462,7 @@ notes: {}
 ",
   ".claude/settings.json": "{
   "extraKnownMarketplaces": {
-    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+    "cc-ai-stack": { "source": { "source": "github", "repo": "kiemtn-98/cc-ai-stack" } }
   },
   "enabledPlugins": {
     "cc@cc-ai-stack": true
@@ -666,7 +666,7 @@ notes: {}
 ",
   ".claude/settings.json": "{
   "extraKnownMarketplaces": {
-    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+    "cc-ai-stack": { "source": { "source": "github", "repo": "kiemtn-98/cc-ai-stack" } }
   },
   "enabledPlugins": {
     "cc@cc-ai-stack": true

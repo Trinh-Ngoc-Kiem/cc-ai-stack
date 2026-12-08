@@ -269,7 +269,7 @@ cc-ai-stack/
 | 2. Infra | `infra` | `infra-reviewer` | `docs/infra.md`, ước tính chi phí, ma trận môi trường | **Duyệt** |
 | 3. Dựng base code | `scaffold` + stack pack | — | Monorepo/polyrepo chạy được, lint/test/CI xanh, `CLAUDE.md` có "Hồ sơ dự án" | Xem demo chạy |
 | 4. Backlog | `backlog` | — | `docs/backlog.md` + GitHub issues/milestones (qua `gh`) | **Duyệt backlog** |
-| 5. Repo GitHub public + publish `cc-ai-stack@0.0.1` | Repo `Trinh-Ngoc-Kiem/cc-ai-stack` đã push; `cc-ai-stack@0.0.1` đã publish (tài khoản npm `kiemtn`) |
+| 5. Repo GitHub public + publish `cc-ai-stack@0.0.1` | Repo `kiemtn-98/cc-ai-stack` đã push; `cc-ai-stack@0.0.1` đã publish (tài khoản npm `kiemtn`) |
 | 6. Gỡ bản cũ ở `~/.claude`, cài qua plugin, sửa `~/.claude/CLAUDE.md` | Xong; bản cũ lưu ở `~/.claude/backups/pre-cc-plugin-2026-12-08/` |
 | 7. Deploy | `dev-deploy` | — | log deploy, kết quả kiểm tra sau deploy | **Từng cổng** |
 | 8. Vận hành (sau) | `incident` / `postmortem` | — | `docs/postmortem-*.md` | — |
@@ -473,7 +473,7 @@ Khi hoàn thành mỗi giai đoạn, ghi vào mục 11: số test theo từng l�
 | 2. Chuyển 8 skill `dev-*` + `independent-reviewer`, dịch tiếng Anh, trigger tiếng Việt | Xong |
 | 3. Skill `next` + `transitions.md`, mục "Wrap up" | Xong |
 | 4. `plugin.json`, `marketplace.json`, `validate.sh`, CI | Xong, CI xanh |
-| 5. Repo GitHub public + publish `cc-ai-stack@0.0.1` | Repo `Trinh-Ngoc-Kiem/cc-ai-stack` đã push; `cc-ai-stack@0.0.1` đã publish (tài khoản npm `kiemtn`) |
+| 5. Repo GitHub public + publish `cc-ai-stack@0.0.1` | Repo `kiemtn-98/cc-ai-stack` đã push; `cc-ai-stack@0.0.1` đã publish (tài khoản npm `kiemtn`) |
 | 6. Gỡ bản cũ ở `~/.claude`, cài qua plugin, sửa `~/.claude/CLAUDE.md` | Xong; bản cũ lưu ở `~/.claude/backups/pre-cc-plugin-2026-12-08/` |
 
 **Kiểm thử:**
