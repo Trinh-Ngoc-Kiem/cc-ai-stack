@@ -1,0 +1,308 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "name": "ts-nest-next-monorepo",
+    "origin": "adopt",
+    "type": "fullstack",
+    "layout": {
+      "kind": "monorepo",
+      "tool": "turborepo",
+      "packageManager": "pnpm"
+    },
+    "language": "typescript",
+    "backend": {
+      "framework": "nestjs",
+      "api": [
+        "rest"
+      ]
+    },
+    "frontend": {
+      "framework": "nextjs",
+      "ui": [
+        "tailwind"
+      ],
+      "state": [
+        "tanstack-query"
+      ]
+    },
+    "mobile": "none",
+    "data": {
+      "db": "postgres",
+      "orm": "prisma",
+      "cache": "none",
+      "queue": "none",
+      "search": "none",
+      "storage": "none"
+    },
+    "auth": "self-jwt",
+    "aiFeatures": "none",
+    "infra": {
+      "target": "vps-compose",
+      "iac": "none",
+      "envs": [
+        "dev",
+        "prod"
+      ],
+      "observability": "none"
+    },
+    "workflow": {
+      "git": "github",
+      "ci": "github-actions",
+      "tasks": "auto",
+      "unit": "jest",
+      "e2e": "playwright",
+      "coverage": 80,
+      "lint": "eslint-prettier",
+      "loadTest": "none",
+      "commitHooks": "none",
+      "dependencyBot": "none"
+    },
+    "ai": {
+      "agents": [
+        "claude-code"
+      ],
+      "lang": "en"
+    },
+    "notes": {}
+  },
+  "fields": {
+    "ai.agents": {
+      "value": [
+        "claude-code"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "aiFeatures": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "auth": {
+      "value": "self-jwt",
+      "confidence": "medium",
+      "evidence": [
+        "apps/api/package.json: @nestjs/jwt"
+      ]
+    },
+    "backend.api": {
+      "value": [
+        "rest"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "backend.framework": {
+      "value": "nestjs",
+      "confidence": "high",
+      "evidence": [
+        "apps/api/package.json: @nestjs/core"
+      ]
+    },
+    "data.cache": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.db": {
+      "value": "postgres",
+      "confidence": "high",
+      "evidence": [
+        "apps/api/prisma/schema.prisma"
+      ]
+    },
+    "data.orm": {
+      "value": "prisma",
+      "confidence": "high",
+      "evidence": [
+        "apps/api/package.json: prisma",
+        "apps/api/package.json: @prisma/client",
+        "apps/api/prisma/schema.prisma"
+      ]
+    },
+    "data.queue": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.search": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.storage": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "frontend.framework": {
+      "value": "nextjs",
+      "confidence": "high",
+      "evidence": [
+        "apps/web/package.json: next"
+      ]
+    },
+    "frontend.state": {
+      "value": [
+        "tanstack-query"
+      ],
+      "confidence": "medium",
+      "evidence": [
+        "apps/web/package.json: @tanstack/react-query"
+      ]
+    },
+    "frontend.ui": {
+      "value": [
+        "tailwind"
+      ],
+      "confidence": "medium",
+      "evidence": [
+        "apps/web/package.json: tailwindcss"
+      ]
+    },
+    "infra.envs": {
+      "value": [
+        "dev",
+        "prod"
+      ],
+      "confidence": "low",
+      "evidence": []
+    },
+    "infra.iac": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "infra.observability": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "infra.target": {
+      "value": "vps-compose",
+      "confidence": "low",
+      "evidence": [
+        "docker-compose.yml",
+        "apps/api/Dockerfile"
+      ]
+    },
+    "language": {
+      "value": "typescript",
+      "confidence": "high",
+      "evidence": [
+        "apps/api/package.json"
+      ]
+    },
+    "layout.kind": {
+      "value": "monorepo",
+      "confidence": "high",
+      "evidence": [
+        "pnpm-workspace.yaml"
+      ]
+    },
+    "layout.packageManager": {
+      "value": "pnpm",
+      "confidence": "high",
+      "evidence": [
+        "package.json: packageManager"
+      ]
+    },
+    "layout.tool": {
+      "value": "turborepo",
+      "confidence": "high",
+      "evidence": [
+        "turbo.json"
+      ]
+    },
+    "mobile": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "type": {
+      "value": "fullstack",
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.ci": {
+      "value": "github-actions",
+      "confidence": "high",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    "workflow.commitHooks": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.coverage": {
+      "value": 80,
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.dependencyBot": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.e2e": {
+      "value": "playwright",
+      "confidence": "high",
+      "evidence": [
+        "apps/web/package.json: @playwright/test",
+        "apps/web/playwright.config.ts"
+      ]
+    },
+    "workflow.git": {
+      "value": "github",
+      "confidence": "medium",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    "workflow.lint": {
+      "value": "eslint-prettier",
+      "confidence": "high",
+      "evidence": [
+        "package.json: eslint",
+        "package.json: prettier"
+      ]
+    },
+    "workflow.loadTest": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.tasks": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.unit": {
+      "value": "jest",
+      "confidence": "high",
+      "evidence": [
+        "apps/api/package.json: jest"
+      ]
+    }
+  },
+  "apps": [
+    {
+      "path": "apps/api",
+      "language": "typescript",
+      "frameworks": [
+        "nestjs"
+      ]
+    },
+    {
+      "path": "apps/web",
+      "language": "typescript",
+      "frameworks": [
+        "nextjs"
+      ]
+    }
+  ],
+  "existingAgents": [],
+  "warnings": []
+}

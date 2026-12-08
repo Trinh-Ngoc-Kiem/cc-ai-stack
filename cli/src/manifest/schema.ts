@@ -15,6 +15,8 @@ const schema = z.strictObject({
   schemaVersion: z.literal(1),
   name: z.string().regex(/^[a-z0-9][a-z0-9._-]*$/, 'use lowercase letters, digits, ".", "_" or "-"'),
   description: z.string().optional(),
+  // "adopt" marks an existing codebase: it is never scaffolded. Absent means "init".
+  origin: z.enum(['init', 'adopt']).optional(),
   type: pick(IDS.type),
   layout: z.strictObject({
     kind: pick(IDS.layoutKind),

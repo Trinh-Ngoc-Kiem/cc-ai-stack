@@ -1,6 +1,6 @@
 # Plan: Claude-stack-AI — bộ skill, workflow, sub-agent cho dự án dùng AI coding agent
 
-- **Trạng thái:** Giai đoạn 0 đã xong; giai đoạn 1 đã duyệt plan chi tiết ở [`plan-phase-1.md`](plan-phase-1.md)
+- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã duyệt plan chi tiết ở [`plan-phase-1b.md`](plan-phase-1b.md)
 - **Ngày tạo:** 2026-12-08
 - **Cập nhật lần cuối:** 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
 
@@ -353,7 +353,7 @@ Plan chi tiết: [`plan-phase-1.md`](plan-phase-1.md).
 5. Chạy được qua `npx github:<user>/cc-ai-stack init`. **Pilot:** dựng một dự án nhỏ thật từ đầu bằng preset T1, ghi lại chỗ hỏng → sửa.
 
 ### Giai đoạn 1b — Tích hợp dự án có sẵn `adopt` (≈4–5 ngày)
-Tái dùng manifest, template, i18n của giai đoạn 1.
+Tái dùng manifest, template, i18n của giai đoạn 1. Plan chi tiết: [`plan-phase-1b.md`](plan-phase-1b.md).
 1. `detect/`: bộ nhận diện theo bảng 4c, trả về manifest + bằng chứng + độ tin cậy; lệnh `detect`.
 2. `merge/`: ghép khối đánh dấu vào `CLAUDE.md`/`AGENTS.md`, deep-merge `.claude/settings.json`, ghi `managed.json`; lệnh `remove`.
 3. Lệnh `adopt` (L0/L1, dry-run, nhánh riêng, tóm tắt + diff).

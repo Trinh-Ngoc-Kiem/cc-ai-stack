@@ -1,0 +1,11 @@
+[project]
+name = "service"
+dependencies = [
+  "fastapi>=0.115",
+  "sqlalchemy>=2",
+  "alembic",
+  "asyncpg",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]

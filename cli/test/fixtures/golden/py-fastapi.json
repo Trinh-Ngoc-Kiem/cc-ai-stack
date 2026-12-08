@@ -1,0 +1,277 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "name": "py-fastapi",
+    "origin": "adopt",
+    "type": "api",
+    "layout": {
+      "kind": "polyrepo",
+      "tool": "none",
+      "packageManager": "none"
+    },
+    "language": "python",
+    "backend": {
+      "framework": "fastapi",
+      "api": [
+        "rest"
+      ]
+    },
+    "frontend": {
+      "framework": "none",
+      "ui": [
+        "none"
+      ],
+      "state": [
+        "none"
+      ]
+    },
+    "mobile": "none",
+    "data": {
+      "db": "postgres",
+      "orm": "sqlalchemy",
+      "cache": "none",
+      "queue": "none",
+      "search": "none",
+      "storage": "none"
+    },
+    "auth": "auto",
+    "aiFeatures": "none",
+    "infra": {
+      "target": "auto",
+      "iac": "none",
+      "envs": [
+        "dev",
+        "prod"
+      ],
+      "observability": "none"
+    },
+    "workflow": {
+      "git": "gitlab",
+      "ci": "gitlab-ci",
+      "tasks": "auto",
+      "unit": "pytest",
+      "e2e": "none",
+      "coverage": 80,
+      "lint": "none",
+      "loadTest": "none",
+      "commitHooks": "none",
+      "dependencyBot": "none"
+    },
+    "ai": {
+      "agents": [
+        "claude-code"
+      ],
+      "lang": "en"
+    },
+    "notes": {}
+  },
+  "fields": {
+    "ai.agents": {
+      "value": [
+        "claude-code"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "aiFeatures": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "auth": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "backend.api": {
+      "value": [
+        "rest"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "backend.framework": {
+      "value": "fastapi",
+      "confidence": "high",
+      "evidence": [
+        "pyproject.toml: fastapi"
+      ]
+    },
+    "data.cache": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.db": {
+      "value": "postgres",
+      "confidence": "medium",
+      "evidence": [
+        "pyproject.toml: asyncpg"
+      ]
+    },
+    "data.orm": {
+      "value": "sqlalchemy",
+      "confidence": "high",
+      "evidence": [
+        "pyproject.toml: sqlalchemy",
+        "alembic.ini"
+      ]
+    },
+    "data.queue": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.search": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "data.storage": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "frontend.framework": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "frontend.state": {
+      "value": [
+        "none"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "frontend.ui": {
+      "value": [
+        "none"
+      ],
+      "confidence": "medium",
+      "evidence": []
+    },
+    "infra.envs": {
+      "value": [
+        "dev",
+        "prod"
+      ],
+      "confidence": "low",
+      "evidence": []
+    },
+    "infra.iac": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "infra.observability": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "infra.target": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "language": {
+      "value": "python",
+      "confidence": "high",
+      "evidence": [
+        "pyproject.toml"
+      ]
+    },
+    "layout.kind": {
+      "value": "polyrepo",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "layout.packageManager": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "layout.tool": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "mobile": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "type": {
+      "value": "api",
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.ci": {
+      "value": "gitlab-ci",
+      "confidence": "high",
+      "evidence": [
+        ".gitlab-ci.yml"
+      ]
+    },
+    "workflow.commitHooks": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.coverage": {
+      "value": 80,
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.dependencyBot": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.e2e": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.git": {
+      "value": "gitlab",
+      "confidence": "medium",
+      "evidence": [
+        ".gitlab-ci.yml"
+      ]
+    },
+    "workflow.lint": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.loadTest": {
+      "value": "none",
+      "confidence": "medium",
+      "evidence": []
+    },
+    "workflow.tasks": {
+      "value": "auto",
+      "confidence": "low",
+      "evidence": []
+    },
+    "workflow.unit": {
+      "value": "pytest",
+      "confidence": "high",
+      "evidence": [
+        "pyproject.toml: pytest"
+      ]
+    }
+  },
+  "apps": [
+    {
+      "path": ".",
+      "language": "python",
+      "frameworks": [
+        "fastapi"
+      ]
+    }
+  ],
+  "existingAgents": [],
+  "warnings": []
+}
