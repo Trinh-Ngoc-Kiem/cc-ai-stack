@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 1 — CLI `init` + kickoff tối thiểu + stack pack T1
 
-- **Trạng thái:** Đã duyệt 2026-12-08; M1–M3 đã merge (PR #1–#4); M4 xong, chờ merge PR; M5 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-08; M1–M4 đã merge (PR #1–#5); M5 xong, chờ merge PR và publish `0.3.0`
 - **Ngày tạo:** 2026-12-08
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b, 7 — giai đoạn 1, 8b)
 - **Cỡ task:** L → chia 5 mốc, mỗi mốc là một PR và một bản phát hành được
@@ -335,3 +335,29 @@ Tài khoản `Trinh-Ngoc-Kiem` đổi thành `kiemtn-98`; mọi tham chiếu đ�
 - `scaffold` cần Node 22.22.3+ / 24.15+ / 26+. Docker Compose 2.3.3 treo `up --wait` khi container chết thay vì báo lỗi.
 - `ci.yml` của dự án sinh ra **chưa chạy trên GitHub** → kiểm ở pilot M5. `deploy.yml` là khung tắt.
 - Sau khi merge: publish npm `0.2.0` (skill `scaffold` gọi `npx cc-ai-stack@latest scaffold`), cập nhật plugin.
+
+### M5 — Pilot và chốt (2026-12-08, nhánh `docs/phase1-m5-readme`)
+
+**Pilot:** app quản lý việc cá nhân ở `~/Dev/Other/personal-tasks`, người dùng tự chạy với bản publish (CLI 0.2.0, plugin 0.3.0): `init` → `/cc:kickoff` → `discovery` → `architecture` (3 ADR, bỏ Redis) → `/cc:scaffold`. **Không phải sửa skill giữa chừng.** Hộp thoại chọn phương án chạy đúng.
+
+**Test 3 round trên app pilot:**
+
+| Round | Kết quả |
+|---|---|
+| 1 | Lint, typecheck, build pass; 10/10 unit, 7/7 e2e API, 2/2 Playwright; `/api/health` qua Docker 200. Coverage API: lines 100%, branches 77,8%; web 100% |
+| 2 — Claude in Chrome | Thêm và tải lại đúng; chuỗi HTML hiển thị nguyên văn; không có lỗi console của app |
+| 3 — Playwright MCP | 320px, input rỗng, dữ liệu sai gửi thẳng API (400/404), API chết (có thông báo, giữ chữ đang nhập) đều đúng. **1 bug: bấm đúp tạo 2 bản ghi** |
+
+Dữ liệu thử đã xoá, container đã tắt.
+
+**Lỗi pilot đã sửa (mỗi lỗi có test):** bấm đúp tạo bản ghi trùng (test unit + Playwright trong template); "Hồ sơ dự án" thiếu cache/queue/hook…; chỉ ghi Jest dù web dùng Vitest; `.gitignore` thiếu `.idea/`.
+
+**Kiểm thử repo sau khi sửa:** CLI 168/168 pass, coverage lines 96,7%, branches 88,5%; validator 13/13; job `scaffold-e2e` xanh cả 2 preset trên PR #6; template sau sửa: web 5/5 unit, 3/3 Playwright.
+
+**Còn mở:**
+
+- `ci.yml` của dự án sinh ra chưa chạy trên GitHub (pilot chưa push).
+- Điều kiện "A5 xanh 3 đêm liên tiếp" (mục 5) chưa đủ thời gian để xác nhận.
+- Dự án pilot sinh từ 0.2.0 nên chưa có các bản sửa trên.
+- Chuyển sang giai đoạn sau: ngưỡng coverage branches; Caddy + sao lưu cho VPS (pilot phải tự thêm vào backlog).
+- Sau khi merge: `cd cli && npm publish`; `claude plugin tag plugins/cc` để tạo tag `cc--v0.3.0`.

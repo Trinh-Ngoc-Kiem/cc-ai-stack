@@ -20,7 +20,7 @@ const EXISTING_CODE = ['apps', 'package.json', 'pnpm-workspace.yaml'];
 
 const COMMANDS = [
   'install `pnpm install`', 'db `pnpm db:up`', 'dev `pnpm dev`', 'lint `pnpm lint`', 'typecheck `pnpm typecheck`',
-  'unit + coverage `pnpm test`', 'api e2e `pnpm test:e2e`', 'browser e2e `pnpm e2e`', 'build `pnpm build`',
+  'unit + coverage, Jest (api), Vitest (web) `pnpm test`', 'api e2e `pnpm test:e2e`', 'browser e2e `pnpm e2e`', 'build `pnpm build`',
 ].join(' | ');
 
 // The placeholder line written by "init" in either language.

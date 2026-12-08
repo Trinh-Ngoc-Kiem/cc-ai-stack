@@ -98,6 +98,7 @@ coverage/
 *.log
 .claude/settings.local.json
 .DS_Store
+.idea/
 ",
   "CLAUDE.md": "# demo
 
@@ -302,6 +303,7 @@ coverage/
 *.log
 .claude/settings.local.json
 .DS_Store
+.idea/
 ",
   "CLAUDE.md": "# demo
 
@@ -506,6 +508,7 @@ coverage/
 *.log
 .claude/settings.local.json
 .DS_Store
+.idea/
 ",
   "CLAUDE.md": "# demo
 
@@ -710,6 +713,7 @@ coverage/
 *.log
 .claude/settings.local.json
 .DS_Store
+.idea/
 ",
   "CLAUDE.md": "# demo
 

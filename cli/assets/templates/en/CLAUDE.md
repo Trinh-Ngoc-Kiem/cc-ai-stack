@@ -20,10 +20,17 @@ The declared stack is in `.claude-stack/project.yaml`. Read it instead of guessi
 {{/if}}{{#if frontend.framework}}- **Frontend:** {{frontend.framework}}{{#if frontend.ui}}, {{frontend.ui}}{{/if}}{{#if frontend.state}}, {{frontend.state}}{{/if}}
 {{/if}}{{#if mobile}}- **Mobile:** {{mobile}}
 {{/if}}{{#if data.db}}- **Data:** {{data.db}}{{#if data.orm}} with {{data.orm}}{{/if}}
+{{/if}}{{#if data.cache}}- **Services (cache):** {{data.cache}}
+{{/if}}{{#if data.queue}}- **Services (queue):** {{data.queue}}
+{{/if}}{{#if data.search}}- **Services (search):** {{data.search}}
+{{/if}}{{#if data.storage}}- **Services (storage):** {{data.storage}}
+{{/if}}{{#if aiFeatures}}- **AI in the product:** {{aiFeatures}}
 {{/if}}{{#if auth}}- **Auth:** {{auth}}
 {{/if}}- **Repository:** {{layout.kind}}{{#if layout.tool}} ({{layout.tool}}){{/if}}{{#if layout.packageManager}}, {{layout.packageManager}}{{/if}}
-- **Infrastructure:** {{infra.target}}; environments: {{infra.envs}}
+- **Infrastructure:** {{infra.target}}; environments: {{infra.envs}}{{#if infra.iac}}; IaC: {{infra.iac}}{{/if}}{{#if infra.observability}}; observability: {{infra.observability}}{{/if}}
 - **Git and CI:** {{workflow.git}}, {{workflow.ci}}; tasks: {{workflow.tasks}}
-- **Tests:** unit {{workflow.unit}}{{#if workflow.e2e}}, e2e {{workflow.e2e}}{{/if}}
+- **Tests:** unit {{workflow.unit}}{{#if workflow.e2e}}, e2e {{workflow.e2e}}{{/if}}{{#if workflow.loadTest}}, load {{workflow.loadTest}}{{/if}}{{#if workflow.commitHooks}}
+- **Tooling (commit hooks):** {{workflow.commitHooks}}{{/if}}{{#if workflow.dependencyBot}}
+- **Tooling (dependency updates):** {{workflow.dependencyBot}}{{/if}}
 - **Commands:** not set up yet (filled in after scaffolding)
 - **Unverified:** everything above is declared, not yet checked against code

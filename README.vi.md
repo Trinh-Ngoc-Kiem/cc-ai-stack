@@ -2,9 +2,9 @@
 
 Tiếng Việt · [English](README.md)
 
-> **Trạng thái: pre-alpha, đang xây dựng.** Hiện dùng được: **plugin `cc`** (`/cc:next` và các skill `/cc:dev-*`).
-> CLI và mọi mục ghi _(planned)_ là thiết kế mục tiêu, chưa có
-> (xem [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
+> **Trạng thái: pre-alpha.** Hiện dùng được: CLI (`init`, `scaffold`, `doctor`) và plugin `cc` (`/cc:kickoff`,
+> `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:next`, `/cc:dev-*`). Mọi mục ghi _(planned)_ là thiết kế mục tiêu,
+> chưa có (xem [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
 
 Bộ **skill, workflow, sub-agent và template dự án** để vận hành dự án phần mềm với AI coding agent
 (trước hết là [Claude Code](https://claude.com/claude-code)), từ ý tưởng tới production:
@@ -14,7 +14,7 @@ Khám phá yêu cầu → Kiến trúc & infra → Dựng base code → Backlog 
 ```
 
 - **Một lệnh** để tạo dự án mới, có câu hỏi về stack, hạ tầng, quản lý task.
-- **Một lệnh** để tích hợp vào dự án đang có, không đụng vào code ứng dụng.
+- **Một lệnh** để tích hợp vào dự án đang có, không đụng vào code ứng dụng. _(planned)_
 - **Gợi ý bước tiếp theo** sau mỗi bước: dùng model nào, khi nào `/clear`, chạy lệnh gì.
 - **Cổng duyệt của con người** ở các quyết định quan trọng (yêu cầu, kiến trúc, plan, deploy production).
 - **Song ngữ** (Tiếng Việt / English) cho CLI, template và tài liệu.
@@ -23,17 +23,17 @@ Khám phá yêu cầu → Kiến trúc & infra → Dựng base code → Backlog 
 
 | Công cụ | Dùng cho |
 |---|---|
-| Node.js ≥ 20 (+ pnpm qua `corepack enable`) | CLI, stack TypeScript |
+| Node.js ≥ 20.12 (`scaffold` và dự án sinh ra: 22.22.3+, 24.15+ hoặc 26+), pnpm qua `corepack enable` | CLI, stack TypeScript |
 | Git | mọi thứ |
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) | các bước AI (lệnh `/cc:*`) |
 | GitHub CLI `gh` (đã đăng nhập) | tạo repo, issue, PR |
 | Docker + Docker Compose | DB local, test, deploy (stack T1) |
 
-Chạy `npx cc-ai-stack doctor` để kiểm tra. _(planned)_
+Chạy `npx cc-ai-stack doctor` để kiểm tra.
 
 ## Bắt đầu nhanh
 
-### Dự án mới _(planned)_
+### Dự án mới
 
 ```bash
 npx cc-ai-stack@latest init my-app          # trả lời câu hỏi (stack, hạ tầng, task, ngôn ngữ…)
@@ -64,18 +64,19 @@ claude
 /plugin install cc@cc-ai-stack
 ```
 
-## Lệnh CLI _(planned)_
+## Lệnh CLI
 
 | Lệnh | Việc |
 |---|---|
-| `init [dir]` | Hỏi → ghi `.claude-stack/project.yaml`, `CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/` → `git init` → cài plugin |
+| `init [dir]` | Hỏi → ghi `.claude-stack/project.yaml`, `CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/` → `git init`; plugin được khai báo trong `.claude/settings.json` |
 | `init --preset <name> \| --config <file> \| --yes \| --lang vi\|en` | Không tương tác / preset / ngôn ngữ |
-| `adopt [dir]` | Tích hợp vào repo có sẵn. Cờ: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
-| `detect [dir]` | In stack nhận diện được kèm bằng chứng, không ghi gì |
+| `adopt [dir]` _(planned)_ | Tích hợp vào repo có sẵn. Cờ: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
+| `detect [dir]` _(planned)_ | In stack nhận diện được kèm bằng chứng, không ghi gì |
+| `scaffold [--dry-run]` | Sinh base code cho stack khuyên dùng bằng generator đã ghim version và overlay đã kiểm thử |
 | `doctor` | Kiểm tra công cụ và đăng nhập cần thiết |
 | `add <module>` _(planned)_ | Thêm phần sau này (mobile, e2e, …) |
 | `update` _(planned)_ | Cập nhật template/plugin; hiện diff, không đè chỗ bạn đã sửa |
-| `remove` | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
+| `remove` _(planned)_ | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
 
 Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma).
 
@@ -84,12 +85,12 @@ Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (
 | Lệnh | Bước | Model gợi ý |
 |---|---|---|
 | `/cc:next` | "Giờ làm gì?" — đọc trạng thái dự án, in bước tiếp theo | bất kỳ |
-| `/cc:kickoff` _(planned)_ | Điều phối dự án mới: yêu cầu → kiến trúc → infra → base code → backlog | opus |
+| `/cc:kickoff` | Điều phối dự án mới: yêu cầu → kiến trúc → infra → base code → backlog | opus |
 | `/cc:onboard` _(planned)_ | Dự án có sẵn: kiến trúc hiện trạng, ADR-0000, baseline test, báo cáo | opus |
-| `/cc:discovery` _(planned)_ | Ý tưởng → `docs/prd.md` + câu hỏi mở | opus |
-| `/cc:architecture` _(planned)_ | PRD → phương án, ADR, sơ đồ C4 | opus |
+| `/cc:discovery` | Ý tưởng → `docs/prd.md` + câu hỏi mở | opus |
+| `/cc:architecture` | PRD → phương án, ADR, sơ đồ C4 | opus |
 | `/cc:infra` _(planned)_ | Môi trường, hosting, CI/CD, observability, chi phí | opus |
-| `/cc:scaffold` _(planned)_ | Generator chính chủ + overlay đã kiểm thử (lint, test, Docker, CI) | sonnet |
+| `/cc:scaffold` | Generator chính chủ + overlay đã kiểm thử (lint, test, Docker, CI) | sonnet |
 | `/cc:backlog` _(planned)_ | Epic/story/task cỡ S/M/L → GitHub Issues | opus |
 | `/cc:dev-workflow` | Quy trình cho từng task: xác định cỡ, chuyển sang các bước dưới | opus |
 | `/cc:dev-test-matrix` | Ma trận case + điểm mơ hồ, chờ bạn duyệt | opus |
@@ -121,7 +122,7 @@ Mỗi bước kết thúc bằng khối như sau:
 |---|---|---|---|
 | `init` / `adopt` | `/cc:kickoff` / `/cc:onboard` | opus | phiên mới |
 | PRD đã duyệt | `/cc:architecture` | opus | có |
-| Infra đã duyệt | `/cc:scaffold` | sonnet | có |
+| Kiến trúc đã duyệt | `/cc:scaffold` | sonnet | có |
 | Base code chạy, CI xanh | `/cc:backlog` | opus | có |
 | Ma trận + plan đã duyệt | `/cc:dev-implement` | **sonnet** | **có** |
 | Implement xong, test xanh | `/cc:dev-review` → PR | sonnet | không |
@@ -131,19 +132,21 @@ Mỗi bước kết thúc bằng khối như sau:
 Nguyên tắc: **opus** cho việc cần suy luận, quyết định (yêu cầu, kiến trúc, plan, review); **sonnet** cho việc làm theo
 plan đã rõ. **`/clear` khi kết quả của bước đã lưu trong `docs/`**, và đổi model cùng lúc.
 
-## Những gì được thêm vào dự án _(planned)_
+## Những gì được thêm vào dự án
 
 ```
 .claude-stack/project.yaml     # manifest stack — nguồn sự thật cho mọi skill
 .claude-stack/managed.json     # file/khối do cc-ai-stack quản lý (cho update/remove)
 CLAUDE.md                      # quy tắc dự án + "Hồ sơ dự án" (khối cc-ai-stack có đánh dấu)
 AGENTS.md                      # quy tắc chung cho Codex, Cursor, Gemini CLI, Copilot…
-.claude/settings.json          # bật plugin ở phạm vi project, hook an toàn
+.claude/settings.json          # bật plugin ở phạm vi project (hook an toàn _(planned)_)
 .claude/test-checklist.md      # các loại case từng bị bỏ sót
 docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-matrix-*.md, runbook.md
 ```
 
-## Stack hỗ trợ _(planned)_
+## Stack hỗ trợ
+
+Hiện chỉ T1 có overlay đã kiểm thử. Tài liệu tham chiếu cho T2 là _(planned)_; T2 và T3 dựng theo cách AI dẫn dắt.
 
 | Mức | Ý nghĩa | Ví dụ |
 |---|---|---|
@@ -154,20 +157,19 @@ docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-
 ## Cấu trúc repo
 
 ```
-cli/                 # gói npm cc-ai-stack (init, adopt, detect, doctor, …)
-plugins/cc/          # plugin Claude Code: skills, agents, hooks
-plugins/cc-quality/  # (planned) bảo mật, hiệu năng, a11y
-plugins/stacks/      # stack pack (references + overlay)
-templates/           # template dự án, docs, CI, infra (vi/en)
-presets/             # nest-next-pg.yaml, nest-react-pg.yaml, …
-evals/               # eval hành vi cho skill
-scripts/             # validate.sh, validate.py
-docs/                # plan và tài liệu thiết kế của repo này
+cli/                 # gói npm cc-ai-stack
+  src/               # init, scaffold, doctor
+  assets/            # stack pack, preset, template dự án (vi/en)
+plugins/cc/          # plugin Claude Code: skills và agents
+  evals/             # eval hành vi cho skill
+scripts/             # validate.sh, validate.py, stacks-check.mjs
+docs/                # plan và tài liệu thiết kế của repo
 ```
 
 ## Phát triển
 
 ```bash
+pnpm install && pnpm lint && pnpm test    # CLI
 python3 -m unittest discover -s scripts   # test cho validator
 ./scripts/validate.sh                      # cấu trúc skill/plugin, link, quét secret (cần gitleaks)
 claude --plugin-dir plugins/cc             # chạy thử plugin từ bản đang sửa
@@ -179,7 +181,7 @@ Chiến lược kiểm thử (unit → integration → scaffold E2E hằng đêm
 ## Lộ trình
 
 - [x] Giai đoạn 0 — nền móng repo, plugin `cc` với các skill `dev-*` hiện có, `/cc:next`
-- [ ] Giai đoạn 1 — CLI `init`, các skill kickoff, stack pack T1
+- [x] Giai đoạn 1 — CLI `init`, các skill kickoff, stack pack T1
 - [ ] Giai đoạn 1b — CLI `adopt` / `detect` / `remove`, `/cc:onboard`
 - [ ] Giai đoạn 2 — backlog → GitHub Issues, template CI, hook an toàn
 - [ ] Giai đoạn 3 — infra, plugin chất lượng, thêm stack, eval

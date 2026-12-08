@@ -40,6 +40,20 @@ describe('project files', () => {
     expect(paths()).not.toContain('.claude/settings.json');
   });
 
+  // Found in the pilot: Redis and husky were declared but missing from the profile agents read.
+  it.each(['en', 'vi'] as const)('mentions every declared choice in the %s profile', (lang) => {
+    const manifest = loadPreset('nest-next-pg', { name: 'demo', lang });
+    Object.assign(manifest.data, { cache: 'redis', queue: 'bullmq', search: 'meilisearch', storage: 's3' });
+    manifest.aiFeatures = 'claude';
+    manifest.infra.iac = 'terraform';
+    manifest.infra.observability = 'sentry';
+    Object.assign(manifest.workflow, { commitHooks: 'husky', dependencyBot: 'renovate', loadTest: 'k6' });
+    const profile = String(projectFiles(manifest).find((f) => f.path === 'CLAUDE.md')!.content);
+    for (const id of ['redis', 'bullmq', 'meilisearch', 's3', 'claude', 'terraform', 'sentry', 'husky', 'renovate', 'k6']) {
+      expect(profile, id).toContain(id);
+    }
+  });
+
   it('writes the verified plugin settings', () => {
     const files = projectFiles(loadPreset('nest-next-pg', { name: 'demo', lang: 'en' }));
     const settings = JSON.parse(String(files.find((f) => f.path === '.claude/settings.json')!.content));
