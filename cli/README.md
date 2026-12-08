@@ -52,6 +52,9 @@ Call a skill by name, or just describe what you want in English or Vietnamese.
 
 | Command | What it does |
 |---|---|
+| `/cc:kickoff` | Takes a new project from idea to a first working base, resuming where it stopped |
+| `/cc:discovery` | Turns an idea into `docs/prd.md` for your approval |
+| `/cc:architecture` | Records decisions as ADRs with C4 diagrams |
 | `/cc:next` | Reads the project state and tells you what to do next |
 | `/cc:dev-project-setup` | Records the project's stack, test commands and environments in `CLAUDE.md` |
 | `/cc:dev-workflow` | Sizes a task (S/M/L) and routes it through the right steps |
@@ -112,10 +115,9 @@ A failing test reproduces the bug first, then the root cause is fixed.
 
 The following are planned and **not available yet**:
 
-- `/cc:kickoff`: requirements and architecture for a new project (next plugin release)
 - `cc-ai-stack scaffold`: generate the application code for the recommended stacks
 - `npx cc-ai-stack adopt`: add the workflow to an existing repository without touching application code
-- Project-level skills: discovery, architecture, infrastructure, scaffolding, backlog
+- Project-level skills: infrastructure, scaffolding, backlog
 
 ## Links
 

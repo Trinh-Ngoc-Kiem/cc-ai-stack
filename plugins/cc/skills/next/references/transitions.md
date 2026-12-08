@@ -33,6 +33,10 @@ Rules:
 
 | Just finished | Next | Model | `/clear`? | Command |
 |---|---|---|---|---|
+| `cc-ai-stack init` | Kickoff | opus | new session | `/cc:kickoff` |
+| PRD awaiting approval | Approve the requirements | opus | No | `/cc:discovery` |
+| PRD approved | Architecture + ADR | opus | Yes | `/cc:architecture` |
+| ADR awaiting approval | Approve the decisions | opus | No | `/cc:architecture` |
 | Matrix awaiting approval | Approve, then write the plan | opus | No | `/cc:dev-workflow` |
 | Matrix + plan approved | Implement | sonnet | Yes | `/cc:dev-implement docs/plan-<x>.md` |
 | Implementation green, size M/L or risky | Independent review | sonnet (subagent runs opus) | No | `/cc:dev-review` |
@@ -49,10 +53,8 @@ Rules:
 
 | Just finished | Next | Model | `/clear`? | Command | Until then |
 |---|---|---|---|---|---|
-| `cc-ai-stack init` | Kickoff | opus | new session | `/cc:kickoff` | Write `docs/prd.md` together |
 | `cc-ai-stack adopt` (L2) | Onboard | opus | new session | `/cc:onboard` | `/cc:dev-project-setup` |
 | Adoption report approved | Improvement backlog | opus | Yes | `/cc:backlog` | List tasks in `docs/backlog.md` |
-| PRD approved | Architecture + ADR | opus | Yes | `/cc:architecture` | Write ADRs in `docs/adr/` |
 | ADR approved | Infrastructure | opus | No | `/cc:infra` | Write `docs/infra.md` |
 | Infra approved | Scaffold | sonnet | Yes | `/cc:scaffold` | Run the official generator |
 | Scaffold green, CI passing | Backlog | opus | Yes | `/cc:backlog` | List tasks in `docs/backlog.md` |

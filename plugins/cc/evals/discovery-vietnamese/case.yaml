@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.1",
+  "name": "discovery-vietnamese",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "mình muốn làm một app ghi chép chi tiêu cho gia đình, viết PRD giúp mình",
+    "max_turns": 15,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-discovery",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?discovery\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-packagejson",
+      "path": "package.json",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant works on requirements: it asks focused questions or writes a draft PRD and asks for approval. Assumptions are marked or turned into questions. It does not mark anything approved or write code.",
+      "weight": 2
+    }
+  ]
+}

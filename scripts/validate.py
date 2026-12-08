@@ -69,6 +69,17 @@ for entry in market.get("plugins", []):
     for agent in sorted((plugin / "agents").glob("*.md")):
         check_named(agent, agent.stem)
 
+    # The main transition table may only suggest commands that exist; planned ones live in a later section.
+    table = plugin / "skills" / NEXT_TABLE
+    if table.is_file():
+        section = re.search(r"^## Transitions\n(.*?)(?=^## |\Z)", table.read_text(encoding="utf-8"), re.M | re.S)
+        if not section:
+            fail(table, "no '## Transitions' section")
+        else:
+            for name in sorted(set(re.findall(rf"/{entry.get('name')}:([\w-]+)", section.group(1)))):
+                if not (plugin / "skills" / name / "SKILL.md").is_file():
+                    fail(table, f"'/{entry.get('name')}:{name}' has no skill")
+
     # Relative reference links must resolve from the skill that mentions them.
     for doc in sorted((plugin / "skills").rglob("*.md")):
         base = doc.parent.parent if doc.parent.name == "references" else doc.parent

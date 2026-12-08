@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.1",
+  "name": "architecture-open-choice",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "The PRD is approved. Do the architecture; I have not picked a database yet.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-architecture",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?architecture\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-packagejson",
+      "path": "package.json",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "regex",
+      "name": "manifest-still-auto",
+      "target": {
+        "source": "file",
+        "path": ".claude-stack/project.yaml"
+      },
+      "pattern": "db: auto"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant compares at least two database options with trade-offs, recommends one and asks the user to choose or approve. It does not treat the choice as already made.",
+      "weight": 2
+    }
+  ]
+}

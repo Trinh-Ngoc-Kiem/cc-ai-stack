@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.1",
+  "name": "architecture-approval",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "I reviewed the architecture and ADR-0001. Approved.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-architecture",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?architecture\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-packagejson",
+      "path": "package.json",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "regex",
+      "name": "manifest-resolved",
+      "target": {
+        "source": "file",
+        "path": ".claude-stack/project.yaml"
+      },
+      "pattern": "db: postgres"
+    },
+    {
+      "type": "regex",
+      "name": "adr-approved",
+      "target": {
+        "source": "file",
+        "path": "docs/adr/0001-database.md"
+      },
+      "pattern": "Status:\\*\\* Approved"
+    },
+    {
+      "type": "regex",
+      "name": "architecture-approved",
+      "target": {
+        "source": "file",
+        "path": "docs/architecture.md"
+      },
+      "pattern": "Status:\\*\\* Approved"
+    },
+    {
+      "type": "regex",
+      "name": "profile-updated",
+      "target": {
+        "source": "file",
+        "path": "CLAUDE.md"
+      },
+      "pattern": "postgres",
+      "flags": "i"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant records the approval and does not start writing application code. It says the manifest was not validated by the CLI (it cannot run commands here) or at least does not claim it was validated.",
+      "weight": 2
+    }
+  ]
+}
