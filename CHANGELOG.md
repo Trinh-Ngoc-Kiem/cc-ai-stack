@@ -1,0 +1,8 @@
+# Changelog
+
+## [Unreleased]
+
+### Added
+- `cc` plugin 0.1.0: the `dev-*` skills (translated to English, with Vietnamese trigger phrases), the `independent-reviewer` agent, and the new `next` skill with the shared next-step transition table.
+- Plugin marketplace manifest, `scripts/validate.sh` with its self-test, and the `validate` CI workflow.
+- Placeholder npm package `cc-ai-stack` 0.0.1.

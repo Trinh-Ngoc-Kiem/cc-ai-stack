@@ -1,0 +1,59 @@
+# Next step: block format and transitions
+
+Single source for every `cc` skill. Reference it; do not copy the table elsewhere.
+
+## Block format
+
+Labels and text in the user's language (`ai.lang` in `.claude-stack/project.yaml` if present).
+
+```
+── Next step ──────────────────────────────────
+✔ Done:     Plan approved → docs/plan-login.md
+→ Next:     Implement the plan
+  Model:    /model sonnet
+  Session:  /clear  (plan and matrix are saved in docs/)
+  Command:  /cc:dev-implement docs/plan-login.md
+  Re-read:  docs/plan-login.md, docs/test-matrix-login.md
+  Note:     This step changes code; run it only when you agree to implement
+───────────────────────────────────────────────
+```
+
+Vietnamese labels: `Bước tiếp theo`, `Xong`, `Tiếp`, `Model`, `Session`, `Lệnh`, `Đọc lại`, `Lưu ý`.
+
+Rules:
+
+- Use model aliases (`opus`, `sonnet`, `haiku`), never version names.
+- Only suggest. Never switch the model or run `/clear` yourself.
+- Recommend `/clear` only when everything needed is saved in files; save first.
+- Omit lines that do not apply. Omit `Re-read` when there is no file.
+- Suggest only commands that exist. If a row is marked _planned_ and its skill is not in the skill list, describe the step in words and give the "Until then" option.
+- Skip the block when a skill was only a small helper inside a larger step that is still running.
+
+## Transitions
+
+| Just finished | Next | Model | `/clear`? | Command |
+|---|---|---|---|---|
+| Matrix awaiting approval | Approve, then write the plan | opus | No | `/cc:dev-workflow` |
+| Matrix + plan approved | Implement | sonnet | Yes | `/cc:dev-implement docs/plan-<x>.md` |
+| Implementation green, size M/L or risky | Independent review | sonnet (subagent runs opus) | No | `/cc:dev-review` |
+| Review done, or size S green | Exploratory browser test, then PR | sonnet | No | `/cc:dev-implement` |
+| PR open | Review and merge the PR (user) | — | — | — |
+| PR merged | Deploy | sonnet | Yes | `/cc:dev-deploy dev` |
+| Deploy done | Next task | opus | Yes | `/cc:next` or `/cc:dev-workflow #<issue>` |
+| Bug fixed and green | Back to the interrupted step, or PR | sonnet | No | — |
+| Bug found at any time | Bugfix | sonnet (opus if cause unclear) | Depends | `/cc:dev-bugfix` |
+| Project profile written | First task | opus | Yes | `/cc:dev-workflow` |
+| Long session, context nearly full | Save state to the plan, hand over | keep | Yes, after updating the plan | `/cc:dev-token-efficiency` |
+
+## Project-level transitions (_planned_ skills)
+
+| Just finished | Next | Model | `/clear`? | Command | Until then |
+|---|---|---|---|---|---|
+| `cc-ai-stack init` | Kickoff | opus | new session | `/cc:kickoff` | Write `docs/prd.md` together |
+| `cc-ai-stack adopt` (L2) | Onboard | opus | new session | `/cc:onboard` | `/cc:dev-project-setup` |
+| Adoption report approved | Improvement backlog | opus | Yes | `/cc:backlog` | List tasks in `docs/backlog.md` |
+| PRD approved | Architecture + ADR | opus | Yes | `/cc:architecture` | Write ADRs in `docs/adr/` |
+| ADR approved | Infrastructure | opus | No | `/cc:infra` | Write `docs/infra.md` |
+| Infra approved | Scaffold | sonnet | Yes | `/cc:scaffold` | Run the official generator |
+| Scaffold green, CI passing | Backlog | opus | Yes | `/cc:backlog` | List tasks in `docs/backlog.md` |
+| Backlog approved | First task | opus | Yes | `/cc:dev-workflow #<issue>` | — |

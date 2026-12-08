@@ -1,0 +1,12 @@
+{
+  "name": "cc-ai-stack",
+  "owner": { "name": "kiemtn" },
+  "description": "Skills, workflows and sub-agents for running software projects with AI coding agents.",
+  "plugins": [
+    {
+      "name": "cc",
+      "source": "./plugins/cc",
+      "description": "Per-task development flow with approval gates and next-step guidance."
+    }
+  ]
+}

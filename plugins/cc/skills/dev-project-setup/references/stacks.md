@@ -1,0 +1,41 @@
+# Tool suggestions per stack
+
+Only a starting point. Tools the project already uses win, and check the current version before installing.
+
+| Stack | Unit | Integration | E2E | Typecheck, contract |
+|---|---|---|---|---|
+| Python, FastAPI | pytest | pytest + httpx + real test DB | Playwright | mypy or pyright; TS types from OpenAPI |
+| Python, Django | pytest-django | Django test client | Playwright | mypy |
+| Node, NestJS | Jest | Jest + Supertest + real test DB | Playwright | `tsc --noEmit`; types from Swagger |
+| Node, Express | Vitest or Jest | Supertest | Playwright | `tsc --noEmit` |
+| Next.js, React | Vitest or Jest; Testing Library for components | Mock the API at network level | Playwright | `tsc --noEmit` |
+| Vue, Nuxt | Vitest + Vue Test Utils | | Playwright | `vue-tsc` |
+| Go | `go test` | `go test` + testcontainers | Playwright | `go vet` |
+| Java, Spring | JUnit 5 | Spring Boot Test + Testcontainers | Playwright | Compiler |
+| PHP, Laravel | PHPUnit or Pest | Laravel HTTP tests | Playwright or Dusk | PHPStan |
+| Ruby, Rails | RSpec or Minitest | Request specs | Playwright or Capybara | Sorbet if in use |
+| Flutter, mobile | `flutter test` | Integration test | Patrol or Maestro | `flutter analyze` |
+
+## E2E with SSO login
+
+Do not automate a real provider's login or use real accounts. Usual approach: a fixture creates a fake user in the test DB, signs a token with the test secret, and loads it into `storageState` or a cookie.
+
+## CI on PRs
+
+Minimum: install from the lockfile, typecheck, lint, unit, integration with its own service database, e2e if fast enough. Read existing workflows first; one may already deploy on merge.
+
+## Compact output flags for agents
+
+Goal: one verdict line on pass, only failures otherwise. Check flags against the installed version before writing them into the profile.
+
+| Tool | Suggestion |
+|---|---|
+| pytest | `-q --tb=short -W ignore -p no:cacheprovider`; subset: `-k <word>`, `--lf`, `-x` |
+| Vitest | `--reporter=dot`; per file: `vitest run <file>`; `related <file>` |
+| Jest | `--silent`; `--findRelatedTests <file>`; `--onlyChanged` |
+| Playwright Test | `--reporter=line` (or `dot`), plus `--last-failed` |
+| Go | `go test ./... 2>&1 \| tail -n 30`; `-run <name>` |
+| TypeScript | `tsc --noEmit` already prints only errors |
+| Other | Filter with `tail`, `grep` capped by `head`. Write the full log to a temp file and read it only when needed |
+
+Run the whole suite once before reporting done and in CI, not after every edit.

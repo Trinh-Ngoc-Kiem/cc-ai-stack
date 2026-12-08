@@ -1,0 +1,8 @@
+{
+  "name": "cc",
+  "version": "0.1.0",
+  "description": "Development workflow skills and sub-agents for AI coding agents: test matrix, plan, implement, review, bugfix, deploy and next-step guidance.",
+  "author": { "name": "kiemtn" },
+  "license": "MIT",
+  "keywords": ["workflow", "testing", "code-review", "deploy", "vietnamese"]
+}

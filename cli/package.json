@@ -1,0 +1,9 @@
+{
+  "name": "cc-ai-stack",
+  "version": "0.0.1",
+  "description": "Set up software projects for AI coding agents. Placeholder release: the CLI is under construction.",
+  "bin": { "cc-ai-stack": "bin/cc-ai-stack.js" },
+  "files": ["bin"],
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
