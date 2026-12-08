@@ -60,7 +60,7 @@ claude
 ### Plugin only (skills without the CLI)
 
 ```
-/plugin marketplace add Trinh-Ngoc-Kiem/cc-ai-stack
+/plugin marketplace add kiemtn-98/cc-ai-stack
 /plugin install cc@cc-ai-stack
 ```
 

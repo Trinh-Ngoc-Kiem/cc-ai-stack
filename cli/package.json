@@ -12,11 +12,11 @@
     "testing",
     "code-review"
   ],
-  "homepage": "https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack#readme",
-  "bugs": "https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack/issues",
+  "homepage": "https://github.com/kiemtn-98/cc-ai-stack#readme",
+  "bugs": "https://github.com/kiemtn-98/cc-ai-stack/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack.git",
+    "url": "git+https://github.com/kiemtn-98/cc-ai-stack.git",
     "directory": "cli"
   },
   "bin": {

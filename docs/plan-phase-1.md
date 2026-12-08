@@ -76,7 +76,7 @@ Template engine: tự viết hàm nhỏ (`{{path.to.value}}`, `{{#if x}}…{{/if
 
 ### 3.3 Cài plugin cho dự án: ghi `.claude/settings.json`, không gọi `claude plugin install`
 
-`init` ghi `extraKnownMarketplaces` (`Trinh-Ngoc-Kiem/cc-ai-stack`) và `enabledPlugins: { "cc@cc-ai-stack": true }` vào `.claude/settings.json` của dự án. Lần đầu mở `claude` trong thư mục, Claude Code hỏi người dùng tin cậy marketplace. Lý do: commit được cho cả team, không cần Claude Code lúc chạy `init`, test được bằng so sánh file. **Phải kiểm chứng ở mốc M1** đúng tên khoá với Claude Code 2.1.332; nếu khác thì sửa template.
+`init` ghi `extraKnownMarketplaces` (`kiemtn-98/cc-ai-stack`) và `enabledPlugins: { "cc@cc-ai-stack": true }` vào `.claude/settings.json` của dự án. Lần đầu mở `claude` trong thư mục, Claude Code hỏi người dùng tin cậy marketplace. Lý do: commit được cho cả team, không cần Claude Code lúc chạy `init`, test được bằng so sánh file. **Phải kiểm chứng ở mốc M1** đúng tên khoá với Claude Code 2.1.332; nếu khác thì sửa template.
 
 ### 3.4 Kickoff khi chưa có skill `infra`, `backlog`
 
@@ -151,7 +151,7 @@ Cập nhật `transitions.md`: chuyển dòng `init → kickoff`, `PRD → archi
 
 ### M5 — Pilot và chốt
 
-1. Pilot: một dự án nhỏ thật (xem câu hỏi 10.4) từ `npx github:Trinh-Ngoc-Kiem/cc-ai-stack init` → kickoff → scaffold xanh. Ghi mọi chỗ phải can thiệp tay vào mục 11; mỗi lỗi thành test A1/A2/A5.
+1. Pilot: một dự án nhỏ thật (xem câu hỏi 10.4) từ `npx github:kiemtn-98/cc-ai-stack init` → kickoff → scaffold xanh. Ghi mọi chỗ phải can thiệp tay vào mục 11; mỗi lỗi thành test A1/A2/A5.
 2. Test 3 round trên dự án pilot (round 2 Claude in Chrome, round 3 Playwright MCP: form, lỗi API, responsive).
 3. README.md + README.vi.md + README gói npm: bỏ nhãn _(planned)_ cho `init`, `doctor`, `scaffold`, `/cc:kickoff`, `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`.
 4. Phát hành npm `0.3.0`, plugin `0.3.x`, tag `cc--v0.3.0` bằng `claude plugin tag`.
@@ -234,7 +234,7 @@ Rollback: mỗi mốc là một PR riêng; bản npm lỗi thì `npm deprecate` 
 
 ```json
 {
-  "extraKnownMarketplaces": { "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } } },
+  "extraKnownMarketplaces": { "cc-ai-stack": { "source": { "source": "github", "repo": "kiemtn-98/cc-ai-stack" } } },
   "enabledPlugins": { "cc@cc-ai-stack": true }
 }
 ```
@@ -246,7 +246,7 @@ Rollback: mỗi mốc là một PR riêng; bản npm lỗi thì `npm deprecate` 
 - `packageManager` ghim `pnpm@12.23.0` (bản đang có trên máy dev).
 - Giá trị `other` được mô tả ở `notes.<đường.dẫn.trường>`. Thêm trường tuỳ chọn `data.search`, `workflow.loadTest/commitHooks/dependencyBot` (có trong bảng 4b nhưng thiếu ở ví dụ).
 - `doctor` mới có tiếng Anh; i18n làm ở M2. Chưa đặt version tối thiểu cho Docker Compose (máy dev là 2.3.3, khá cũ) → xét ở M4.
-- **M5 cần sửa:** `npx github:Trinh-Ngoc-Kiem/cc-ai-stack init` sẽ không chạy vì `package.json` gốc là private, không có `bin`. Pilot nên dùng gói npm hoặc `npm pack`.
+- **M5 cần sửa:** `npx github:kiemtn-98/cc-ai-stack init` sẽ không chạy vì `package.json` gốc là private, không có `bin`. Pilot nên dùng gói npm hoặc `npm pack`.
 
 ### M2 — `init` (2026-12-08, nhánh `feat/phase1-m2-init`)
 
@@ -296,3 +296,7 @@ Rollback: mỗi mốc là một PR riêng; bản npm lỗi thì `npm deprecate` 
 - Eval đặt ở `plugins/cc/evals/` (thay vì `evals/` ở gốc) vì `claude plugin eval` tìm bên trong plugin. Chạy lại: `claude plugin eval plugins/cc --scaffold --allow-tools Write Edit --no-publish`.
 - Sau khi merge: publish npm `0.1.0` (`cd cli && npm publish`), và `claude plugin update cc@cc-ai-stack` để có skill mới.
 - Quyết định còn treo từ M2: nhãn "★ Khuyên dùng" hiện trước khi job A5 xanh.
+
+### Đổi tên tài khoản GitHub (2026-12-08)
+
+Tài khoản `Trinh-Ngoc-Kiem` đổi thành `kiemtn-98`; mọi tham chiếu đã sửa theo (kể cả các ghi chép cũ trong plan). Tên cũ đang để trống: **không publish hay phát hành gì còn trỏ tới nó**, vì người khác có thể đăng ký lại và phục vụ plugin của họ. Bản npm 0.0.2 đã publish vẫn ghi tên cũ trong README và metadata → publish `0.1.0` để thay.
