@@ -42,7 +42,7 @@ describe('project files', () => {
 
   it('writes the verified plugin settings', () => {
     const files = projectFiles(loadPreset('nest-next-pg', { name: 'demo', lang: 'en' }));
-    const settings = JSON.parse(files.find((f) => f.path === '.claude/settings.json')!.content);
+    const settings = JSON.parse(String(files.find((f) => f.path === '.claude/settings.json')!.content));
     expect(settings).toEqual({
       extraKnownMarketplaces: { 'cc-ai-stack': { source: { source: 'github', repo: 'kiemtn-98/cc-ai-stack' } } },
       enabledPlugins: { 'cc@cc-ai-stack': true },

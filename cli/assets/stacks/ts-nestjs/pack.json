@@ -1,0 +1,38 @@
+{
+  "target": "apps/api",
+  "remove": [
+    "src/app.controller.spec.ts", "src/app.controller.ts", "src/app.service.ts", "test/app.e2e-spec.ts",
+    "test/jest-e2e.json", "jest.config.ts", ".oxlintrc.json", ".prettierrc", ".gitattributes", "AGENTS.md", "README.md"
+  ],
+  "package": {
+    "name": "api",
+    "scripts": {
+      "dev": "nest start --watch",
+      "start:prod": "node dist/main",
+      "lint": "eslint src test",
+      "typecheck": "tsc --noEmit -p tsconfig.json",
+      "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage",
+      "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
+      "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.config.js --runInBand",
+      "test:cov": null,
+      "test:debug": null,
+      "start:debug": null,
+      "format": null,
+      "deploy": null
+    },
+    "dependencies": {
+      "@nestjs/swagger": "12.1.3",
+      "class-transformer": "0.5.1",
+      "class-validator": "0.15.1"
+    },
+    "devDependencies": {
+      "@eslint/js": "10.0.1",
+      "eslint": "10.16.0",
+      "typescript-eslint": "8.74.0",
+      "@nestjs/mau": null,
+      "oxlint": null,
+      "oxlint-tsgolint": null,
+      "prettier": null
+    }
+  }
+}

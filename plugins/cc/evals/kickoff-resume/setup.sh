@@ -8,7 +8,7 @@ type: fullstack
 layout: { kind: monorepo, tool: turborepo, packageManager: pnpm }
 language: typescript
 backend: { framework: nestjs, api: [rest] }
-frontend: { framework: nextjs, ui: [tailwind], state: [] }
+frontend: { framework: nextjs, ui: [tailwind], state: [tanstack-query] }
 mobile: none
 data: { db: postgres, orm: prisma, cache: none, queue: none, search: none, storage: none }
 auth: self-jwt

@@ -1,0 +1,8 @@
+{
+  "target": "apps/web",
+  "remove": ["pnpm-workspace.yaml", "README.md", "public/file.svg", "public/globe.svg", "public/next.svg", "public/vercel.svg", "public/window.svg"],
+  "package": {
+    "scripts": { "typecheck": "next typegen && tsc --noEmit" },
+    "packageManager": null
+  }
+}

@@ -196,7 +196,7 @@ export const QUESTIONS: Question[] = [
     options: options(
       IDS.frontend,
       {
-        nextjs: 'Next.js (App Router)',
+        nextjs: ['Next.js (App Router)', 'Next.js (App Router)', { implies: { 'frontend.state': ['tanstack-query'] } }],
         'react-vite': ['React + Vite', 'React + Vite', { implies: { 'frontend.state': ['tanstack-query'] } }],
         'react-router': 'React Router v7 (Remix)',
         'vue-vite': 'Vue + Vite',

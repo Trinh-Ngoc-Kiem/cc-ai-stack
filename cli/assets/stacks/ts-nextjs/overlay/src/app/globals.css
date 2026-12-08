@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+@layer base {
+  input,
+  button {
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    padding: 0.25rem 0.5rem;
+  }
+}

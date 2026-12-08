@@ -1,7 +1,7 @@
 {
   "name": "cc",
-  "version": "0.2.0",
-  "description": "Workflow skills and sub-agents for AI coding agents: project kickoff, requirements, architecture, test matrix, plan, implement, review, bugfix, deploy and next-step guidance.",
+  "version": "0.3.0",
+  "description": "Workflow skills and sub-agents for AI coding agents: project kickoff, requirements, architecture, scaffolding, test matrix, plan, implement, review, bugfix, deploy and next-step guidance.",
   "author": { "name": "kiemtn" },
   "license": "MIT",
   "keywords": ["workflow", "testing", "code-review", "deploy", "vietnamese"]

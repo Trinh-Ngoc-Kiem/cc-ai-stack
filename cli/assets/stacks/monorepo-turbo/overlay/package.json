@@ -1,0 +1,22 @@
+{
+  "name": "__PROJECT_NAME__",
+  "private": true,
+  "packageManager": "pnpm@__PNPM_VERSION__",
+  "engines": { "node": ">=22.22.3" },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter api test:e2e",
+    "e2e": "pnpm --filter web e2e",
+    "format": "prettier --write .",
+    "db:up": "docker compose up -d --wait db db-test",
+    "db:migrate": "pnpm --filter api db:migrate"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "turbo": "2.11.14"
+  }
+}

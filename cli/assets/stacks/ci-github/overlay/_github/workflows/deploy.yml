@@ -1,0 +1,17 @@
+# Skeleton, disabled on purpose: it only runs by hand and stops immediately.
+# Fill it in together with docs/runbook.md (see /cc:dev-deploy) before enabling it.
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Deployment is not configured yet."
+          exit 1

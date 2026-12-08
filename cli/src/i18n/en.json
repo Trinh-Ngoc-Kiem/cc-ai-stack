@@ -40,5 +40,13 @@
   "doctor.ok": "All required tools are available.",
   "doctor.missing": "Some required tools are missing.",
   "yes": "Yes",
-  "no": "No"
+  "no": "No",
+  "scaffold.noManifest": "No .claude-stack/project.yaml in {dir}. Run \"cc-ai-stack init\" first.",
+  "scaffold.unsupported": "No tested stack pack for",
+  "scaffold.steps": "Generators",
+  "scaffold.packs": "Overlays",
+  "scaffold.later": "Declared but not generated (add them as tasks)",
+  "scaffold.node": "Node {version} is too old for the generators. Use 22.22.3+, 24.15+ or 26+.",
+  "scaffold.noCommands": "CLAUDE.md has no \"Commands\" placeholder; add the project commands there yourself.",
+  "scaffold.next": "Next: copy .env.example to .env, then pnpm install && pnpm db:up && pnpm lint && pnpm test && pnpm build"
 }

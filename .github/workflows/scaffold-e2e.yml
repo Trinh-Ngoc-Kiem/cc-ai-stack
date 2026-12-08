@@ -1,0 +1,101 @@
+name: scaffold-e2e
+
+# Generates each preset from scratch and exercises it. Needs the network, so it is separate from validate.
+on:
+  schedule:
+    - cron: '17 19 * * *'
+  pull_request:
+    paths:
+      - 'cli/assets/stacks/**'
+      - 'cli/assets/presets/**'
+      - 'cli/src/scaffold/**'
+      - '.github/workflows/scaffold-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [nest-next-pg, nest-react-pg]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build the CLI
+        run: pnpm install --frozen-lockfile && pnpm build
+      - name: Generate and exercise the project
+        env:
+          PRESET: ${{ matrix.preset }}
+        run: |
+          set -euo pipefail
+          cli="$PWD/cli/dist/index.js"
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          cd "$RUNNER_TEMP"
+          {
+            node "$cli" init app --preset "$PRESET" --yes --lang en
+            cd app
+            node "$cli" scaffold
+            cp .env.example .env
+            pnpm install --no-frozen-lockfile
+            pnpm lint
+            pnpm typecheck
+            pnpm test
+            pnpm build
+            pnpm db:up
+            pnpm test:e2e
+            pnpm --filter web exec playwright install --with-deps chromium
+            pnpm e2e
+            docker compose up -d --build --wait
+            curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://localhost:3000/api/health
+            E2E_BASE_URL=http://localhost:3000 pnpm e2e
+          } 2>&1 | tee "$RUNNER_TEMP/scaffold.log"
+      - name: Container logs
+        if: failure()
+        run: cd "$RUNNER_TEMP/app" && docker compose logs --tail 100 2>&1 | tee -a "$RUNNER_TEMP/scaffold.log"
+      - name: Stop containers
+        if: always()
+        run: cd "$RUNNER_TEMP/app" 2>/dev/null && docker compose --profile test down -v || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: scaffold-${{ matrix.preset }}
+          path: ${{ runner.temp }}/scaffold.log
+
+  report:
+    needs: scaffold
+    # Only the nightly run files an issue; pull requests already show the failure.
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: logs
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Nightly scaffold E2E failed"
+          {
+            echo "Run: $RUN_URL"
+            for log in logs/*/scaffold.log; do
+              printf '\n### %s\n\n```\n' "$(basename "$(dirname "$log")")"
+              tail -n 60 "$log"
+              printf '```\n'
+            done
+          } > body.md
+          number=$(gh issue list --state open --search "$title in:title" --json number -q '.[0].number')
+          if [ -n "$number" ]; then gh issue comment "$number" --body-file body.md
+          else gh issue create --title "$title" --body-file body.md
+          fi
