@@ -1,7 +1,15 @@
 {
   "name": "cc-ai-stack",
-  "version": "0.0.1",
-  "description": "Set up software projects for AI coding agents. Placeholder release: the CLI is under construction.",
+  "version": "0.0.2",
+  "description": "Skills, workflows and sub-agents for running software projects with AI coding agents (Claude Code plugin; CLI under construction).",
+  "keywords": ["claude", "claude-code", "claude-code-plugin", "ai-agent", "agentic-coding", "workflow", "testing", "code-review"],
+  "homepage": "https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack#readme",
+  "bugs": "https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack.git",
+    "directory": "cli"
+  },
   "bin": { "cc-ai-stack": "bin/cc-ai-stack.js" },
   "files": ["bin"],
   "engines": { "node": ">=20" },

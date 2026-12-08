@@ -1,3 +1,107 @@
 # cc-ai-stack
 
-Placeholder release. The CLI (`init`, `adopt`, `doctor`) is under construction.
+**Skills, workflows and sub-agents for running software projects with AI coding agents**, primarily
+[Claude Code](https://claude.com/claude-code). It guides each task through analysis, planning, tests,
+implementation, review and deployment, with human approval at the decisions that matter.
+
+> **Status: pre-alpha.** What you can use today is the **Claude Code plugin** `cc`.
+> The `cc-ai-stack` command-line tool in this npm package is **not implemented yet**: this release
+> only reserves the name and documents the project.
+
+## Install the plugin
+
+Requires Claude Code and Git. Inside Claude Code:
+
+```
+/plugin marketplace add Trinh-Ngoc-Kiem/cc-ai-stack
+/plugin install cc@cc-ai-stack
+```
+
+Or from your terminal:
+
+```bash
+claude plugin marketplace add Trinh-Ngoc-Kiem/cc-ai-stack
+claude plugin install cc@cc-ai-stack
+```
+
+Start a new Claude Code session afterwards. There is no need to `npm install` this package.
+
+## Usage
+
+Call a skill by name, or just describe what you want in English or Vietnamese.
+
+| Command | What it does |
+|---|---|
+| `/cc:next` | Reads the project state and tells you what to do next |
+| `/cc:dev-project-setup` | Records the project's stack, test commands and environments in `CLAUDE.md` |
+| `/cc:dev-workflow` | Sizes a task (S/M/L) and routes it through the right steps |
+| `/cc:dev-test-matrix` | Builds a test case matrix and lists unclear requirements for your approval |
+| `/cc:dev-implement` | Writes tests first, implements until green, explores in the browser |
+| `/cc:dev-review` | Independent read-only review by a sub-agent |
+| `/cc:dev-bugfix` | Reproduces with a failing test, fixes, records the missed case |
+| `/cc:dev-deploy` | Safe deployment with a confirmation gate at every step |
+| `/cc:dev-token-efficiency` | Keeps context and cost low in long sessions |
+
+## Examples
+
+### Add a feature
+
+```
+/cc:dev-workflow Add "forgot password" by email
+```
+
+1. The task is sized and you get a test case matrix plus open questions.
+2. You approve, and a plan is saved to `docs/plan-forgot-password.md`.
+3. Run `/clear`, switch to the suggested model, then:
+
+```
+/cc:dev-implement docs/plan-forgot-password.md
+```
+
+4. Check the result before opening a pull request:
+
+```
+/cc:dev-review
+```
+
+### Fix a bug
+
+```
+The save button does nothing on the profile page, please fix it
+```
+
+A failing test reproduces the bug first, then the root cause is fixed.
+
+### Pick up where you left off
+
+```
+/cc:next
+```
+
+```
+── Next step ──────────────────────────────────
+✔ Done:     Plan approved → docs/plan-forgot-password.md
+→ Next:     Implement the plan
+  Model:    /model sonnet
+  Session:  /clear
+  Command:  /cc:dev-implement docs/plan-forgot-password.md
+───────────────────────────────────────────────
+```
+
+## Roadmap
+
+The following are planned and **not available yet**:
+
+- `npx cc-ai-stack init <dir>`: set up a new project by answering questions about stack and infrastructure
+- `npx cc-ai-stack adopt`: add the workflow to an existing repository without touching application code
+- Project-level skills: discovery, architecture, infrastructure, scaffolding, backlog
+
+## Links
+
+- [Source code and full documentation](https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack)
+- [Hướng dẫn tiếng Việt](https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack/blob/main/README.vi.md)
+- [Report an issue](https://github.com/Trinh-Ngoc-Kiem/cc-ai-stack/issues)
+
+## License
+
+MIT
