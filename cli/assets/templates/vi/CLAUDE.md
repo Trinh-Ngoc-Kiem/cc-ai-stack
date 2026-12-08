@@ -20,10 +20,17 @@ Stack đã khai báo nằm ở `.claude-stack/project.yaml`. Đọc file này th
 {{/if}}{{#if frontend.framework}}- **Frontend:** {{frontend.framework}}{{#if frontend.ui}}, {{frontend.ui}}{{/if}}{{#if frontend.state}}, {{frontend.state}}{{/if}}
 {{/if}}{{#if mobile}}- **Mobile:** {{mobile}}
 {{/if}}{{#if data.db}}- **Dữ liệu:** {{data.db}}{{#if data.orm}} với {{data.orm}}{{/if}}
+{{/if}}{{#if data.cache}}- **Dịch vụ (cache):** {{data.cache}}
+{{/if}}{{#if data.queue}}- **Dịch vụ (queue):** {{data.queue}}
+{{/if}}{{#if data.search}}- **Dịch vụ (tìm kiếm):** {{data.search}}
+{{/if}}{{#if data.storage}}- **Dịch vụ (lưu file):** {{data.storage}}
+{{/if}}{{#if aiFeatures}}- **AI trong sản phẩm:** {{aiFeatures}}
 {{/if}}{{#if auth}}- **Xác thực:** {{auth}}
 {{/if}}- **Repo:** {{layout.kind}}{{#if layout.tool}} ({{layout.tool}}){{/if}}{{#if layout.packageManager}}, {{layout.packageManager}}{{/if}}
-- **Hạ tầng:** {{infra.target}}; môi trường: {{infra.envs}}
+- **Hạ tầng:** {{infra.target}}; môi trường: {{infra.envs}}{{#if infra.iac}}; IaC: {{infra.iac}}{{/if}}{{#if infra.observability}}; giám sát: {{infra.observability}}{{/if}}
 - **Git và CI:** {{workflow.git}}, {{workflow.ci}}; quản lý task: {{workflow.tasks}}
-- **Test:** unit {{workflow.unit}}{{#if workflow.e2e}}, e2e {{workflow.e2e}}{{/if}}
+- **Test:** unit {{workflow.unit}}{{#if workflow.e2e}}, e2e {{workflow.e2e}}{{/if}}{{#if workflow.loadTest}}, load {{workflow.loadTest}}{{/if}}{{#if workflow.commitHooks}}
+- **Công cụ (commit hook):** {{workflow.commitHooks}}{{/if}}{{#if workflow.dependencyBot}}
+- **Công cụ (cập nhật dependency):** {{workflow.dependencyBot}}{{/if}}
 - **Lệnh:** chưa có (điền sau khi dựng base code)
 - **Chưa kiểm chứng:** mọi mục trên là khai báo, chưa đối chiếu với code
