@@ -4,24 +4,30 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { formatReport, runDoctor } from './commands/doctor';
+import { init } from './commands/init';
+import { detectLang } from './i18n/i18n';
 import { loadManifest, MANIFEST_PATH } from './manifest/io';
 
 const HELP = `Usage: cc-ai-stack <command> [options]
 
 Commands:
+  init [dir]              Set up a project by answering questions
+    --preset <name>         nest-next-pg | nest-react-pg
+    --config <file>         Use an existing project.yaml
+    --yes                   Do not ask anything
+    --force                 Add missing files to a non-empty directory
   doctor [--dir <path>]   Check the tools a project needs
 
 Options:
+  --lang <en|vi>          Language (default: from the locale)
   -h, --help              Show this help
   -v, --version           Show the version
 
-"init" and "scaffold" are not available yet. Use the Claude Code plugin for now:
-  claude plugin marketplace add Trinh-Ngoc-Kiem/cc-ai-stack
-  claude plugin install cc@cc-ai-stack`;
+"scaffold" is not available yet.`;
 
 async function main(argv: string[]): Promise<number> {
   const [command] = argv;
-  if (command === 'init' || command === 'scaffold') {
+  if (command === 'scaffold') {
     throw new Error(`"${command}" is not available yet. See: cc-ai-stack --help`);
   }
 
@@ -32,6 +38,11 @@ async function main(argv: string[]): Promise<number> {
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
       dir: { type: 'string' },
+      lang: { type: 'string' },
+      preset: { type: 'string' },
+      config: { type: 'string' },
+      yes: { type: 'boolean', short: 'y' },
+      force: { type: 'boolean' },
     },
   });
 
@@ -43,13 +54,16 @@ async function main(argv: string[]): Promise<number> {
     console.log(HELP);
     return 0;
   }
+  if (positionals[0] === 'init' && positionals.length <= 2) {
+    return init({ ...values, dir: positionals[1] });
+  }
   if (positionals[0] !== 'doctor' || positionals.length > 1) {
     throw new Error(`Unknown command: ${positionals.join(' ')}. See: cc-ai-stack --help`);
   }
 
   const file = join(resolve(values.dir ?? '.'), MANIFEST_PATH);
   const report = await runDoctor({ manifest: existsSync(file) ? loadManifest(file) : undefined });
-  console.log(formatReport(report));
+  console.log(formatReport(report, detectLang(values.lang, process.env) ?? 'en'));
   return report.ok ? 0 : 1;
 }
 

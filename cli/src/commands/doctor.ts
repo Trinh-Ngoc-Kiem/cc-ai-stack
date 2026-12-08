@@ -1,4 +1,6 @@
 import { execa } from 'execa';
+import type { Lang } from '../catalog/catalog';
+import { translate } from '../i18n/i18n';
 import type { Manifest } from '../manifest/schema';
 
 export type Runner = (command: string, args: string[]) => Promise<{ ok: boolean; output: string }>;
@@ -80,12 +82,13 @@ export async function runDoctor(options: {
   return { ok: checks.every((c) => c.ok || !c.required), checks };
 }
 
-export function formatReport({ ok, checks }: { ok: boolean; checks: Check[] }): string {
+export function formatReport({ ok, checks }: { ok: boolean; checks: Check[] }, lang: Lang = 'en'): string {
+  const t = translate(lang);
   const width = Math.max(...checks.map((c) => c.name.length));
   const lines = checks.map((c) => {
     const mark = c.ok ? '✔' : c.required ? '✖' : '!';
-    const info = c.ok ? c.detail : `${c.required ? 'required' : 'optional'}: ${c.hint}`;
+    const info = c.ok ? c.detail : `${t(c.required ? 'doctor.required' : 'doctor.optional')}: ${c.hint}`;
     return `${mark} ${c.name.padEnd(width)}  ${info}`.trimEnd();
   });
-  return [...lines, '', ok ? 'All required tools are available.' : 'Some required tools are missing.'].join('\n');
+  return [...lines, '', t(ok ? 'doctor.ok' : 'doctor.missing')].join('\n');
 }

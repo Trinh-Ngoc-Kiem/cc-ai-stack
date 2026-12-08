@@ -1,0 +1,815 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`project files > renders nest-next-pg in en 1`] = `
+{
+  ".claude-stack/project.yaml": "schemaVersion: 1
+name: demo
+type: fullstack
+layout:
+  kind: monorepo
+  tool: turborepo
+  packageManager: pnpm
+language: typescript
+backend:
+  framework: nestjs
+  api:
+    - rest
+frontend:
+  framework: nextjs
+  ui:
+    - tailwind
+  state: []
+mobile: none
+data:
+  db: postgres
+  orm: prisma
+  cache: none
+  queue: none
+  search: none
+  storage: none
+auth: self-jwt
+aiFeatures: none
+infra:
+  target: vps-compose
+  iac: none
+  envs:
+    - dev
+    - prod
+  observability: none
+workflow:
+  git: github
+  ci: github-actions
+  tasks: github-issues
+  unit: jest
+  e2e: playwright
+  coverage: 80
+  lint: eslint-prettier
+  loadTest: none
+  commitHooks: none
+  dependencyBot: none
+ai:
+  agents:
+    - claude-code
+  lang: en
+notes: {}
+",
+  ".claude/settings.json": "{
+  "extraKnownMarketplaces": {
+    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+  },
+  "enabledPlugins": {
+    "cc@cc-ai-stack": true
+  }
+}
+",
+  ".claude/test-checklist.md": "# Test checklist
+
+Kinds of cases that were missed before. \`/cc:dev-bugfix\` adds a line after each fix; \`/cc:dev-test-matrix\` reads it.
+
+<!-- - <the kind of case, and how to check it> (bug YYYY-MM-DD) -->
+",
+  ".editorconfig": "root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{py,java,kt,cs,php,rs}]
+indent_size = 4
+
+[*.go]
+indent_style = tab
+",
+  ".gitignore": "node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.claude/settings.local.json
+.DS_Store
+",
+  "CLAUDE.md": "# demo
+
+The declared stack is in \`.claude-stack/project.yaml\`. Read it instead of guessing; update it when a decision changes.
+
+## Rules
+
+- Reply and write documents in English. Code, comments, commit messages, branches and pull requests are always in English.
+- Before a task: survey the code, assess impact, and save the plan in \`docs/\`. Change code only after the plan is approved.
+- Approval gates: requirements (PRD), architecture (ADR), plan, and every production deployment.
+- Tests first. Never weaken, skip or delete a test to make it pass.
+- Unit coverage of at least 80%.
+- Never commit secrets or \`.env\` files. Never run tests against a database holding real data.
+
+## Project profile
+
+- **Type:** fullstack (typescript)
+- **Backend:** nestjs, API: rest
+- **Frontend:** nextjs, tailwind
+- **Data:** postgres with prisma
+- **Auth:** self-jwt
+- **Repository:** monorepo (turborepo), pnpm
+- **Infrastructure:** vps-compose; environments: dev, prod
+- **Git and CI:** github, github-actions; tasks: github-issues
+- **Tests:** unit jest, e2e playwright
+- **Commands:** not set up yet (filled in after scaffolding)
+- **Unverified:** everything above is declared, not yet checked against code
+",
+  "docs/adr/0000-template.md": "# ADR-NNNN: <decision>
+
+- **Status:** Proposed | Approved | Superseded by ADR-NNNN
+- **Date:** YYYY-MM-DD
+
+## Context
+
+## Options considered
+
+| Option | Pros | Cons |
+|---|---|---|
+
+## Decision
+
+## Consequences
+",
+  "docs/plan.md": "# Plan: <task>
+
+Template: copy to \`docs/plan-<task>.md\`.
+
+- **Status:** Draft | Approved | Implemented
+- **Size:** S | M | L
+
+## Goal
+
+## Impact (files, modules, flows, risks, dependencies)
+
+## Steps
+
+## Test cases
+
+## Result (work done, tests run and pass rate, coverage, operational notes)
+",
+  "docs/prd.md": "# Product requirements: demo
+
+- **Status:** Not started
+- **Updated:** —
+
+## Goals
+
+## Users
+
+## Use cases
+
+## Non-functional requirements
+
+## Out of scope
+
+## Open questions
+",
+  "docs/runbook.md": "# Runbook: demo
+
+- **Target:** vps-compose
+- **Environments:** dev, prod
+
+## Deploy
+
+## Check after deploying
+
+## Roll back
+
+## Backup and restore
+
+## Variables and secrets (names only, never values)
+",
+  "docs/test-matrix.md": "# Test matrix: <task>
+
+Template: copy to \`docs/test-matrix-<task>.md\`.
+
+| ID | Case | Level | Priority | Expected result | Status |
+|---|---|---|---|---|---|
+| TC-01 | | unit / integration / e2e | P0 / P1 / P2 | | |
+
+## Unclear requirements
+",
+}
+`;
+
+exports[`project files > renders nest-next-pg in vi 1`] = `
+{
+  ".claude-stack/project.yaml": "schemaVersion: 1
+name: demo
+type: fullstack
+layout:
+  kind: monorepo
+  tool: turborepo
+  packageManager: pnpm
+language: typescript
+backend:
+  framework: nestjs
+  api:
+    - rest
+frontend:
+  framework: nextjs
+  ui:
+    - tailwind
+  state: []
+mobile: none
+data:
+  db: postgres
+  orm: prisma
+  cache: none
+  queue: none
+  search: none
+  storage: none
+auth: self-jwt
+aiFeatures: none
+infra:
+  target: vps-compose
+  iac: none
+  envs:
+    - dev
+    - prod
+  observability: none
+workflow:
+  git: github
+  ci: github-actions
+  tasks: github-issues
+  unit: jest
+  e2e: playwright
+  coverage: 80
+  lint: eslint-prettier
+  loadTest: none
+  commitHooks: none
+  dependencyBot: none
+ai:
+  agents:
+    - claude-code
+  lang: vi
+notes: {}
+",
+  ".claude/settings.json": "{
+  "extraKnownMarketplaces": {
+    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+  },
+  "enabledPlugins": {
+    "cc@cc-ai-stack": true
+  }
+}
+",
+  ".claude/test-checklist.md": "# Test checklist
+
+Kinds of cases that were missed before. \`/cc:dev-bugfix\` adds a line after each fix; \`/cc:dev-test-matrix\` reads it.
+
+<!-- - <the kind of case, and how to check it> (bug YYYY-MM-DD) -->
+",
+  ".editorconfig": "root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{py,java,kt,cs,php,rs}]
+indent_size = 4
+
+[*.go]
+indent_style = tab
+",
+  ".gitignore": "node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.claude/settings.local.json
+.DS_Store
+",
+  "CLAUDE.md": "# demo
+
+Stack đã khai báo nằm ở \`.claude-stack/project.yaml\`. Đọc file này thay vì đoán; khi đổi quyết định thì cập nhật nó.
+
+## Quy tắc
+
+- Trả lời và viết tài liệu bằng tiếng Việt. Code, comment, commit message, tên branch và pull request luôn bằng tiếng Anh.
+- Trước mỗi task: khảo sát code, đánh giá ảnh hưởng và lưu plan trong \`docs/\`. Chỉ sửa code sau khi plan được duyệt.
+- Cổng duyệt: yêu cầu (PRD), kiến trúc (ADR), plan, và mỗi lần deploy production.
+- Viết test trước. Không nới lỏng, bỏ qua hay xoá test để cho pass.
+- Coverage unit tối thiểu 80%.
+- Không commit secret hay file \`.env\`. Không chạy test trên database có dữ liệu thật.
+
+## Hồ sơ dự án
+
+- **Loại:** fullstack (typescript)
+- **Backend:** nestjs, API: rest
+- **Frontend:** nextjs, tailwind
+- **Dữ liệu:** postgres với prisma
+- **Xác thực:** self-jwt
+- **Repo:** monorepo (turborepo), pnpm
+- **Hạ tầng:** vps-compose; môi trường: dev, prod
+- **Git và CI:** github, github-actions; quản lý task: github-issues
+- **Test:** unit jest, e2e playwright
+- **Lệnh:** chưa có (điền sau khi dựng base code)
+- **Chưa kiểm chứng:** mọi mục trên là khai báo, chưa đối chiếu với code
+",
+  "docs/adr/0000-template.md": "# ADR-NNNN: <quyết định>
+
+- **Trạng thái:** Đề xuất | Đã duyệt | Thay bằng ADR-NNNN
+- **Ngày:** YYYY-MM-DD
+
+## Bối cảnh
+
+## Phương án đã xét
+
+| Phương án | Ưu | Nhược |
+|---|---|---|
+
+## Quyết định
+
+## Hệ quả
+",
+  "docs/plan.md": "# Plan: <task>
+
+File mẫu: chép thành \`docs/plan-<task>.md\`.
+
+- **Trạng thái:** Nháp | Đã duyệt | Đã triển khai
+- **Cỡ:** S | M | L
+
+## Mục tiêu
+
+## Ảnh hưởng (file, module, luồng, rủi ro, phụ thuộc)
+
+## Các bước
+
+## Test case
+
+## Kết quả (việc đã làm, số test và tỉ lệ pass, coverage, lưu ý vận hành)
+",
+  "docs/prd.md": "# Yêu cầu sản phẩm: demo
+
+- **Trạng thái:** Chưa bắt đầu
+- **Cập nhật:** —
+
+## Mục tiêu
+
+## Người dùng
+
+## Use case
+
+## Yêu cầu phi chức năng
+
+## Ngoài phạm vi
+
+## Câu hỏi mở
+",
+  "docs/runbook.md": "# Runbook: demo
+
+- **Nơi chạy:** vps-compose
+- **Môi trường:** dev, prod
+
+## Deploy
+
+## Kiểm tra sau deploy
+
+## Rollback
+
+## Backup và khôi phục
+
+## Biến môi trường và secret (chỉ ghi tên, không ghi giá trị)
+",
+  "docs/test-matrix.md": "# Ma trận test: <task>
+
+File mẫu: chép thành \`docs/test-matrix-<task>.md\`.
+
+| ID | Case | Mức | Ưu tiên | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|---|
+| TC-01 | | unit / integration / e2e | P0 / P1 / P2 | | |
+
+## Yêu cầu còn mơ hồ
+",
+}
+`;
+
+exports[`project files > renders nest-react-pg in en 1`] = `
+{
+  ".claude-stack/project.yaml": "schemaVersion: 1
+name: demo
+type: fullstack
+layout:
+  kind: monorepo
+  tool: turborepo
+  packageManager: pnpm
+language: typescript
+backend:
+  framework: nestjs
+  api:
+    - rest
+frontend:
+  framework: react-vite
+  ui:
+    - tailwind
+  state:
+    - tanstack-query
+mobile: none
+data:
+  db: postgres
+  orm: prisma
+  cache: none
+  queue: none
+  search: none
+  storage: none
+auth: self-jwt
+aiFeatures: none
+infra:
+  target: vps-compose
+  iac: none
+  envs:
+    - dev
+    - prod
+  observability: none
+workflow:
+  git: github
+  ci: github-actions
+  tasks: github-issues
+  unit: jest
+  e2e: playwright
+  coverage: 80
+  lint: eslint-prettier
+  loadTest: none
+  commitHooks: none
+  dependencyBot: none
+ai:
+  agents:
+    - claude-code
+  lang: en
+notes: {}
+",
+  ".claude/settings.json": "{
+  "extraKnownMarketplaces": {
+    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+  },
+  "enabledPlugins": {
+    "cc@cc-ai-stack": true
+  }
+}
+",
+  ".claude/test-checklist.md": "# Test checklist
+
+Kinds of cases that were missed before. \`/cc:dev-bugfix\` adds a line after each fix; \`/cc:dev-test-matrix\` reads it.
+
+<!-- - <the kind of case, and how to check it> (bug YYYY-MM-DD) -->
+",
+  ".editorconfig": "root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{py,java,kt,cs,php,rs}]
+indent_size = 4
+
+[*.go]
+indent_style = tab
+",
+  ".gitignore": "node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.claude/settings.local.json
+.DS_Store
+",
+  "CLAUDE.md": "# demo
+
+The declared stack is in \`.claude-stack/project.yaml\`. Read it instead of guessing; update it when a decision changes.
+
+## Rules
+
+- Reply and write documents in English. Code, comments, commit messages, branches and pull requests are always in English.
+- Before a task: survey the code, assess impact, and save the plan in \`docs/\`. Change code only after the plan is approved.
+- Approval gates: requirements (PRD), architecture (ADR), plan, and every production deployment.
+- Tests first. Never weaken, skip or delete a test to make it pass.
+- Unit coverage of at least 80%.
+- Never commit secrets or \`.env\` files. Never run tests against a database holding real data.
+
+## Project profile
+
+- **Type:** fullstack (typescript)
+- **Backend:** nestjs, API: rest
+- **Frontend:** react-vite, tailwind, tanstack-query
+- **Data:** postgres with prisma
+- **Auth:** self-jwt
+- **Repository:** monorepo (turborepo), pnpm
+- **Infrastructure:** vps-compose; environments: dev, prod
+- **Git and CI:** github, github-actions; tasks: github-issues
+- **Tests:** unit jest, e2e playwright
+- **Commands:** not set up yet (filled in after scaffolding)
+- **Unverified:** everything above is declared, not yet checked against code
+",
+  "docs/adr/0000-template.md": "# ADR-NNNN: <decision>
+
+- **Status:** Proposed | Approved | Superseded by ADR-NNNN
+- **Date:** YYYY-MM-DD
+
+## Context
+
+## Options considered
+
+| Option | Pros | Cons |
+|---|---|---|
+
+## Decision
+
+## Consequences
+",
+  "docs/plan.md": "# Plan: <task>
+
+Template: copy to \`docs/plan-<task>.md\`.
+
+- **Status:** Draft | Approved | Implemented
+- **Size:** S | M | L
+
+## Goal
+
+## Impact (files, modules, flows, risks, dependencies)
+
+## Steps
+
+## Test cases
+
+## Result (work done, tests run and pass rate, coverage, operational notes)
+",
+  "docs/prd.md": "# Product requirements: demo
+
+- **Status:** Not started
+- **Updated:** —
+
+## Goals
+
+## Users
+
+## Use cases
+
+## Non-functional requirements
+
+## Out of scope
+
+## Open questions
+",
+  "docs/runbook.md": "# Runbook: demo
+
+- **Target:** vps-compose
+- **Environments:** dev, prod
+
+## Deploy
+
+## Check after deploying
+
+## Roll back
+
+## Backup and restore
+
+## Variables and secrets (names only, never values)
+",
+  "docs/test-matrix.md": "# Test matrix: <task>
+
+Template: copy to \`docs/test-matrix-<task>.md\`.
+
+| ID | Case | Level | Priority | Expected result | Status |
+|---|---|---|---|---|---|
+| TC-01 | | unit / integration / e2e | P0 / P1 / P2 | | |
+
+## Unclear requirements
+",
+}
+`;
+
+exports[`project files > renders nest-react-pg in vi 1`] = `
+{
+  ".claude-stack/project.yaml": "schemaVersion: 1
+name: demo
+type: fullstack
+layout:
+  kind: monorepo
+  tool: turborepo
+  packageManager: pnpm
+language: typescript
+backend:
+  framework: nestjs
+  api:
+    - rest
+frontend:
+  framework: react-vite
+  ui:
+    - tailwind
+  state:
+    - tanstack-query
+mobile: none
+data:
+  db: postgres
+  orm: prisma
+  cache: none
+  queue: none
+  search: none
+  storage: none
+auth: self-jwt
+aiFeatures: none
+infra:
+  target: vps-compose
+  iac: none
+  envs:
+    - dev
+    - prod
+  observability: none
+workflow:
+  git: github
+  ci: github-actions
+  tasks: github-issues
+  unit: jest
+  e2e: playwright
+  coverage: 80
+  lint: eslint-prettier
+  loadTest: none
+  commitHooks: none
+  dependencyBot: none
+ai:
+  agents:
+    - claude-code
+  lang: vi
+notes: {}
+",
+  ".claude/settings.json": "{
+  "extraKnownMarketplaces": {
+    "cc-ai-stack": { "source": { "source": "github", "repo": "Trinh-Ngoc-Kiem/cc-ai-stack" } }
+  },
+  "enabledPlugins": {
+    "cc@cc-ai-stack": true
+  }
+}
+",
+  ".claude/test-checklist.md": "# Test checklist
+
+Kinds of cases that were missed before. \`/cc:dev-bugfix\` adds a line after each fix; \`/cc:dev-test-matrix\` reads it.
+
+<!-- - <the kind of case, and how to check it> (bug YYYY-MM-DD) -->
+",
+  ".editorconfig": "root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{py,java,kt,cs,php,rs}]
+indent_size = 4
+
+[*.go]
+indent_style = tab
+",
+  ".gitignore": "node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.claude/settings.local.json
+.DS_Store
+",
+  "CLAUDE.md": "# demo
+
+Stack đã khai báo nằm ở \`.claude-stack/project.yaml\`. Đọc file này thay vì đoán; khi đổi quyết định thì cập nhật nó.
+
+## Quy tắc
+
+- Trả lời và viết tài liệu bằng tiếng Việt. Code, comment, commit message, tên branch và pull request luôn bằng tiếng Anh.
+- Trước mỗi task: khảo sát code, đánh giá ảnh hưởng và lưu plan trong \`docs/\`. Chỉ sửa code sau khi plan được duyệt.
+- Cổng duyệt: yêu cầu (PRD), kiến trúc (ADR), plan, và mỗi lần deploy production.
+- Viết test trước. Không nới lỏng, bỏ qua hay xoá test để cho pass.
+- Coverage unit tối thiểu 80%.
+- Không commit secret hay file \`.env\`. Không chạy test trên database có dữ liệu thật.
+
+## Hồ sơ dự án
+
+- **Loại:** fullstack (typescript)
+- **Backend:** nestjs, API: rest
+- **Frontend:** react-vite, tailwind, tanstack-query
+- **Dữ liệu:** postgres với prisma
+- **Xác thực:** self-jwt
+- **Repo:** monorepo (turborepo), pnpm
+- **Hạ tầng:** vps-compose; môi trường: dev, prod
+- **Git và CI:** github, github-actions; quản lý task: github-issues
+- **Test:** unit jest, e2e playwright
+- **Lệnh:** chưa có (điền sau khi dựng base code)
+- **Chưa kiểm chứng:** mọi mục trên là khai báo, chưa đối chiếu với code
+",
+  "docs/adr/0000-template.md": "# ADR-NNNN: <quyết định>
+
+- **Trạng thái:** Đề xuất | Đã duyệt | Thay bằng ADR-NNNN
+- **Ngày:** YYYY-MM-DD
+
+## Bối cảnh
+
+## Phương án đã xét
+
+| Phương án | Ưu | Nhược |
+|---|---|---|
+
+## Quyết định
+
+## Hệ quả
+",
+  "docs/plan.md": "# Plan: <task>
+
+File mẫu: chép thành \`docs/plan-<task>.md\`.
+
+- **Trạng thái:** Nháp | Đã duyệt | Đã triển khai
+- **Cỡ:** S | M | L
+
+## Mục tiêu
+
+## Ảnh hưởng (file, module, luồng, rủi ro, phụ thuộc)
+
+## Các bước
+
+## Test case
+
+## Kết quả (việc đã làm, số test và tỉ lệ pass, coverage, lưu ý vận hành)
+",
+  "docs/prd.md": "# Yêu cầu sản phẩm: demo
+
+- **Trạng thái:** Chưa bắt đầu
+- **Cập nhật:** —
+
+## Mục tiêu
+
+## Người dùng
+
+## Use case
+
+## Yêu cầu phi chức năng
+
+## Ngoài phạm vi
+
+## Câu hỏi mở
+",
+  "docs/runbook.md": "# Runbook: demo
+
+- **Nơi chạy:** vps-compose
+- **Môi trường:** dev, prod
+
+## Deploy
+
+## Kiểm tra sau deploy
+
+## Rollback
+
+## Backup và khôi phục
+
+## Biến môi trường và secret (chỉ ghi tên, không ghi giá trị)
+",
+  "docs/test-matrix.md": "# Ma trận test: <task>
+
+File mẫu: chép thành \`docs/test-matrix-<task>.md\`.
+
+| ID | Case | Mức | Ưu tiên | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|---|
+| TC-01 | | unit / integration / e2e | P0 / P1 / P2 | | |
+
+## Yêu cầu còn mơ hồ
+",
+}
+`;

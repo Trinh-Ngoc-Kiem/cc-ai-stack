@@ -6,4 +6,5 @@
 - `cc` plugin 0.1.0: the `dev-*` skills (translated to English, with Vietnamese trigger phrases), the `independent-reviewer` agent, and the new `next` skill with the shared next-step transition table.
 - Plugin marketplace manifest, `scripts/validate.sh` with its self-test, and the `validate` CI workflow.
 - Placeholder npm package `cc-ai-stack` 0.0.1; 0.0.2 adds usage documentation and package metadata.
+- CLI `init` (0.1.0, not yet published): questions in English or Vietnamese, presets `nest-next-pg` and `nest-react-pg`, `--config`, `--yes`, `--force`.
 - CLI foundation (not yet published): `doctor` command, manifest schema (`schemaVersion: 1`), safe file writer with `.claude-stack/managed.json`, and a `cli` CI job.

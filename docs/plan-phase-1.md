@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 1 — CLI `init` + kickoff tối thiểu + stack pack T1
 
-- **Trạng thái:** Đã duyệt 2026-12-08; M1 xong (chờ merge PR), M2–M5 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-08; M1 đã merge (PR #1); M2 xong, chờ merge PR; M3–M5 chưa làm
 - **Ngày tạo:** 2026-12-08
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b, 7 — giai đoạn 1, 8b)
 - **Cỡ task:** L → chia 5 mốc, mỗi mốc là một PR và một bản phát hành được
@@ -247,3 +247,29 @@ Rollback: mỗi mốc là một PR riêng; bản npm lỗi thì `npm deprecate` 
 - Giá trị `other` được mô tả ở `notes.<đường.dẫn.trường>`. Thêm trường tuỳ chọn `data.search`, `workflow.loadTest/commitHooks/dependencyBot` (có trong bảng 4b nhưng thiếu ở ví dụ).
 - `doctor` mới có tiếng Anh; i18n làm ở M2. Chưa đặt version tối thiểu cho Docker Compose (máy dev là 2.3.3, khá cũ) → xét ở M4.
 - **M5 cần sửa:** `npx github:Trinh-Ngoc-Kiem/cc-ai-stack init` sẽ không chạy vì `package.json` gốc là private, không có `bin`. Pilot nên dùng gói npm hoặc `npm pack`.
+
+### M2 — `init` (2026-12-08, nhánh `feat/phase1-m2-init`)
+
+**Đã làm:** catalog câu hỏi dạng dữ liệu; engine hàm thuần + vòng hỏi (quay lại, ghi chú cho `other`); giao diện `@clack/prompts`; i18n vi/en (cả `doctor`); template vi/en; 2 preset; lệnh `init` (`--preset`, `--config`, `--yes`, `--force`, `--lang`); `git init` + commit đầu; version gói `0.1.0` + README.
+
+**Kiểm thử:**
+
+| Hạng mục | Kết quả |
+|---|---|
+| Round 1 — unit + integration + snapshot (Vitest) | 136/136 pass (100%) |
+| Coverage `cli/src` (trừ `index.ts`) | lines ≈ 96,8%, branches ≈ 90,2% |
+| Typecheck, lint, `validate.sh` | Pass (gitleaks chỉ chạy trên CI) |
+| Giao diện thật trong PTY: hoàn tất, quay lại, Ctrl+C | Pass |
+| Cài từ `npm pack` rồi chạy `init`; chạy trên Node 20.12.0 | Pass |
+| Round 2, 3 (trình duyệt) | Không áp dụng: không có giao diện web |
+
+**Khác với plan / điểm cần chú ý:**
+
+- **Chỉ publish npm `0.1.0` sau khi M3 merge:** cuối `init` gợi ý `/cc:kickoff`, skill này chưa tồn tại ở plugin 0.1.0. M3 cần sửa dòng "next plugin release" trong `cli/README.md`.
+- Câu "Nơi chạy" được hỏi trước câu DB, để chọn Vercel/Netlify/Cloudflare thì gợi ý Neon.
+- Preset chỉ khai báo những gì scaffold M4 sẽ sinh: không có shadcn, Redis, Sentry (khác ví dụ ở mục 4b plan tổng).
+- Nhãn "★ Khuyên dùng" đã hiện theo M2.3, trước khi có job A5 (mục 5 yêu cầu A5 xanh 3 đêm) → xem lại khi publish.
+- `--force` khi đã có `project.yaml` thì dùng lại manifest đó, bỏ qua `--preset`/`--config`.
+- Commit đầu chỉ gồm file do tool tạo, không gom file có sẵn của người dùng.
+- Dòng hướng dẫn phím của `@clack/prompts` luôn là tiếng Anh. Câu nhập chữ: gõ `<` để quay lại.
+- Template nằm ở `assets/templates/common/` không có dấu chấm đầu tên (npm loại `.gitignore` khỏi gói).
