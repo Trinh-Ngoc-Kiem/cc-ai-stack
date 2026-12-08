@@ -181,7 +181,7 @@ Testing strategy (unit → integration → nightly scaffold E2E → skill evals)
 ## Roadmap
 
 - [x] Phase 0 — repo foundation, `cc` plugin with existing `dev-*` skills, `/cc:next`
-- [ ] Phase 1 — CLI `init`, kickoff skills, T1 stack pack
+- [x] Phase 1 — CLI `init`, kickoff skills, T1 stack pack
 - [ ] Phase 1b — CLI `adopt` / `detect` / `remove`, `/cc:onboard`
 - [ ] Phase 2 — backlog → GitHub Issues, CI templates, safety hooks
 - [ ] Phase 3 — infra, quality plugin, more stacks, evals

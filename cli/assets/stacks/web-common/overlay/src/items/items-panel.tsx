@@ -1,15 +1,20 @@
 'use client';
 
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createItem, listItems } from './api';
 
 function Items() {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
+  // isPending only updates on the next render, too late for a double click.
+  const sending = useRef(false);
   const items = useQuery({ queryKey: ['items'], queryFn: listItems });
   const add = useMutation({
     mutationFn: createItem,
+    onSettled: () => {
+      sending.current = false;
+    },
     onSuccess: () => {
       setTitle('');
       return queryClient.invalidateQueries({ queryKey: ['items'] });
@@ -21,7 +26,9 @@ function Items() {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (title.trim()) add.mutate(title.trim());
+          if (!title.trim() || sending.current) return;
+          sending.current = true;
+          add.mutate(title.trim());
         }}
       >
         <label htmlFor="title">New item</label>{' '}

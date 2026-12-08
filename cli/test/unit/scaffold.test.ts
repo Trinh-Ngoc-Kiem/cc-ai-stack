@@ -119,6 +119,15 @@ describe('scaffold run', () => {
     expect(read(root, 'apps/web/playwright.config.ts')).toContain("endsWith('_test')");
   });
 
+  // Both found in the pilot.
+  it('ignores editor folders and names both unit test runners', async () => {
+    const { root, manifest } = initialized();
+    expect(read(root, '.gitignore')).toContain('.idea/');
+    await runScaffold(root, manifest, fakeGenerate);
+    expect(read(root, '.gitignore')).toContain('.idea/');
+    expect(read(root, 'CLAUDE.md')).toContain('Jest (api), Vitest (web)');
+  });
+
   it.each([['en', 'Commands'], ['vi', 'Lệnh']] as const)('fills the commands into CLAUDE.md (%s)', async (lang, label) => {
     const { root, manifest } = initialized('nest-next-pg', lang);
     await runScaffold(root, manifest, fakeGenerate);

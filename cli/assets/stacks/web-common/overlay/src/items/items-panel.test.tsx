@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ItemsPanel } from './items-panel';
@@ -40,6 +40,19 @@ describe('ItemsPanel', () => {
     render(<ItemsPanel />);
     await userEvent.type(screen.getByLabelText('New item'), '   {Enter}');
     expect(fetch.mock.calls.filter(([, init]) => init?.method === 'POST')).toEqual([]);
+  });
+
+  // Both submits happen before React re-renders, so a disabled button cannot stop the second one.
+  it('sends one request when submitted twice in a row', async () => {
+    const fetch = stubApi();
+    render(<ItemsPanel />);
+    const input = screen.getByLabelText('New item');
+    await userEvent.type(input, 'once');
+    const form = input.closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(await screen.findByText('once')).toBeTruthy();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
   });
 
   it('reports a failed create', async () => {
