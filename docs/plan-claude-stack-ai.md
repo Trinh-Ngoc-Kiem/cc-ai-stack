@@ -1,6 +1,6 @@
 # Plan: Claude-stack-AI — bộ skill, workflow, sub-agent cho dự án dùng AI coding agent
 
-- **Trạng thái:** Giai đoạn 0 đã xong; chờ lệnh triển khai giai đoạn 1
+- **Trạng thái:** Giai đoạn 0 đã xong; giai đoạn 1 đã duyệt plan chi tiết ở [`plan-phase-1.md`](plan-phase-1.md)
 - **Ngày tạo:** 2026-12-08
 - **Cập nhật lần cuối:** 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
 
@@ -345,6 +345,7 @@ Mỗi giai đoạn chỉ coi là xong khi **README.md + README.vi.md được c�
 6. Gỡ bản cũ ở `~/.claude/skills/dev-*` và cài lại qua plugin → kiểm tra skill vẫn trigger. Cập nhật `~/.claude/CLAUDE.md` nếu tên skill đổi namespace.
 
 ### Giai đoạn 1 — CLI `init` + kickoff tối thiểu (≈1 tuần)
+Plan chi tiết: [`plan-phase-1.md`](plan-phase-1.md).
 1. CLI: `catalog.ts` (toàn bộ lựa chọn ở bảng 4b, gắn mức T1/T2/T3), schema manifest (zod), câu hỏi có điều kiện, i18n vi/en, màn tóm tắt, ghi `project.yaml`; `doctor`; `--preset/--yes/--lang`. Unit test cho logic câu hỏi và sinh file.
 2. `templates/docs/*` (PRD, ADR, plan, test-matrix, runbook) và template `CLAUDE.md`/`AGENTS.md`, mỗi loại 2 bản vi/en, render từ manifest.
 3. Skill `kickoff` (đọc manifest, điều phối), `discovery`, `architecture` + agent `architect`.

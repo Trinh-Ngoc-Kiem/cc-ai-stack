@@ -9,3 +9,4 @@ coverage/
 evals/results/
 *.log
 *.tgz
+__pycache__/
