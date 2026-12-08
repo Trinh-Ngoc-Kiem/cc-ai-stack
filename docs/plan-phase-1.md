@@ -352,7 +352,7 @@ Dữ liệu thử đã xoá, container đã tắt.
 
 **Lỗi pilot đã sửa (mỗi lỗi có test):** bấm đúp tạo bản ghi trùng (test unit + Playwright trong template); "Hồ sơ dự án" thiếu cache/queue/hook…; chỉ ghi Jest dù web dùng Vitest; `.gitignore` thiếu `.idea/`.
 
-**Kiểm thử repo sau khi sửa:** xem PR; template sau sửa: web 5/5 unit, 3/3 Playwright.
+**Kiểm thử repo sau khi sửa:** CLI 168/168 pass, coverage lines 96,7%, branches 88,5%; validator 13/13; job `scaffold-e2e` xanh cả 2 preset trên PR #6; template sau sửa: web 5/5 unit, 3/3 Playwright.
 
 **Còn mở:**
 
