@@ -32,6 +32,8 @@ jobs:
           rm "$file"
       - name: Unit tests
         run: python3 -m unittest discover -s scripts
+      - name: Hook tests
+        run: node --test --experimental-test-coverage --test-coverage-exclude='plugins/cc/hooks/test/**' --test-coverage-lines=90 "plugins/cc/hooks/test/*.test.mjs"
       - name: Validate
         run: REQUIRE_TOOLS=1 ./scripts/validate.sh
 

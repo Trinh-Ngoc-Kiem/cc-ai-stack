@@ -17,6 +17,16 @@ describe('manifest schema', () => {
     expect(result.manifest.notes).toEqual({});
   });
 
+  it('accepts the optional hook switches and rejects unknown ones', () => {
+    const m = validManifest();
+    m.ai.hooks = { format: false };
+    expect(errorsOf(m)).toEqual([]);
+    m.ai.hooks = { format: 'no', guard: false };
+    const errors = errorsOf(m).join('\n');
+    expect(errors).toMatch(/^ai\.hooks\.format: /m);
+    expect(errors).toMatch(/^ai\.hooks: .*guard/m);
+  });
+
   it('reports a missing field by path', () => {
     const m = validManifest();
     delete m.backend.framework;

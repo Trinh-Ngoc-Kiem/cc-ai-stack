@@ -10,7 +10,7 @@ Mistakes in production are harder to undo than any other step. This skill is not
 ## Principles
 
 - Every command that changes a server passes a gate: state the command, impact and downtime, wait for OK.
-- Never print passwords, secrets or keys. Show only variable names, or whether they are set.
+- Never print passwords, secrets or keys. Show only variable names, or whether they are set. The `cc` guard hook asks before a command touches `.env*`, also over `ssh`; say beforehand why and which variable names you need.
 - Never run data-destroying commands on your own: removing volumes, `down -v`, migration downgrade, dropping tables, `push --force`. If unavoidable, present it separately and wait for clear confirmation.
 - Do not push straight to the production branch. Follow the project's merge process.
 - Anything unexpected means **stop and report**, not self-repair: unknown revision, unknown volume, row counts dropping, unexpected restarts.

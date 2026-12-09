@@ -47,6 +47,33 @@ def check_named(path, expected):
         fail(path, "unquoted description must not contain ': ' (breaks YAML)")
 
 
+HOOK_EVENTS = {"PreToolUse", "PostToolUse", "SessionStart", "UserPromptSubmit", "Stop", "SubagentStop"}
+
+
+def check_hooks(plugin):
+    config = plugin / "hooks" / "hooks.json"
+    if not config.is_file():
+        return
+    data = load_json(config) or {}
+    for event, groups in data.get("hooks", {}).items():
+        if event not in HOOK_EVENTS:
+            fail(config, f"unknown hook event '{event}'")
+        for hook in (h for group in groups for h in group.get("hooks", [])):
+            if hook.get("type") != "command":
+                fail(config, "hook type must be 'command'")
+            for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", hook.get("command", "")):
+                if not (plugin / ref).is_file():
+                    fail(config, f"missing script '{ref}'")
+    # Hooks are installed without node_modules, so only built-in and relative imports can work.
+    for script in sorted((plugin / "hooks" / "scripts").rglob("*.mjs")):
+        text = script.read_text(encoding="utf-8")
+        if script.parent.name == "scripts" and not text.startswith("#!/usr/bin/env node\n"):
+            fail(script, "missing node shebang")
+        for name in re.findall(r"^import\s[^'\n]*'([^']+)'", text, re.M):
+            if not name.startswith(("node:", "./", "../")):
+                fail(script, f"external import '{name}'")
+
+
 market = load_json(root / ".claude-plugin" / "marketplace.json") or {}
 for entry in market.get("plugins", []):
     plugin = root / entry.get("source", "")
@@ -68,6 +95,8 @@ for entry in market.get("plugins", []):
 
     for agent in sorted((plugin / "agents").glob("*.md")):
         check_named(agent, agent.stem)
+
+    check_hooks(plugin)
 
     # The main transition table may only suggest commands that exist; planned ones live in a later section.
     table = plugin / "skills" / NEXT_TABLE

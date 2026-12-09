@@ -86,6 +86,21 @@ class ValidateTest(unittest.TestCase):
         (self.root / "plugins/cc/.claude-plugin/plugin.json").write_text("{")
         self.assert_fails("invalid or missing JSON")
 
+    def test_hook_script_missing(self):
+        (self.root / "plugins/cc/hooks/scripts/guard.mjs").unlink()
+        self.assert_fails("missing script 'hooks/scripts/guard.mjs'")
+
+    def test_hook_unknown_event(self):
+        path = self.root / "plugins/cc/hooks/hooks.json"
+        path.write_text(path.read_text().replace("PreToolUse", "BeforeTool"))
+        self.assert_fails("unknown hook event 'BeforeTool'")
+
+    def test_hook_external_import_and_shebang(self):
+        script = self.root / "plugins/cc/hooks/scripts/format.mjs"
+        script.write_text("import yaml from 'yaml';\n")
+        self.assert_fails("external import 'yaml'")
+        self.assert_fails("missing node shebang")
+
     def test_plugin_name_differs(self):
         path = self.root / "plugins/cc/.claude-plugin/plugin.json"
         path.write_text(json.dumps({"name": "zz"}))
