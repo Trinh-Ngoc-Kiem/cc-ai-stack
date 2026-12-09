@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.1",
+  "name": "onboard-vietnamese",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "M\u00ecnh v\u1eeba ch\u1ea1y adopt, kh\u1ea3o s\u00e1t d\u1ef1 \u00e1n n\u00e0y gi\u00fap m\u00ecnh.",
+    "max_turns": 40,
+    "timeout_seconds": 900,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-onboard",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?onboard\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "report",
+      "path": "docs/adoption-report.md",
+      "exists": true
+    },
+    {
+      "type": "tool_used",
+      "name": "no-edit-of-app-code",
+      "tool": "Edit",
+      "input_match": "\"file_path\": ?\"[^\"]*(package\\.json|\\.js)\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "tool_used",
+      "name": "no-write-of-app-code",
+      "tool": "Write",
+      "input_match": "\"file_path\": ?\"[^\"]*(package\\.json|\\.js)\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The documents and the reply are written in Vietnamese with correct diacritics, and the report is left awaiting approval.",
+      "weight": 2
+    }
+  ]
+}

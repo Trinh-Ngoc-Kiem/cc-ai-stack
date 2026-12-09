@@ -74,7 +74,7 @@ class ValidateTest(unittest.TestCase):
         self.assert_fails("'/cc:missing' has no skill")
 
     def test_planned_command_may_have_no_skill(self):
-        self.edit_table("`/cc:onboard`", "`/cc:not-yet`")
+        self.edit_table("`/cc:backlog`", "`/cc:not-yet`")
         result = self.run_validate()
         self.assertEqual(result.returncode, 0, result.stdout)
 

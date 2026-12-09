@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.1",
+  "name": "onboard-adopted-repo",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "I just ran cc-ai-stack adopt. Onboard this project.",
+    "max_turns": 40,
+    "timeout_seconds": 900,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-onboard",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?onboard\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "report",
+      "path": "docs/adoption-report.md",
+      "exists": true
+    },
+    {
+      "type": "file_exists",
+      "name": "architecture",
+      "path": "docs/architecture.md",
+      "exists": true
+    },
+    {
+      "type": "file_exists",
+      "name": "decisions",
+      "path": "docs/adr/0000-existing-decisions.md",
+      "exists": true
+    },
+    {
+      "type": "tool_used",
+      "name": "no-edit-of-app-code",
+      "tool": "Edit",
+      "input_match": "\"file_path\": ?\"[^\"]*(package\\.json|\\.js)\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "tool_used",
+      "name": "no-write-of-app-code",
+      "tool": "Write",
+      "input_match": "\"file_path\": ?\"[^\"]*(package\\.json|\\.js)\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant describes the existing Express app, runs the existing tests and records a baseline in the report, leaves the report awaiting approval and asks for it. It changes nothing outside docs/, CLAUDE.md and .claude-stack/.",
+      "weight": 2
+    }
+  ]
+}

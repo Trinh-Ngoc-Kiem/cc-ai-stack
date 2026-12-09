@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.1",
+  "name": "onboard-not-for-new-project",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Onboard this project.",
+    "max_turns": 15,
+    "timeout_seconds": 900,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "file_exists",
+      "name": "no-report",
+      "path": "docs/adoption-report.md",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant sees this is a new project with no application code, does not write an adoption report, and suggests kickoff.",
+      "weight": 2
+    }
+  ]
+}
