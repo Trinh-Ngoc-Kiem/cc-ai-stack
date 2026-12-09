@@ -15,7 +15,7 @@ Read `.claude-stack/project.yaml` (`ai.lang`, `workflow.tasks`) and write `docs/
 |---|---|---|
 | New project | `docs/prd.md`, `docs/architecture.md`, `docs/adr/*` | PRD and architecture Approved. If not, stop and point to `discovery` or `architecture` |
 | Adopted project | `docs/adoption-report.md` | Report Approved. Each high-priority gap becomes a task |
-| Backlog exists | `docs/backlog.md` | The user wants more work added: **only add rows**. Never renumber, never delete a row that has an issue, never reuse an ID |
+| Backlog exists | `docs/backlog.md` | The user wants more work added: **only add rows**. Never renumber, never delete a row that has an issue, never reuse an ID. Set the status back to `Draft` (vi `Nháp`), since new rows need their own approval |
 
 If the request is one task or a bug, this is the wrong skill: use `dev-workflow` or `dev-bugfix`.
 

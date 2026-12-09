@@ -34,7 +34,7 @@ describe('catastrophic delete', () => {
   for (const command of [
     'rm -rf node_modules', 'rm -rf ./dist', 'rm -rf /tmp/x', 'rm -rf /tmp/*', 'rm -rf .', 'rm -rf ~/app/dist', 'rm /',
     'rm -f ~', 'echo "rm -rf /"', 'git commit -m "never run rm -rf /"', '# rm -rf /', "cat > notes.md <<'EOF'\nrm -rf /\nEOF",
-    'cd /tmp/build && rm -rf *', "ssh host 'rm -rf *'", 'rm -rf "$BUILD_DIR"',
+    'cd /tmp/build && rm -rf *', 'n=$((x<<1))\nls', "ssh host 'rm -rf *'", 'rm -rf "$BUILD_DIR"',
   ]) {
     it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
   }
@@ -49,7 +49,7 @@ describe('force push to the main branch', () => {
     'git push --force origin main', 'git push -f origin master', 'git push origin main --force-with-lease',
     'git push origin +main', 'git push origin +feat/x:refs/heads/main', 'git push -uf origin HEAD:main',
     'git -C ../other push -f origin main', 'sudo git push --force-with-lease=main origin main', 'bash -c "git push -f origin main"',
-    'git push --force --all', 'git checkout main && git push -f',
+    'git push --force --all', 'git checkout main && git push -f', 'git checkout -- src/a.ts && git push -f origin main',
   ]) {
     it(`denies ${JSON.stringify(command)}`, () => assert.equal(run(command), 'deny'));
   }
@@ -58,6 +58,13 @@ describe('force push to the main branch', () => {
     it(`denies ${JSON.stringify(command)} while on main`, () => assert.equal(run(command, { branch: 'main' }), 'deny'));
     it(`allows ${JSON.stringify(command)} on a feature branch`, () => assert.equal(run(command), 'allow'));
   }
+
+  it('does not mistake file names after "--" for a branch', () => {
+    assert.equal(run('git checkout -- src/a.ts && git push -f', { branch: 'main' }), 'deny');
+    assert.equal(run('git checkout HEAD~1 -- a && git push --force-with-lease', { branch: 'main' }), 'deny');
+    assert.equal(run('git checkout main -- src/a.ts && git push -f', { branch: 'feat/x' }), 'allow');
+    assert.equal(run('git switch feat/y -- && git push -f', { branch: 'main' }), 'allow');
+  });
 
   it('protects the remote default branch', () => {
     assert.equal(run('git push -f origin develop', { info: onBranch('feat/x', 'develop') }), 'deny');
@@ -106,7 +113,7 @@ describe('.env through Bash', () => {
   }
   for (const command of [
     'cat .env.example', 'cp .env.example .env.sample', 'echo ".env"', 'echo .env >> .gitignore', 'grep ".env" .gitignore',
-    'ls -a', 'git add .env.example', 'cat src/env.ts', 'npm test 2>&1', 'cat <<< ".env"',
+    'grep -e .env README.md', 'ls -a', 'git add .env.example', 'cat src/env.ts', 'npm test 2>&1', 'cat <<< ".env"',
   ]) {
     it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
   }

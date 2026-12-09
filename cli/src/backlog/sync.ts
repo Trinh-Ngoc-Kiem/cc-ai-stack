@@ -36,6 +36,9 @@ export async function syncBacklog({ file, backlog, gh, repo, apply, today, t, lo
     return 0;
   }
 
+  // New rows in an already synced backlog are new work: they need their own approval, which resets the status.
+  if (backlog.status === 'synced' && plan.issues.length) throw new Error(t('backlog.needsApproval', { path: file }));
+
   // Each edit re-reads the file, so changes made by hand between steps are kept.
   const write = (change: (text: string) => string) => writeFileSync(file, change(readFileSync(file, 'utf8')));
   const taskOf = (id: string) => {
@@ -45,10 +48,12 @@ export async function syncBacklog({ file, backlog, gh, repo, apply, today, t, lo
   };
   for (const label of plan.labels) await createLabel(gh, repo, label);
   for (const milestone of plan.milestones) await createMilestone(gh, repo, milestone.title, milestone.description);
+  for (const { task, issue } of plan.links) plan.known.set(task.id, issue);
   for (const { task, issue } of plan.links) write((text) => setIssueNumber(text, taskOf(task.id), issue));
   let created = 0;
   for (const draft of plan.issues) {
-    const number = await createIssue(gh, repo, draft);
+    const number = await createIssue(gh, repo, { ...draft, body: draft.body(plan.known) });
+    plan.known.set(draft.id, number);
     write((text) => setIssueNumber(text, taskOf(draft.id), number));
     log(t('backlog.created', { id: draft.id, number: String(number) }));
     created++;

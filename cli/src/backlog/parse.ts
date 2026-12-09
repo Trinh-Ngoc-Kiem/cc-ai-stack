@@ -60,11 +60,11 @@ function cellsOf(line: string): { text: string; start: number; end: number }[] {
   for (let i = start; i < line.length; i++) {
     if (line[i] === '\\') i++;
     else if (line[i] === '|') {
-      cells.push({ text: line.slice(start, i).trim(), start, end: i });
+      cells.push({ text: line.slice(start, i).trim().replace(/\\\|/g, '|'), start, end: i });
       start = i + 1;
     }
   }
-  if (start < line.length && line.slice(start).trim()) cells.push({ text: line.slice(start).trim(), start, end: line.length });
+  if (start < line.length && line.slice(start).trim()) cells.push({ text: line.slice(start).trim().replace(/\\\|/g, '|'), start, end: line.length });
   return cells;
 }
 
@@ -90,9 +90,16 @@ export function parseBacklog(text: string): ParseResult {
   let repo: string | undefined;
   let epic: Epic | undefined;
   let current: { line: number; body: string[] } | undefined;
+  let fenced = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
+    // A heading inside a code fence is text, not structure.
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    if (fenced || /^\s*(```|~~~)/.test(line)) {
+      current?.body.push(line);
+      continue;
+    }
     if (/^#{2,3}\s/.test(line)) current = undefined;
     const heading = line.match(/^###\s+(B-\d+)\b/);
     const epicHeading = line.match(/^##\s+Epic\s+(\S+)\s*[—–-]\s*(.+?)\s*$/i);
@@ -106,7 +113,7 @@ export function parseBacklog(text: string): ParseResult {
     } else if (current) current.body.push(line);
 
     if (!epic) {
-      const match = line.match(STATUS_LINE);
+      const match = line.normalize('NFC').match(STATUS_LINE);
       if (match && !header) {
         header = parseStatus(match[2]!);
         if (!header) fail(i, `Unknown status "${match[2]!.trim()}": use Draft, Approved or Synced`);
@@ -142,6 +149,7 @@ export function parseBacklog(text: string): ParseResult {
       else {
         rows.forEach((row, j) => {
           const cells = at(row);
+          if (!row.trimEnd().endsWith('|') || cells.length < names.length) return fail(i + 2 + j, `Each task row must have ${names.length} cells and end with "|"`);
           const get = (name: string) => cells[names.indexOf(name)] ?? '';
           const n = i + 2 + j;
           const id = get('id');
@@ -194,11 +202,12 @@ export function parseBacklog(text: string): ParseResult {
   return { ok: true, backlog: { ...header, tracker, repo, milestones, tasks } };
 }
 
+// Line endings are kept one by one, so a file with mixed endings changes only where it is edited.
 const edit = (text: string, change: (lines: string[]) => void): string => {
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const lines = splitLines(text);
+  const parts = text.split(/(\r?\n)/);
+  const lines = parts.filter((_, i) => i % 2 === 0);
   change(lines);
-  return lines.join(eol);
+  return lines.flatMap((line, i) => (i === 0 ? [line] : [parts[2 * i - 1]!, line])).join('');
 };
 
 /** Writes the issue number into the Issue cell of one task row and leaves everything else as it was. */
@@ -218,10 +227,11 @@ export function setIssueNumber(text: string, task: Task, issue: number): string 
 /** Rewrites the Status line, in the language the line already uses. */
 export function setStatus(text: string, status: 'approved' | 'synced', date: string): string {
   return edit(text, (lines) => {
-    const index = lines.findIndex((l) => STATUS_LINE.test(l));
+    const index = lines.findIndex((l) => STATUS_LINE.test(l.normalize('NFC')));
     if (index === -1) throw new Error('The Status line is missing');
-    const vi = /Trạng thái/i.test(lines[index]!);
+    const line = lines[index]!.normalize('NFC');
+    const vi = /Trạng thái/i.test(line);
     const words = { approved: vi ? 'Đã duyệt' : 'Approved', synced: `${vi ? 'Đã đồng bộ' : 'Synced'} ${date}` };
-    lines[index] = lines[index]!.replace(STATUS_LINE, (_, label: string) => `- **${label}:** ${words[status]}`);
+    lines[index] = line.replace(STATUS_LINE, (_, label: string) => `- **${label}:** ${words[status]}`);
   });
 }

@@ -111,5 +111,6 @@
   "backlog.nothing": "Nothing to create. The backlog is in sync.",
   "backlog.dryRun": "Dry run: nothing was created. Run again with --apply to create them.",
   "backlog.created": "Created {id} as #{number}",
-  "backlog.done": "Done: {count} issue(s) created."
+  "backlog.done": "Done: {count} issue(s) created.",
+  "backlog.needsApproval": "{path} has new tasks since the last sync. Set its status back to Approved after you review them, then run this again."
 }

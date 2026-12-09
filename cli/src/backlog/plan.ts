@@ -2,7 +2,7 @@
 import type { Label } from './gh';
 import type { Backlog, Task } from './parse';
 
-export type IssueDraft = { id: string; title: string; body: string; labels: string[]; milestone?: string };
+export type IssueDraft = { id: string; title: string; body: (known: Map<string, number>) => string; labels: string[]; milestone?: string };
 export type SyncPlan = {
   labels: Label[];
   milestones: { title: string; description: string }[];
@@ -11,6 +11,8 @@ export type SyncPlan = {
   issues: IssueDraft[];
   /** Tasks that already have an issue number. */
   linked: number;
+  /** Task ID -> issue number for everything that already has an issue. */
+  known: Map<string, number>;
 };
 
 const COLORS = { size: 'c5def5', feature: '0e8a16', chore: 'ededed', bug: 'd73a4a', epic: '5319e7', risk: 'b60205' };
@@ -65,12 +67,13 @@ export function planSync(
       return {
         id: task.id,
         title: task.title,
-        body: bodyOf(task, known),
+        body: (numbers) => bodyOf(task, numbers),
         labels: labelsOf(task).map((l) => l.name),
         milestone: milestone && milestoneTitle(milestone),
       };
     }),
     linked: backlog.tasks.filter((t) => t.issue !== undefined).length,
+    known,
   };
 }
 

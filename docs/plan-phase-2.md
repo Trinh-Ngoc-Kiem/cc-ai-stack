@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 2 — Quản lý task, template GitHub và hook (`backlog` + `.github/*` + hooks)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1, M2, M3 xong; M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1–M3 xong; M4 xong phần kiểm thử và review, còn round 2–3 trên trình duyệt và phát hành
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 6b — hook `SessionStart`, 7 — giai đoạn 2, 8b lớp A4)
 - **Plan trước:** [`plan-phase-1b.md`](plan-phase-1b.md) (CLI 0.4.0, plugin 0.4.0)
@@ -333,3 +333,40 @@ Bug tìm được → test tái hiện ở A1/A2/A4, sửa, chạy lại.
 **Chạy eval:** `claude plugin eval plugins/cc --case 'backlog-*' --trust-plugin --allow-tools Write Edit --scaffold`. Cần `--scaffold` để chạy `setup.sh`, nếu không case chạy trên thư mục trống và fail oan. Không cấp `Bash` cho eval (một số fixture có repo thật trong `Tracker`).
 
 **Chưa kiểm thử / lưu ý vận hành:** `backlog sync --apply` chưa chạy với `gh` thật và repo sandbox (M4, bước đầu tiên); skill gọi `npx -y cc-ai-stack@^0.5`, nên phải publish npm `0.5.0` **trước** khi phát hành plugin; review độc lập M3 làm ở M4; `gh` cần quyền `repo`.
+
+### M4 — Kiểm thử thật, review độc lập, phát hành (2026-12-09, chưa phát hành)
+
+**Test thật trên repo sandbox** `kiemtn-98/cc-ai-stack-sandbox` (private, tạo theo mục 10.4; dự án sinh bằng `init --preset nest-next-pg`, 2 epic, 4 task):
+- Dry run không tạo gì. `--apply` tạo 8 label, 1 milestone `M1 — MVP`, 4 issue (#1–#4), ghi số vào `docs/backlog.md`, Status thành `Synced 2026-12-09`. Tiêu đề tiếng Việt hiển thị đúng.
+- `--apply` lần 2: "Nothing to create", không tạo trùng. Xoá tay số issue của B-002 rồi chạy lại: tìm lại `#2` qua dấu `cc-backlog`, không tạo issue mới, file khôi phục giống hệt.
+- Qua API: `main` có PR template và 3 issue form; Markdown của issue render đúng (checklist, đậm, code, danh sách).
+
+**Review độc lập** (subagent `cc:independent-reviewer`, M1 + M3): không có lỗi mức High; 2 Medium và 7 Low. Đã sửa, mỗi mục có test tái hiện (hook 133 case, CLI 482 case):
+- Medium: backlog đã `Synced` có thêm dòng vẫn tạo issue không cần duyệt lại. Nay `--apply` từ chối (dry run vẫn chạy), skill đặt Status về Draft khi thêm dòng, eval `backlog-append` kiểm tra.
+- Medium: `git checkout -- file` / `checkout <rev> -- file` bị hiểu là đổi nhánh trong luật force push.
+- Low đã sửa: `##` trong code fence cắt body; dòng task thiếu `|` cuối làm kẹt sau khi tạo issue (nay là lỗi parse); EOL lẫn lộn bị đổi hết sang CRLF; nhãn Status dạng NFD (macOS); `\|` trong tiêu đề; `Depends on` không có `#n` khi task phụ thuộc được tạo cùng lượt; `grep -e .env`; `<<` số học bị coi là heredoc; `gh auth status` chỉ hỏi `github.com`.
+- Chấp nhận (best-effort, đã ghi): `nice`/`exec`/`eval`, khối `{ }`, `if`/`for` trong lệnh shell; chỉ đọc 1000 issue gần nhất khi tìm dấu `cc-backlog`.
+
+**Kết quả cuối:** CLI 482/482, coverage lines 97,6% / branches 90,2%; hook 133/133 (lines ≥ 98%); `test_validate.py` 16/16; typecheck, lint, `claude plugin validate --strict` đạt; eval `backlog-*` 6/6.
+
+**Round 2 (Claude in Chrome, 2026-12-09, repo sandbox, chỉ đọc, không tạo gì thêm):**
+- Issues: đúng 4 issue #1–#4, label `epic:*`/`size:*`/`type:*`/`risk` đúng; milestone `M1 — MVP` gắn cho #1, #2, #4 (#3 không milestone, khớp "0/3 issues closed" ở trang Milestones).
+- Issue #1: Markdown render đúng (checklist, đậm, code, danh sách); tiêu đề tiếng Việt hiển thị đúng.
+- Labels: 8 label mới (2 `epic:*`, 3 `type:*`, 2 `size:*`, `risk`) cùng mô tả, số issue mỗi label khớp.
+- "New issue": trang chọn hiện Bug, Task, Blank issue; form Task có Goal*, Acceptance criteria* (mặc định `- [ ]`), Size (dropdown), Depends on.
+- Chưa kiểm tra: PR template trên giao diện (cần mở PR thật, việc ra bên ngoài, chưa được yêu cầu); #3 không milestone cần đối chiếu với `docs/backlog.md` của sandbox (không có bản local trên máy này) — nếu B-003 có milestone thì là lỗi của `backlog sync`.
+
+**Round 3 (một phần, 2026-12-09):**
+- Đối chiếu issue với `docs/backlog.md` của sandbox qua `gh`: 4 issue khớp số, tiêu đề, label, milestone. B-003 có milestone `—` nên #3 không có milestone là đúng (không phải lỗi `backlog sync`).
+- Dự án sinh mới (`init --preset nest-next-pg`, rồi `scaffold`, Node 26.13.1, `pnpm install`): hook `format` chạy với Prettier thật — file `.ts` lộn xộn được format đúng, file `.md` giữ nguyên byte; `pnpm lint` và `pnpm build` xanh (2/2 task mỗi lệnh); unit test API 6/6. Chưa chạy e2e API và Playwright của dự án sinh ra vì cần Postgres/Docker.
+- Lưu ý vận hành: `scaffold` cần Node ≥ 22.22.3 / 24.15+ / 26+; Node 24.12.0 bị từ chối đúng thông báo.
+
+- Playwright (sau khi người dùng đăng nhập): form Task bắt lỗi đúng khi để trống (Title, Goal "can not be empty"); dropdown Size có S/M/L; điền đủ và Create → issue #5 có Goal, Acceptance criteria (checkbox), Size M, Depends on "No response". Issue #5 đã đóng (not planned), không xoá. Form không tự gắn label (`labels: []` có chủ đích) nên issue tạo tay không có `size:*`; chỉ `backlog sync` gắn label.
+
+- PR template: tạo nhánh thử `tmp/round3-pr-template` (1 commit) trong sandbox, mở trang compare `main...tmp/round3-pr-template?expand=1` → mô tả PR được điền sẵn đủ các mục Summary / `Closes #` / Tests (ngưỡng coverage 80%) / Risk / Deploy notes. Không tạo PR thật; nhánh thử đã xoá.
+
+**Chưa làm:**
+- e2e API và Playwright của dự án sinh ra (cần Postgres/Docker); chưa dùng thử hook 1 tuần; phát hành npm/plugin 0.5.0; dọn sandbox (đóng #1–#4) khi hết cần.
+- Chưa dùng thử hook 1 tuần (mục 7). Job A5 hằng đêm chưa chạy lại với `concurrency`.
+- **Phát hành:** npm `cc-ai-stack@0.5.0` (cần 2FA, người dùng chạy trong terminal riêng) trước, sau đó `claude plugin tag plugins/cc` và `claude plugin update cc@cc-ai-stack` cho plugin `0.5.0` (đã nâng version trong `plugin.json`).
+- Dọn repo sandbox: đóng/xoá issue sau khi xong round 2–3 (mục 10.4).

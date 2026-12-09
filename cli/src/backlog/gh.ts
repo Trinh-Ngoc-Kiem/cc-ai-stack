@@ -32,7 +32,7 @@ export type Label = { name: string; color: string; description: string };
 
 /** Returns false when gh is missing or not logged in. */
 export async function isReady(run: GhRunner): Promise<boolean> {
-  return (await run(['auth', 'status'])).exitCode === 0;
+  return (await run(['auth', 'status', '--hostname', 'github.com'])).exitCode === 0;
 }
 
 export async function listLabels(run: GhRunner, repo: string): Promise<Set<string>> {
