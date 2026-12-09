@@ -2,7 +2,7 @@
 
 [Tiếng Việt](README.vi.md) · English
 
-> **Status: pre-alpha.** Available now: the CLI (`init`, `scaffold`, `doctor`) and the `cc` plugin (`/cc:kickoff`,
+> **Status: pre-alpha.** Available now: the CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `doctor`) and the `cc` plugin (`/cc:kickoff`, `/cc:onboard`,
 > `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:next`, `/cc:dev-*`). Everything marked _(planned)_ describes the
 > target design and does not exist yet (see [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
 
@@ -14,7 +14,7 @@ Discovery → Architecture & infra → Scaffold → Backlog → Plan → Code �
 ```
 
 - **One command** to start a new project, with questions about stack, infrastructure and task management.
-- **One command** to adopt an existing project, without touching your application code. _(planned)_
+- **One command** to adopt an existing project, without touching your application code.
 - **Next-step guidance** after every step: which model to use, when to `/clear`, which command to run next.
 - **Human approval gates** at the decisions that matter (requirements, architecture, plan, production deploy).
 - **Bilingual** (English / Tiếng Việt) CLI, templates and docs.
@@ -44,7 +44,7 @@ claude                                       # then inside Claude Code:
 
 Non-interactive: `npx cc-ai-stack init my-app --preset nest-next-pg --yes`
 
-### Existing project _(planned)_
+### Existing project
 
 ```bash
 cd existing-repo
@@ -56,6 +56,8 @@ claude
 
 `adopt` never overwrites your files: it only adds a marked block to `CLAUDE.md` / `AGENTS.md`, merges
 `.claude/settings.json`, and records everything in `.claude-stack/managed.json` so `cc-ai-stack remove` can undo it.
+It needs a git repository with a clean working tree, commits on its own branch and never pushes. If you commit
+`.claude/settings.json`, everyone on the team is asked to trust the marketplace the first time they open `claude`.
 
 ### Plugin only (skills without the CLI)
 
@@ -70,13 +72,13 @@ claude
 |---|---|
 | `init [dir]` | Ask questions → write `.claude-stack/project.yaml`, `CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/` → `git init`; the plugin is declared in `.claude/settings.json` |
 | `init --preset <name> \| --config <file> \| --yes \| --lang vi\|en` | Non-interactive / preset / language |
-| `adopt [dir]` _(planned)_ | Integrate into an existing repo. Flags: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
-| `detect [dir]` _(planned)_ | Print the detected stack with evidence; writes nothing |
+| `adopt [dir]` | Integrate into an existing repo. Flags: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
+| `detect [dir]` | Print the detected stack with evidence; writes nothing |
 | `scaffold [--dry-run]` | Generate the base code for a recommended stack with pinned generators and tested overlays |
 | `doctor` | Check required tools and logins |
 | `add <module>` _(planned)_ | Add a module later (mobile, e2e, …) |
 | `update` _(planned)_ | Update templates/plugin; shows a diff and never overwrites your edits |
-| `remove` _(planned)_ | Remove everything cc-ai-stack added (asks about files you changed) |
+| `remove` | Remove everything cc-ai-stack added (asks about files you changed) |
 
 Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma).
 
@@ -86,7 +88,7 @@ Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` 
 |---|---|---|
 | `/cc:next` | "What now?" — reads project state and prints the next step | any |
 | `/cc:kickoff` | Orchestrates a new project: discovery → architecture → infra → scaffold → backlog | opus |
-| `/cc:onboard` _(planned)_ | Existing project: architecture as-is, ADR-0000, test baseline, adoption report | opus |
+| `/cc:onboard` | Existing project: architecture as-is, ADR-0000, test baseline, adoption report | opus |
 | `/cc:discovery` | Idea → `docs/prd.md` + open questions | opus |
 | `/cc:architecture` | PRD → options, ADRs, C4 diagram | opus |
 | `/cc:infra` _(planned)_ | Environments, hosting, CI/CD, observability, cost | opus |
@@ -158,7 +160,7 @@ Only T1 has a tested overlay today. The T2 reference docs are _(planned)_; T2 an
 
 ```
 cli/                 # npm package cc-ai-stack
-  src/               # init, scaffold, doctor
+  src/               # init, adopt, detect, remove, scaffold, doctor
   assets/            # stack packs, presets, project templates (en/vi)
 plugins/cc/          # Claude Code plugin: skills and agents
   evals/             # behaviour evals for skills

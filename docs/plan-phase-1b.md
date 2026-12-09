@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 1b — Tích hợp dự án có sẵn (`detect` / `adopt` / `remove` + skill `onboard`)
 
-- **Trạng thái:** Đã duyệt 2026-12-08 (mục 10); M1 xong, chưa commit; M2–M5 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-08 (mục 10); M1 đã merge (PR #7); M2–M4 và pilot M5 xong, đã commit trên nhánh `feat/phase1b-m2-m4-adopt`; chưa push, chưa phát hành
 - **Ngày tạo:** 2026-12-08
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4c, 7 — giai đoạn 1b, 8b lớp A2b)
 - **Plan trước:** [`plan-phase-1.md`](plan-phase-1.md) (CLI 0.3.0, plugin 0.3.0)
@@ -296,3 +296,73 @@ Bug tìm được → test tái hiện trong A1/A2b (fixture mới nếu do repo
 - Đã sửa: regex bị treo trên file cố ý dựng (tới 45 giây); tên file chứa mã điều khiển terminal được in thẳng; sai ngôn ngữ khi dự án Python có `package.json` cho asset; `pyproject.toml` coi mọi chuỗi là dependency; không đọc `requirements/*.txt`; Java bị nhận là Kotlin; Elixir (Phoenix) không được nêu tên; `package.json` có BOM; thiếu `cargo-test` và Eloquent; file khai báo quá lớn bị bỏ qua im lặng. Kèm theo: golden thiếu thì test fail thay vì tự sinh.
 - Bác: thư mục con lấy remote của repo cha (đúng là cùng repo đó); các package dùng test runner khác nhau không cảnh báo (monorepo Jest + Vitest là bình thường, package chính quyết định).
 - Chưa làm: mới có khoảng 30 trên 130 luật được test riêng.
+
+### M2–M4 — Ghép/gỡ, `adopt`, skill `onboard` (2026-12-09, nhánh `feat/phase1b-m2-m4-adopt`)
+
+**Đã làm:**
+
+- M2: `merge/{markdown-block,json}.ts`, `managed.json` thêm `blocks` và `json`, lệnh `remove`.
+- M3: `git/git.ts` (init dùng lại, test `init` không sửa), `adopt/plan.ts`, lệnh `adopt` với `--level`, `--dry-run`, `--yes`, `--no-branch`, template khối vi/en, dependency `diff@9.0.0`, CLI `0.4.0`.
+- M4: skill `onboard` + 2 references + 4 eval, `transitions.md`, `kickoff`/`scaffold` nhận biết `origin: adopt`, plugin `0.4.0`.
+- README hai bản, `cli/README.md`, CHANGELOG.
+
+**Khác so với plan:**
+
+- JSON được chèn/gỡ trực tiếp trên text, không ghi lại cả file bằng `JSON.stringify`. Round-trip giữ đúng byte (kể cả mảng một dòng, tab, CRLF, BOM, object rỗng có khoảng trắng sau khi sửa theo review), nên không cần cảnh báo "định dạng lạ" ở 3.3. `managed.json` lưu khoá dạng `{path: [cha, con], value}` kèm danh sách `parents` do tool tạo.
+- `adopt` lần sau giữ nguyên khối đã bị sửa (không ghi đè), thay vì cập nhật mọi khối khác biệt.
+- `CLAUDE.md` / `AGENTS.md` là symlink → bỏ qua và báo. File không phải UTF-8 → dừng, không ghi.
+- File bị git ignore được ghi nhưng không commit, có thông báo.
+- Dự án tạo bằng `init` → `adopt` không làm gì.
+- `remove` giữ bản ghi của những mục được giữ lại để chạy lại được.
+- `scripts/test_validate.py`: ví dụ "lệnh planned" đổi từ `/cc:onboard` sang `/cc:backlog`.
+
+**Kiểm thử:**
+
+| Hạng mục | Kết quả |
+|---|---|
+| Round 1 — Vitest toàn bộ CLI | 309/309 pass (100%) |
+| Coverage `cli/src` (trừ `index.ts`) | lines 97,14%, branches 89,3% |
+| Typecheck, lint, `validate.sh`, `test_validate.py` (13/13) | Pass (gitleaks chưa cài ở local) |
+| Eval `onboard` (4 case, 1 lần) | 3/4 pass, điểm 93,75%. `onboard-adopted-repo` fail vì sandbox eval trên máy này chặn Bash nên không lấy được baseline |
+| Chạy `onboard` headless ngoài sandbox, cùng fixture | Đủ 3 artifact, baseline `node --test` 1/1, chỉ đổi `CLAUDE.md` và `docs/` |
+| Eval `kickoff` (3 case) | 3/3 pass |
+| Eval `scaffold` (3 case) | `tested-stack` pass; `untested-stack` 0,67 do sandbox (HEAD cũng vậy); `not-for-features` fail 1 lần, chạy lại 3/3 pass |
+| Eval `discovery`, `architecture` (9 case) | Chưa chạy lại (skill không đổi) |
+| `adopt` tương tác trong terminal giả (pty) | Nhận mặc định → commit trên nhánh, tree sạch; Ctrl+C → không ghi gì |
+| Pilot trên **bản sao** `BlockPuzzle` | `adopt` L2 chỉ thêm; lần 2 không diff; `remove` → không còn khác biệt. Sửa 1 lỗi hiển thị (test `[A-12]`) |
+| Round 2, 3 (Chrome, Playwright) | Chưa làm: cần repo web pilot |
+
+**Còn lại:**
+
+- M5: chọn repo web pilot; `~/Dev/Other/BlockPuzzle` **không phải git repo** nên muốn adopt thật phải `git init` trước.
+- Review độc lập (`/cc:dev-review`) trước khi tạo PR.
+- Phát hành npm `0.4.0` và plugin `0.4.0` (người dùng làm sau khi merge).
+
+**Vận hành:** không thêm biến `.env`, không migration. `pnpm-lock.yaml` thay đổi do thêm `diff`.
+
+### Review độc lập và pilot M5 (2026-12-09)
+
+Số liệu ở bảng M2–M4 là trước review. Phần này là kết quả cuối.
+
+**Review độc lập (Opus):** 5 phát hiện, đúng cả 5, đã sửa kèm test tái hiện (`[M-10]`, `[R-02]`–`[R-07]`):
+
+- Object JSON rỗng có khoảng trắng (`{ }`) không được khôi phục đúng byte sau `remove`.
+- Mọi file đều bị git ignore → commit thất bại; giờ báo "chưa commit".
+- Nhánh đã tồn tại chỉ bị phát hiện sau khi hỏi xong.
+- `managed.json` sai cấu trúc gây TypeError.
+- Biến `GIT_CONFIG_*` của người dùng bị đè.
+
+Chưa xử lý: nếu ghi file lỗi giữa chừng (ví dụ không có quyền) sau khi tạo nhánh thì phải dọn tay.
+
+**Pilot trên bản sao `~/Dev/TQA/facelive-landing`** (thư mục thật không phải git repo, không bị đụng tới):
+
+| Hạng mục | Kết quả |
+|---|---|
+| `detect` | Sai: web tĩnh không có `package.json` ra toàn `auto`. Đã sửa, thêm fixture `static-site` + golden |
+| `adopt` L2, chạy lại, `remove` | Chỉ thêm file; lần 2 không diff; `remove` không còn khác biệt |
+| Script kiểm tra của project, trước và sau `adopt` | Giống hệt: `verify-duel` pass; `verify`, `verify-sections` fail sẵn (thiếu `index.html`) |
+| Round 2 — Claude in Chrome | `new.html` tải được, không có ảnh hỏng |
+| Round 3 — Playwright MCP | Không có anchor hỏng, request lỗi, lỗi console; không tràn ngang ở desktop và 375px. Chạy trên bản đã `remove`; file web không đổi qua `adopt` |
+| `/cc:onboard` | Chỉ ghi `docs/` và `CLAUDE.md`; baseline 1/3 script, báo rõ phần chưa chạy |
+
+**Kiểm thử cuối:** Vitest 327/327 pass (100%); coverage lines 97,37%, branches 90,13%.
