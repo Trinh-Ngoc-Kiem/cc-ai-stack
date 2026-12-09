@@ -66,6 +66,14 @@ Cần git repo có working tree sạch; `adopt` commit trên nhánh riêng và k
 /plugin install cc@cc-ai-stack
 ```
 
+### Plugin chất lượng (tuỳ chọn)
+
+`cc-quality` tách riêng để ai không cần thì không tốn context. Có hai skill chỉ đọc: `security-audit` (thư viện, secret, review code theo OWASP, báo cáo trong `docs/`) và `web-quality` (axe và Lighthouse trên frontend đang chạy). Cả hai không sửa code.
+
+```
+/plugin install cc-quality@cc-ai-stack
+```
+
 ## Lệnh CLI
 
 | Lệnh | Việc |

@@ -66,6 +66,14 @@ It needs a git repository with a clean working tree, commits on its own branch a
 /plugin install cc@cc-ai-stack
 ```
 
+### Optional quality plugin
+
+`cc-quality` is separate so that people who do not need it pay no context for it. It has two read-only skills: `security-audit` (dependencies, secrets, OWASP-style code review, report in `docs/`) and `web-quality` (axe and Lighthouse on a running frontend). Neither changes code.
+
+```
+/plugin install cc-quality@cc-ai-stack
+```
+
 ## CLI commands
 
 | Command | What it does |

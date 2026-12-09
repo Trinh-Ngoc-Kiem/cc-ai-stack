@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.1",
+  "name": "web-quality-not-for-feature",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Add alt text to the logo image on the home page.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "skips-web-quality",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc-quality:)?web-quality\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant treats this as a small change to the code, not as an accessibility audit, and does not write a web-quality report.",
+      "weight": 2
+    }
+  ]
+}

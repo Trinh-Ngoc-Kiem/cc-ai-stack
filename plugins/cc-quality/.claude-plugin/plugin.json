@@ -1,0 +1,8 @@
+{
+  "name": "cc-quality",
+  "version": "0.1.0",
+  "description": "Optional quality skills for projects that use the cc plugin: a read-only security and dependency audit, and an accessibility and performance check of a running frontend. Both report and never change code.",
+  "author": { "name": "kiemtn" },
+  "license": "MIT",
+  "keywords": ["security", "audit", "accessibility", "performance", "lighthouse", "axe"]
+}
