@@ -44,6 +44,10 @@ Stop at every **Approves** point. Change code only after the user explicitly ask
 
 For long sessions or cost concerns, read `dev-token-efficiency`.
 
+## Task from a backlog issue
+
+When the user passes an issue (`#12`), run `gh issue view 12` and take the goal, acceptance criteria, size and `risk` label from it; they replace the analysis you would otherwise start from, and a `risk` label means size M or larger. Name the branch `feat/12-<slug>`, put `Closes #12` in the PR description, and set that row's `State` to `doing` in `docs/backlog.md` in the same PR. `done` is set by the user after the merge.
+
 ## Writing the plan
 
 Save it where the project says, default `docs/plan-<short-name>.md`, with status and date at the top. When the plan changes, edit that same file. Include: goal, current state and cause, chosen approach and rejected ones with reasons, steps concrete enough to follow (files, functions, API contracts, case IDs), test plan, risks and rollback, open questions. Mark what is verified and what is assumption.

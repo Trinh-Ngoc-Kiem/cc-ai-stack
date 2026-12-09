@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { adopt } from './commands/adopt';
+import { backlogSync } from './commands/backlog';
 import { formatReport, runDoctor } from './commands/doctor';
 import { detectCommand } from './commands/detect';
 import { init } from './commands/init';
@@ -32,6 +33,9 @@ Commands:
   remove [dir]            Undo what init or adopt added
     --yes                   Do not ask; keep anything you have edited
     --dry-run               Only show what would be removed
+  backlog sync [dir]      Create GitHub issues from docs/backlog.md (dry run unless --apply)
+    --apply                 Create labels, milestones and issues for real
+    --repo <owner/name>     Repository (default: from the backlog or the git remote)
   doctor [--dir <path>]   Check the tools a project needs
 
 Options:
@@ -56,6 +60,8 @@ async function main(argv: string[]): Promise<number> {
       json: { type: 'boolean' },
       level: { type: 'string' },
       'no-branch': { type: 'boolean' },
+      apply: { type: 'boolean' },
+      repo: { type: 'string' },
     },
   });
 
@@ -85,6 +91,9 @@ async function main(argv: string[]): Promise<number> {
   }
   if (positionals[0] === 'remove' && positionals.length <= 2) {
     return remove({ dir: positionals[1] ?? values.dir, lang: values.lang, yes: values.yes, dryRun: values['dry-run'] });
+  }
+  if (positionals[0] === 'backlog' && positionals[1] === 'sync' && positionals.length <= 3) {
+    return backlogSync({ dir: positionals[2] ?? values.dir, lang: values.lang, repo: values.repo, apply: values.apply });
   }
   if (positionals[0] === 'scaffold' && positionals.length === 1) {
     return scaffold({ dir: values.dir, dryRun: values['dry-run'], lang: values.lang });

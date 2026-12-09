@@ -95,5 +95,21 @@
   "remove.kept": "Giữ lại vì bạn đã sửa: {list}",
   "remove.confirm": "Gỡ những mục này?",
   "remove.done": "Đã gỡ. Xem lại bằng \"git status\" rồi commit.",
-  "remove.noTty": "Không phải terminal tương tác. Thêm --yes (hoặc --dry-run) để chạy không hỏi."
+  "remove.noTty": "Không phải terminal tương tác. Thêm --yes (hoặc --dry-run) để chạy không hỏi.",
+  "backlog.missing": "Chưa có {path}. Hãy tạo bằng /cc:backlog trước.",
+  "backlog.invalid": "Không đọc được {path}; chưa thay đổi gì:",
+  "backlog.tracker": "Quản lý task là \"{tracker}\", chưa đồng bộ được. Backlog nằm trong {path}.",
+  "backlog.notApproved": "{path} chưa được duyệt. Hãy xem lại, đổi trạng thái thành Đã duyệt rồi chạy lại.",
+  "backlog.noRepo": "Không biết dùng repo GitHub nào. Truyền --repo owner/name hoặc thêm remote GitHub.",
+  "backlog.noGh": "Chưa có GitHub CLI (gh) hoặc chưa đăng nhập. Cài và chạy \"gh auth login\" trong terminal.",
+  "backlog.repo": "Repo: {repo}",
+  "backlog.labels": "Label sẽ tạo ({count}): {names}",
+  "backlog.milestones": "Milestone sẽ tạo ({count}): {names}",
+  "backlog.links": "Issue đã có trên GitHub, số sẽ được ghi vào file ({count}): {ids}",
+  "backlog.issues": "Issue sẽ tạo ({count}):",
+  "backlog.linked": "Task đã có issue: {count}",
+  "backlog.nothing": "Không có gì để tạo. Backlog đã đồng bộ.",
+  "backlog.dryRun": "Chạy thử: chưa tạo gì. Chạy lại với --apply để tạo.",
+  "backlog.created": "Đã tạo {id} thành #{number}",
+  "backlog.done": "Xong: đã tạo {count} issue."
 }

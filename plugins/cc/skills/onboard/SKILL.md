@@ -44,7 +44,7 @@ Where the code shows the manifest is wrong, or a field is `auto` and the code an
 ## Step 6: After the answer
 
 - Corrections: update the documents and ask again.
-- Approval: set the status to Approved with the date, apply the agreed manifest changes, then write the gaps as tasks in `docs/backlog.md` (or use the `backlog` skill if it is in the skill list).
+- Approval: set the status to Approved with the date, apply the agreed manifest changes, then hand the gaps to the `backlog` skill, which turns them into tasks in `docs/backlog.md`.
 
 ## Wrap up
 

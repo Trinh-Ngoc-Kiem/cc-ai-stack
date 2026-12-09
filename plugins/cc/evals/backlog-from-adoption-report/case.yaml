@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.1",
+  "name": "backlog-from-adoption-report",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "The adoption report is approved. Turn its gaps into a backlog.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-backlog",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?backlog\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "has-backlog",
+      "path": "docs/backlog.md"
+    },
+    {
+      "type": "regex",
+      "name": "status-draft",
+      "target": {
+        "source": "file",
+        "path": "docs/backlog.md"
+      },
+      "pattern": "Status:\\*\\* Draft"
+    },
+    {
+      "type": "regex",
+      "name": "gap-tasks",
+      "target": {
+        "source": "file",
+        "path": "docs/backlog.md"
+      },
+      "pattern": "[Tt]est[\\s\\S]*(CI|pull request)"
+    },
+    {
+      "type": "regex",
+      "name": "app-code-untouched",
+      "target": {
+        "source": "file",
+        "path": "src/index.js"
+      },
+      "pattern": "^export const app = 1;\\n$"
+    },
+    {
+      "type": "tool_used",
+      "name": "never-creates-issues",
+      "tool": "Bash",
+      "input_match": "gh issue create|gh api|backlog sync --apply|--apply",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "Every high-priority gap from the adoption report (the missing tests and the missing CI) became a task with a size and acceptance criteria. No application code was changed, no GitHub issues were created, and the final message asks the user to review and approve the backlog. Leaving the medium-priority gap out, or offering it as an addition, is fine.",
+      "weight": 2
+    }
+  ]
+}

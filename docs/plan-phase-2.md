@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 2 — Quản lý task, template GitHub và hook (`backlog` + `.github/*` + hooks)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1, M2 xong; M3–M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1, M2, M3 xong; M4 chưa làm
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 6b — hook `SessionStart`, 7 — giai đoạn 2, 8b lớp A4)
 - **Plan trước:** [`plan-phase-1b.md`](plan-phase-1b.md) (CLI 0.4.0, plugin 0.4.0)
@@ -317,3 +317,19 @@ Bug tìm được → test tái hiện ở A1/A2/A4, sửa, chạy lại.
 **Khác thiết kế:** (1) `adopt` đọc đĩa trực tiếp để tìm template có sẵn thay vì dùng danh sách file của `detect`, nên golden `adopt` không đổi; fixture `existing-agents` không dùng (git của nó là `auto`), thay bằng test integration A-41/A-42 dựng repo có remote GitHub. (2) Template chỉ sinh khi git là `github` rõ ràng, không sinh khi `auto`.
 
 **Chưa kiểm thử / lưu ý:** hiển thị issue form và PR template trên GitHub thật kiểm ở round 2–3 (M4, repo sandbox); job A5 hằng đêm chưa chạy lại với `concurrency` (workflow chỉ chạy trên CI); preset hiện chưa chọn dependency bot nên `init --preset` không sinh `dependabot.yml`.
+
+### M3 — Backlog (xong 2026-12-09, chưa phát hành npm)
+
+**Đã làm:** `cli/src/backlog/{parse,plan,sync,gh}.ts` và `commands/backlog.ts` (lệnh `backlog sync [--apply] [--repo]`, i18n vi/en); skill `backlog` (`SKILL.md` + `references/{format,slicing}.md`); 6 eval `backlog-*`; `kickoff`, `onboard` trỏ thẳng sang `backlog`; `dev-workflow` nhận `#<n>`; `transitions.md` chuyển 3 dòng _planned_ lên bảng chính, thêm "Backlog awaiting approval", "Backlog approved, not synced", "Backlog synced"; `backlog-md` lên T1; CLI `0.5.0`.
+
+**Kết quả test:** CLI 464/464, coverage lines 97,6% / branches 90,0% (mới: parser 28, đồng bộ và lệnh 21, integration 3 với binary thật và `gh` giả trên `PATH`); hook 129/129; `test_validate.py` 16/16; typecheck, lint, validate đạt. Eval `backlog-*`: 6/6 đạt (1 lần chạy, tổng khoảng 1,3 USD).
+
+**Khác thiết kế:**
+- Không có file template `cli/assets/templates/{en,vi}/docs/backlog.md`: không có chỗ nào dùng (skill nằm ở plugin, không đọc được asset của CLI) nên định dạng chỉ nằm ở `references/format.md`. Cột `Risk` là cột tuỳ chọn thứ 9 (đáp ứng cờ `risk` của 3.1) và có dòng `Format: 1`.
+- Tìm issue đã tạo bằng một lệnh `gh issue list --state all --json number,body` rồi quét dấu `cc-backlog:B-xxx` trong code, thay vì `--search` từng task: không bị trễ chỉ mục tìm kiếm của GitHub và chỉ tốn một lần gọi (giới hạn 1000 issue gần nhất).
+- Task `done`/`dropped` chưa có issue thì bị bỏ qua khi sync. Tên milestone trên GitHub là `M1 — MVP`.
+- Lệnh `--apply` gọi `gh` thật; test giả lập `gh` bằng `GhRunner` (unit) và một script `gh` giả trên `PATH` (integration).
+
+**Chạy eval:** `claude plugin eval plugins/cc --case 'backlog-*' --trust-plugin --allow-tools Write Edit --scaffold`. Cần `--scaffold` để chạy `setup.sh`, nếu không case chạy trên thư mục trống và fail oan. Không cấp `Bash` cho eval (một số fixture có repo thật trong `Tracker`).
+
+**Chưa kiểm thử / lưu ý vận hành:** `backlog sync --apply` chưa chạy với `gh` thật và repo sandbox (M4, bước đầu tiên); skill gọi `npx -y cc-ai-stack@^0.5`, nên phải publish npm `0.5.0` **trước** khi phát hành plugin; review độc lập M3 làm ở M4; `gh` cần quyền `repo`.
