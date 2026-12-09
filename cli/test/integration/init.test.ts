@@ -24,7 +24,8 @@ const tree = (root: string, dir = root): string[] =>
 
 const GOLDEN = [
   '.claude-stack/managed.json', '.claude-stack/project.yaml', '.claude/settings.json', '.claude/test-checklist.md',
-  '.editorconfig', '.gitignore', 'CLAUDE.md', 'docs/adr/0000-template.md', 'docs/plan.md', 'docs/prd.md',
+  '.editorconfig', '.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/config.yml', '.github/ISSUE_TEMPLATE/task.yml',
+  '.github/pull_request_template.md', '.gitignore', 'CLAUDE.md', 'docs/adr/0000-template.md', 'docs/plan.md', 'docs/prd.md',
   'docs/runbook.md', 'docs/test-matrix.md',
 ];
 const manifestOf = (root: string) => parse(readFileSync(join(root, '.claude-stack/project.yaml'), 'utf8'));

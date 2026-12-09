@@ -118,6 +118,55 @@ describe('cc-ai-stack adopt and remove', () => {
     expect(read(dir, 'CLAUDE.md').includes('project.yaml')).toBe(level !== '0');
   });
 
+  describe('GitHub templates', () => {
+    const PR = '.github/pull_request_template.md';
+    const ISSUES = ['.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/config.yml', '.github/ISSUE_TEMPLATE/task.yml'];
+    const onGithub = async (files: Record<string, string> = {}) => {
+      const dir = await checkout(undefined, (d) => {
+        for (const [path, content] of Object.entries(files)) {
+          mkdirSync(join(d, path, '..'), { recursive: true });
+          writeFileSync(join(d, path), content);
+        }
+      });
+      await git(dir, 'remote', 'add', 'origin', 'https://github.com/acme/app.git');
+      return dir;
+    };
+    const added = async (dir: string) => (await changed(dir, 'A')).filter((p) => p.startsWith('.github/'));
+
+    it('[A-40] adds the PR template and issue forms to a project without them, and remove takes them away', async () => {
+      const dir = await onGithub();
+      expect((await cli(['adopt', '--yes'], dir)).exitCode).toBe(0);
+      expect(await added(dir)).toEqual([...ISSUES, PR].sort());
+      expect(read(dir, PR)).toContain('Closes #');
+      expect((await cli(['remove', '--yes'], dir)).exitCode).toBe(0);
+      expect(await git(dir, 'diff', 'main')).toBe('');
+      expect(existsSync(join(dir, '.github'))).toBe(false);
+    });
+
+    it.each([
+      ['root', 'PULL_REQUEST_TEMPLATE.md'],
+      ['docs', 'docs/pull_request_template.md'],
+      ['folder', '.github/PULL_REQUEST_TEMPLATE/hotfix.md'],
+    ])('[A-41] keeps a PR template that lives in %s and still adds the issue forms', async (_, path) => {
+      const dir = await onGithub({ [path]: 'mine\n' });
+      expect((await cli(['adopt', '--yes'], dir)).exitCode).toBe(0);
+      expect(await added(dir)).toEqual(ISSUES);
+      expect(read(dir, path)).toBe('mine\n');
+    });
+
+    it('[A-42] keeps existing issue templates, in any letter case', async () => {
+      const dir = await onGithub({ '.github/issue_template/bug_report.md': 'mine\n' });
+      expect((await cli(['adopt', '--yes'], dir)).exitCode).toBe(0);
+      expect(await added(dir)).toEqual([PR]);
+    });
+
+    it('[A-43] adds nothing for a project that is not on GitHub', async () => {
+      const dir = await checkout(undefined, (d) => writeFileSync(join(d, '.gitlab-ci.yml'), 'x: 1\n'));
+      expect((await cli(['adopt', '--yes'], dir)).exitCode).toBe(0);
+      expect(await added(dir)).toEqual([]);
+    });
+  });
+
   it('[A-05] --no-branch writes without committing and remove leaves a clean tree', async () => {
     const dir = await checkout('ts-nest-next-monorepo');
     expect((await cli(['adopt', '--yes', '--no-branch'], dir)).exitCode).toBe(0);

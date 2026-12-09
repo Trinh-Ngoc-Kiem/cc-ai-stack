@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 2 — Quản lý task, template GitHub và hook (`backlog` + `.github/*` + hooks)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1 xong, M2–M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1, M2 xong; M3–M4 chưa làm
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 6b — hook `SessionStart`, 7 — giai đoạn 2, 8b lớp A4)
 - **Plan trước:** [`plan-phase-1b.md`](plan-phase-1b.md) (CLI 0.4.0, plugin 0.4.0)
@@ -307,3 +307,13 @@ Bug tìm được → test tái hiện ở A1/A2/A4, sửa, chạy lại.
 - Parser manifest đọc được cả YAML kiểu inline `{ … }`.
 
 **Chưa kiểm thử / lưu ý:** chưa dùng thử 1 tuần (mục 7); `format` chưa chạy với Prettier thật trên dự án sinh mới (round 3 ở M4); `gitleaks` không có ở máy local (chạy trên CI); review độc lập để ở M4; Windows (`.bin/*.cmd`) chưa hỗ trợ cho `format`.
+
+### M2 — Template GitHub (xong 2026-12-09)
+
+**Đã làm:** `cli/assets/templates/common/github/` (PR template, issue form `task`/`bug`, `config.yml`); `cli/src/render/github.ts` (render template, Dependabot/Renovate, tìm template có sẵn); `init` sinh các file này khi `workflow.git === 'github'`, Dependabot khi `dependencyBot: dependabot` (ecosystem theo ngôn ngữ + `github-actions` nếu CI là GitHub Actions, gom minor/patch), `renovate.json` khi chọn Renovate; `adopt` L1 thêm template chỉ khi repo chưa có ở root, `docs/` hoặc `.github/` (file hoặc thư mục, không phân biệt hoa thường), ghi vào `managed.json` nên `remove` gỡ sạch; `ci.yml` thêm `concurrency`.
+
+**Kết quả test:** CLI 356/356 (mới: 28 case ở `github.test.ts` và `adopt.test.ts` A-40…A-43; snapshot `init` đổi có chủ đích, chỉ thêm 4 file `.github/*`); coverage lines 97,3% / branches 90,0%; hook 129/129; typecheck, lint, validate đạt.
+
+**Khác thiết kế:** (1) `adopt` đọc đĩa trực tiếp để tìm template có sẵn thay vì dùng danh sách file của `detect`, nên golden `adopt` không đổi; fixture `existing-agents` không dùng (git của nó là `auto`), thay bằng test integration A-41/A-42 dựng repo có remote GitHub. (2) Template chỉ sinh khi git là `github` rõ ràng, không sinh khi `auto`.
+
+**Chưa kiểm thử / lưu ý:** hiển thị issue form và PR template trên GitHub thật kiểm ở round 2–3 (M4, repo sandbox); job A5 hằng đêm chưa chạy lại với `concurrency` (workflow chỉ chạy trên CI); preset hiện chưa chọn dependency bot nên `init --preset` không sinh `dependabot.yml`.

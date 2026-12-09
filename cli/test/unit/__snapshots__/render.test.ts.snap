@@ -88,6 +88,104 @@ indent_size = 4
 [*.go]
 indent_style = tab
 ",
+  ".github/ISSUE_TEMPLATE/bug.yml": "name: Bug
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: "1. \\n2. \\n3. "
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, version or commit, environment (dev, staging, production).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove secrets and personal data first.
+      render: shell
+",
+  ".github/ISSUE_TEMPLATE/config.yml": "blank_issues_enabled: true
+",
+  ".github/ISSUE_TEMPLATE/task.yml": "name: Task
+description: A piece of work with clear acceptance criteria
+labels: []
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One checkable item per line, for example "- [ ] Given ..., when ..., then ...".
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: S is a few hours, M is about a day, L should be split.
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depends on
+      description: Issues or decisions that must come first.
+",
+  ".github/pull_request_template.md": "## Summary
+
+<!-- What changes and why, in a few lines. -->
+
+Closes #
+
+## Tests
+
+- [ ] Unit tests added or updated
+- [ ] End-to-end tests added or updated for user-visible flows
+- [ ] Coverage stays at or above 80%
+- [ ] Explored by hand: unexpected input, empty states, errors
+
+## Risk
+
+- [ ] Touches permissions, payments, personal data or migrations (explain below)
+
+<!-- Risk and rollback notes. -->
+
+## Deploy notes
+
+- [ ] New or changed \`.env\` variables (names only, never values)
+- [ ] Database migration included
+- [ ] Nothing special
+",
   ".gitignore": "node_modules/
 dist/
 build/
@@ -292,6 +390,104 @@ indent_size = 4
 
 [*.go]
 indent_style = tab
+",
+  ".github/ISSUE_TEMPLATE/bug.yml": "name: Bug
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: "1. \\n2. \\n3. "
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, version or commit, environment (dev, staging, production).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove secrets and personal data first.
+      render: shell
+",
+  ".github/ISSUE_TEMPLATE/config.yml": "blank_issues_enabled: true
+",
+  ".github/ISSUE_TEMPLATE/task.yml": "name: Task
+description: A piece of work with clear acceptance criteria
+labels: []
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One checkable item per line, for example "- [ ] Given ..., when ..., then ...".
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: S is a few hours, M is about a day, L should be split.
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depends on
+      description: Issues or decisions that must come first.
+",
+  ".github/pull_request_template.md": "## Summary
+
+<!-- What changes and why, in a few lines. -->
+
+Closes #
+
+## Tests
+
+- [ ] Unit tests added or updated
+- [ ] End-to-end tests added or updated for user-visible flows
+- [ ] Coverage stays at or above 80%
+- [ ] Explored by hand: unexpected input, empty states, errors
+
+## Risk
+
+- [ ] Touches permissions, payments, personal data or migrations (explain below)
+
+<!-- Risk and rollback notes. -->
+
+## Deploy notes
+
+- [ ] New or changed \`.env\` variables (names only, never values)
+- [ ] Database migration included
+- [ ] Nothing special
 ",
   ".gitignore": "node_modules/
 dist/
@@ -498,6 +694,104 @@ indent_size = 4
 [*.go]
 indent_style = tab
 ",
+  ".github/ISSUE_TEMPLATE/bug.yml": "name: Bug
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: "1. \\n2. \\n3. "
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, version or commit, environment (dev, staging, production).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove secrets and personal data first.
+      render: shell
+",
+  ".github/ISSUE_TEMPLATE/config.yml": "blank_issues_enabled: true
+",
+  ".github/ISSUE_TEMPLATE/task.yml": "name: Task
+description: A piece of work with clear acceptance criteria
+labels: []
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One checkable item per line, for example "- [ ] Given ..., when ..., then ...".
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: S is a few hours, M is about a day, L should be split.
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depends on
+      description: Issues or decisions that must come first.
+",
+  ".github/pull_request_template.md": "## Summary
+
+<!-- What changes and why, in a few lines. -->
+
+Closes #
+
+## Tests
+
+- [ ] Unit tests added or updated
+- [ ] End-to-end tests added or updated for user-visible flows
+- [ ] Coverage stays at or above 80%
+- [ ] Explored by hand: unexpected input, empty states, errors
+
+## Risk
+
+- [ ] Touches permissions, payments, personal data or migrations (explain below)
+
+<!-- Risk and rollback notes. -->
+
+## Deploy notes
+
+- [ ] New or changed \`.env\` variables (names only, never values)
+- [ ] Database migration included
+- [ ] Nothing special
+",
   ".gitignore": "node_modules/
 dist/
 build/
@@ -702,6 +996,104 @@ indent_size = 4
 
 [*.go]
 indent_style = tab
+",
+  ".github/ISSUE_TEMPLATE/bug.yml": "name: Bug
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: "1. \\n2. \\n3. "
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, version or commit, environment (dev, staging, production).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove secrets and personal data first.
+      render: shell
+",
+  ".github/ISSUE_TEMPLATE/config.yml": "blank_issues_enabled: true
+",
+  ".github/ISSUE_TEMPLATE/task.yml": "name: Task
+description: A piece of work with clear acceptance criteria
+labels: []
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One checkable item per line, for example "- [ ] Given ..., when ..., then ...".
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: S is a few hours, M is about a day, L should be split.
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depends on
+      description: Issues or decisions that must come first.
+",
+  ".github/pull_request_template.md": "## Summary
+
+<!-- What changes and why, in a few lines. -->
+
+Closes #
+
+## Tests
+
+- [ ] Unit tests added or updated
+- [ ] End-to-end tests added or updated for user-visible flows
+- [ ] Coverage stays at or above 80%
+- [ ] Explored by hand: unexpected input, empty states, errors
+
+## Risk
+
+- [ ] Touches permissions, payments, personal data or migrations (explain below)
+
+<!-- Risk and rollback notes. -->
+
+## Deploy notes
+
+- [ ] New or changed \`.env\` variables (names only, never values)
+- [ ] Database migration included
+- [ ] Nothing special
 ",
   ".gitignore": "node_modules/
 dist/

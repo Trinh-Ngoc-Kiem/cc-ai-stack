@@ -8,6 +8,7 @@ import { MANIFEST_PATH, serializeManifest } from '../manifest/io';
 import type { Manifest } from '../manifest/schema';
 import { mergeJson, type JsonPatch } from '../merge/json';
 import { findBlock, upsertBlock, type BlockStyle } from '../merge/markdown-block';
+import { githubTemplates, hasGithubTemplate } from '../render/github';
 import { render } from '../render/render';
 
 export type Level = 0 | 1 | 2;
@@ -144,6 +145,10 @@ export function planAdoption(input: {
     const docs = { ...manifest, description: manifest.description ?? '' };
     for (const path of ['docs/adr/0000-template.md', 'docs/plan.md', 'docs/test-matrix.md', 'docs/runbook.md']) {
       file(path, () => template(path, docs));
+    }
+    // Existing templates in any place GitHub reads are the project's own; leave them alone.
+    for (const { path, content } of githubTemplates(manifest)) {
+      if (!hasGithubTemplate(root, path.includes('ISSUE_TEMPLATE') ? 'issue' : 'pullRequest')) file(path, () => String(content));
     }
     if (!input.ignoresLocalSettings) block('.gitignore', '.claude/settings.local.json', 'hash');
   }

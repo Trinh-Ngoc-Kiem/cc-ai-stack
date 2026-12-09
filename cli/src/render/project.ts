@@ -3,6 +3,7 @@ import { readAsset } from '../assets-dir';
 import type { OutputFile } from '../fs/writer';
 import { MANIFEST_PATH, serializeManifest } from '../manifest/io';
 import type { Manifest } from '../manifest/schema';
+import { dependencyBotFiles, githubTemplates } from './github';
 import { render } from './render';
 
 export function projectFiles(manifest: Manifest): OutputFile[] {
@@ -30,6 +31,8 @@ export function projectFiles(manifest: Manifest): OutputFile[] {
     localized('docs/plan.md'),
     localized('docs/test-matrix.md'),
     localized('docs/runbook.md'),
+    ...githubTemplates(manifest),
+    ...dependencyBotFiles(manifest),
     common('gitignore', '.gitignore'),
     common('editorconfig', '.editorconfig'),
   ];

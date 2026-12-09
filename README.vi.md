@@ -143,6 +143,7 @@ CLAUDE.md                      # quy tắc dự án + "Hồ sơ dự án" (khố
 AGENTS.md                      # quy tắc chung cho Codex, Cursor, Gemini CLI, Copilot…
 .claude/settings.json          # bật plugin ở phạm vi project (xem mục Hook bên dưới)
 .claude/test-checklist.md      # các loại case từng bị bỏ sót
+.github/                       # PR template, issue form (task, bug), cấu hình Dependabot/Renovate (dự án GitHub)
 docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-matrix-*.md, runbook.md
 ```
 

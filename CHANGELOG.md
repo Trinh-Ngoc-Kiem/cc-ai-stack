@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- `init` writes `.github/pull_request_template.md`, issue forms (task, bug) and Dependabot or Renovate config for GitHub projects; `adopt` level 1 adds the templates only when the repository has none; generated `ci.yml` cancels superseded runs.
 - `cc` plugin hooks: a guard for catastrophic commands and `.env*` files, auto format of edited files, a session start hint; optional manifest key `ai.hooks.format`.
 - CLI 0.4.0: `detect`, `adopt` and `remove` for existing projects.
 - `cc` plugin 0.4.0: the `onboard` skill; `kickoff` and `scaffold` leave adopted projects alone.
