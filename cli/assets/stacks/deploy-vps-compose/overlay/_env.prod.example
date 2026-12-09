@@ -1,0 +1,10 @@
+# Copy to .env in DEPLOY_PATH on the server (once, by hand). Never commit it; the deploy never overwrites it.
+POSTGRES_PASSWORD=change-me-long-random
+# Leave empty for plain HTTP. Point DNS at the server first, then set the domain.
+DOMAIN=
+# Empty disables error reporting.
+SENTRY_DSN=
+# How many database dumps to keep in backups/.
+BACKUP_KEEP=7
+# Optional: copy each dump off the server with rsync, e.g. user@backup-host:/srv/backups/app/
+BACKUP_REMOTE=

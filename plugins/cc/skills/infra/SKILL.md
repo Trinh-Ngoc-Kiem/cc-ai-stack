@@ -22,7 +22,7 @@ In `ai.lang`, from `references/infra-template.md` (vi: `references/infra-templat
 - Target `vps-compose`: describe the pipeline of `references/vps-compose.md`.
 - Any other target: write the document and runbook from the vendor's official documentation (check current versions), state "pipeline not generated automatically", and do not touch `.github/workflows/deploy.yml`.
 
-Then fill the project-specific part of `docs/runbook.md` (hosts, domains, who approves, where logs are). Do not remove existing text.
+Then fill the project-specific part of `docs/runbook.md` (hosts, domains, who approves, where logs are) and link `docs/runbook-deploy.md` when `scaffold` has generated it. Do not remove existing text.
 
 ## Step 4: Independent check and gate
 
