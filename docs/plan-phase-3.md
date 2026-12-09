@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3 — Infra, deploy thật và chất lượng (`infra` + `deploy.yml` + `cc-quality` + eval)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2–M5 chưa)
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2 xong trừ Sentry, chờ PR; M3–M5 chưa)
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 7 — giai đoạn 3, 8b lớp A5/A6)
 - **Plan trước:** [`plan-phase-2.md`](plan-phase-2.md) (CLI 0.5.0, plugin 0.5.0)
@@ -285,3 +285,40 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 
 **Lưu ý vận hành**: chưa có thay đổi nào cần biến môi trường/migration. `claude` nằm ở `~/.local/bin`, `pnpm` qua corepack với node trong `~/.nvm`.
 
+
+### M2 — overlay deploy + A5b (nhánh `feat/phase3-m2-deploy-pipeline`)
+
+**Đã làm**
+
+- Tách 2 pack mới, chỉ áp dụng khi `infra.target = vps-compose` (pack `infra-vps-compose` cũ giữ nguyên: compose local cần cho mọi target):
+  - `deploy-vps-compose`: `docker-compose.prod.yml` (image từ registry, `restart`, healthcheck, service `migrate` theo profile, chỉ Caddy mở cổng, không `db-test`, api chạy `node dist/main` không tự migrate), `Caddyfile` (`DOMAIN` rỗng → HTTP `:80`), `.env.prod.example`, `scripts/{lib,deploy,backup,rollback}.sh`.
+  - `deploy-github-vps` (khi có GitHub Actions): `.github/workflows/deploy.yml` thật (build → GHCR → deploy; `push main` → dev, tag `v*` → prod, tay chọn môi trường; `concurrency` không huỷ; quyền tối thiểu) và `scripts/ci-deploy.sh` (dùng chung cho workflow và A5b: ssh có kiểm tra host key, copy bằng tar, gọi `deploy.sh`).
+- Target khác: không sinh file deploy, giữ `deploy.yml` khung; `plan.later` ghi rõ "no deploy pipeline is generated".
+- `scaffold` ghi thêm `docs/runbook-deploy.md` (en/vi) và điền lệnh deploy/rollback/backup vào dòng Commands của `CLAUDE.md`.
+- `ci.yml` sinh ra thêm job gitleaks (bản ghim, kiểm checksum).
+- `dev-deploy`: thêm mục "Projects with the cc-ai-stack pipeline" (86/100 dòng); `infra`: trỏ tới `runbook-deploy.md`.
+- Repo: job **A5b** `deploy` trong `scaffold-e2e.yml` (+ shellcheck), `ci/deploy-e2e.sh`, `ci/fake-vps/` (dind + sshd). Chạy cả khi sửa `ci/**`.
+
+**Bug tìm được khi test (đã có test tái hiện)**
+
+1. `trap ERR` không chạy khi lỗi xảy ra trong hàm (`health_check`) → thiếu hướng dẫn rollback sau migrate. Sửa `set -E`; test "after a failed health check…".
+2. `find -printf` không có trong BusyBox (A5b local bắt được) → đổi sang `ls -1t`; test "keeps the scripts portable".
+3. Test khoá chạy nhầm `docker` thật (không có PATH giả) → sửa test, dùng docker giả; không để lại tài nguyên.
+
+**Kiểm thử**
+
+| Lớp | Kết quả |
+|---|---|
+| A1/A2 CLI vitest | 523/523 pass (+41 test mới `deploy-pack.test.ts`: chọn pack theo target, nội dung file, luật an toàn, chạy script thật với docker giả — thứ tự backup→migrate→up→health, idempotent, giữ `BACKUP_KEEP`, dump hỏng chặn trước migrate, rollback không đụng DB, khoá song song, tag/env/path độc hại). Coverage 95,85% lines / 90,35% branches (≥ 80%). typecheck + lint sạch. |
+| A3 | `validate.py` OK, `claude plugin validate --strict` pass, shellcheck (v stable, `-x -P SCRIPTDIR`) sạch cho 5 script sinh ra + `ci/*.sh` |
+| A5b chạy local | **Pass** (2 lần liên tiếp sau khi sửa bug 2): host key sai bị chặn, thiếu `.env` bị chặn, deploy t1 + `/api/health` + trang chủ qua Caddy, deploy t1 lần 2 (số bản ghi không đổi), deploy t2, rollback về t1 (health xanh, bản ghi không đổi), ≥ 3 backup đọc được. Dọn sạch container/network/volume `cc-e2e-*`. |
+| Round 2, 3 (browser) | Chưa: chạy trên bản deploy thật ở M5 theo mục 5 |
+
+**Chưa làm / chưa kiểm**
+
+- **Sentry (10.8) chưa làm**: cần pack có điều kiện cho 3 điểm (api, Next, Vite) với dependency mới, phải build thật mới tin được; để đợt riêng sau khi M2 được merge. Compose prod đã truyền `SENTRY_DSN` (rỗng = tắt). `later` vẫn báo `infra.observability: sentry`.
+- A5b mới chạy **local**, chưa chạy trên GitHub Actions (job sẽ chạy trên PR này vì đã sửa `cli/assets/stacks/**`).
+- Không kiểm được trong CI: GHCR thật, Environment có người duyệt, TLS/domain thật → M5. `rollback.sh` toggle `previous` (chạy lần hai quay lại bản vừa rollback) — ghi trong comment, chưa có test riêng.
+- Review độc lập (`cc:dev-review`) cho M2 theo plan làm ở M5; đề xuất làm trước khi merge vì M2 là mốc rủi ro cao.
+
+**Lưu ý vận hành**: script gọi bằng `bash scripts/...` (writer không giữ bit thực thi). `docs/runbook-deploy.md` liệt kê thiết lập một lần (user deploy, `.env`, secrets/variables GitHub, required reviewers prod, `docker login ghcr.io`). Chạy A5b local cần Docker, `jq`, node ≥ 24.15 (generator) và cổng 2222/5000/8080 trống.

@@ -51,3 +51,22 @@ jobs:
             apps/web/playwright-report
             apps/web/test-results
           if-no-files-found: ignore
+
+  # Fails the build when a secret was committed. --redact keeps the value out of the log.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Scan for secrets
+        env:
+          VERSION: 8.24.3
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}"
+          file="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "$base/$file"
+          curl -sSfL "$base/gitleaks_${VERSION}_checksums.txt" | grep " $file\$" | sha256sum -c -
+          sudo tar -xzf "$file" -C /usr/local/bin gitleaks
+          gitleaks detect --source . --redact --no-banner

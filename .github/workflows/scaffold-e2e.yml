@@ -12,6 +12,7 @@ on:
       - 'cli/src/commands/scaffold.ts'
       - 'cli/src/fs/writer.ts'
       - 'cli/src/catalog/**'
+      - 'ci/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/scaffold-e2e.yml'
   workflow_dispatch:
@@ -75,8 +76,44 @@ jobs:
           path: ${{ runner.temp }}/scaffold.log
           if-no-files-found: ignore
 
+  # A5b: a freshly generated project is deployed with its own scripts to a fake VPS (sshd + Docker in a container).
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build the CLI
+        run: pnpm install --frozen-lockfile && pnpm build
+      - name: Generate the project
+        run: |
+          set -euo pipefail
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          cd "$RUNNER_TEMP"
+          node "$GITHUB_WORKSPACE/cli/dist/index.js" init app --preset nest-next-pg --yes --lang en
+          cd app
+          node "$GITHUB_WORKSPACE/cli/dist/index.js" scaffold
+          # The Dockerfiles install with --frozen-lockfile, so the lockfile has to exist.
+          pnpm install --no-frozen-lockfile
+      - name: Lint the generated shell scripts
+        run: shellcheck -x -P SCRIPTDIR "$RUNNER_TEMP"/app/scripts/*.sh "$GITHUB_WORKSPACE"/ci/*.sh "$GITHUB_WORKSPACE"/ci/fake-vps/*.sh
+      - name: Deploy, redeploy, roll back
+        run: |
+          set -euo pipefail
+          bash ci/deploy-e2e.sh "$RUNNER_TEMP/app" 2>&1 | tee "$RUNNER_TEMP/scaffold.log"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: deploy-e2e
+          path: ${{ runner.temp }}/scaffold.log
+          if-no-files-found: ignore
+
   report:
-    needs: scaffold
+    needs: [scaffold, deploy]
     # Only the nightly run files an issue; pull requests already show the failure.
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest

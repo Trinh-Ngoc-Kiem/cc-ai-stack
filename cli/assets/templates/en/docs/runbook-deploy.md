@@ -1,0 +1,43 @@
+# Deploy runbook: {{name}}
+
+Generated for `infra.target: vps-compose`. The environments, secrets and approvals of this project are in `docs/infra.md`; the general parts of `docs/runbook.md` still apply.
+
+One deploy path: `scripts/deploy.sh` runs **on the server**. GitHub Actions (`.github/workflows/deploy.yml`) calls it over ssh; by hand you run the same script. Requirements on the server: Ubuntu LTS, Docker >= 24 with the compose plugin, `curl`, `flock`, x86_64.
+
+## First time (once per server)
+
+1. Create a deploy user, add it to the `docker` group (this is close to root: use a key only for this server) and add the ssh public key.
+2. Create the directory (`DEPLOY_PATH`) and `.env` from `.env.prod.example`. Set `POSTGRES_PASSWORD`. Leave `DOMAIN` empty until DNS points at the server, then set it.
+3. If the images are private: `docker login ghcr.io` on the server with a token that has `read:packages`.
+4. On GitHub, per environment (`dev`, `prod`): secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`), variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, optional `DEPLOY_PORT`. On `prod`, turn on **required reviewers**.
+
+## Deploy
+
+- Automatic: a push to `main` deploys `dev`; a `v*` tag deploys `prod` after approval.
+- Manual run: Actions, `deploy`, "Run workflow", choose the environment.
+- By hand on the server: `cd <DEPLOY_PATH> && IMAGE_PREFIX=ghcr.io/<owner>/<repo> bash scripts/deploy.sh <env> <image-tag>`.
+
+The script locks against parallel runs, pulls the images, takes and checks a database dump (`backups/`), runs the migrations, starts the new containers, and checks `/api/health` through the proxy. If it fails before the migration, nothing changed. If it fails after, it tells you so.
+
+## Check after deploying
+
+- `docker compose -f docker-compose.prod.yml ps` shows every service healthy.
+- `curl -fsS http(s)://<host>/api/health` returns `ok`; open the home page.
+- `cat .deploy/current` is the tag you meant to deploy.
+- Logs: `docker compose -f docker-compose.prod.yml logs --tail 100 api`.
+
+## Roll back
+
+`bash scripts/rollback.sh` returns to the image in `.deploy/previous`. **It never touches the database.** If the last migration is not compatible with the old image, restore the data too (next section) and decide with the team first.
+
+## Backup and restore
+
+- Each deploy dumps the database to `backups/<timestamp>.dump` (the last `BACKUP_KEEP` are kept) and checks the dump can be read. Run `bash scripts/backup.sh` any time. Set `BACKUP_REMOTE` in `.env` to copy dumps off the server, and schedule `backup.sh` with cron.
+- Restore **replaces the data**; do it only after confirming with the owner, ideally into a scratch database first:
+  `docker compose -f docker-compose.prod.yml exec -T db pg_restore -U app -d app --clean --if-exists < backups/<file>.dump`
+- Never run `docker compose down -v`, `docker volume rm` or `docker volume prune` on the server: they delete the database.
+- Try a restore into a scratch database before you need it, and write the date in `docs/infra.md`.
+
+## Variables and secrets (names only)
+
+`POSTGRES_PASSWORD`, `DOMAIN`, `SENTRY_DSN`, `BACKUP_KEEP`, `BACKUP_REMOTE` in `.env` on the server; `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` as GitHub Environment secrets.

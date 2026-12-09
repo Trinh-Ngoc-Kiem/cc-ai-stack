@@ -1,5 +1,7 @@
 # Pipeline for `vps-compose`
 
+`scaffold` generates the files (`docker-compose.prod.yml`, `Caddyfile`, `.env.prod.example`, `scripts/{deploy,backup,rollback,ci-deploy}.sh`, `.github/workflows/deploy.yml`) and `docs/runbook-deploy.md` with the commands and the one-time setup. `infra.md` records the project's own values and links to that runbook instead of copying it.
+
 One deploy path: `scripts/deploy.sh <env> <image-tag>` runs **on the server**; GitHub Actions calls it over ssh, and `dev-deploy` uses the same command. The agent never holds a production key.
 
 1. `push` to `main` deploys `dev`. `workflow_dispatch` or a `v*` tag deploys `prod`, which needs required reviewers on the GitHub Environment (the workflow cannot set this; it is in the checklist).

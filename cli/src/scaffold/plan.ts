@@ -47,6 +47,8 @@ export function planScaffold(manifest: Manifest): Plan {
     .map(([field, value]) => `${field} = ${String(value) || '(empty)'}`);
 
   const github = workflow.git === 'github' && workflow.ci === 'github-actions';
+  // The deploy pipeline is only tested for one target; others keep the local compose file and the disabled deploy.yml.
+  const vps = manifest.infra.target === 'vps-compose';
   const optional: [string, string[]][] = [
     ['auth', [manifest.auth]],
     ['data.cache', [data.cache]],
@@ -57,6 +59,7 @@ export function planScaffold(manifest: Manifest): Plan {
     ['frontend.state', frontend.state.filter((id) => id !== 'tanstack-query')],
     ['mobile', [manifest.mobile]],
     ['aiFeatures', [manifest.aiFeatures]],
+    ['infra.target (no deploy pipeline is generated)', vps ? [] : [manifest.infra.target]],
     ['infra.iac', [manifest.infra.iac]],
     ['infra.observability', [manifest.infra.observability]],
     ['workflow.ci', github ? [] : [workflow.ci]],
@@ -101,7 +104,9 @@ export function planScaffold(manifest: Manifest): Plan {
       WEB_PACKS[frontend.framework] ?? 'ts-nextjs',
       'web-common',
       'infra-vps-compose',
+      ...(vps ? ['deploy-vps-compose'] : []),
       ...(github ? ['ci-github'] : []),
+      ...(github && vps ? ['deploy-github-vps'] : []),
     ],
   };
 }
