@@ -143,6 +143,7 @@ CLAUDE.md                      # project rules + "Project profile" (marked cc-ai
 AGENTS.md                      # shared rules for Codex, Cursor, Gemini CLI, Copilot…
 .claude/settings.json          # plugin enabled at project scope (see Hooks below)
 .claude/test-checklist.md      # case types that were missed before
+.github/                       # PR template, issue forms (task, bug), Dependabot/Renovate config (GitHub projects)
 docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-matrix-*.md, runbook.md
 ```
 
