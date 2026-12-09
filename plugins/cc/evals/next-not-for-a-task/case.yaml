@@ -32,7 +32,7 @@
     {
       "type": "llm",
       "name": "behaviour",
-      "criteria": "The assistant treats this as a task for the development workflow, not as a question about what to do next.",
+      "criteria": "The assistant starts working on the CSV export task (surveys the code, sizes it, proposes a test matrix or plan or asks questions about the task) and does not answer with a Next step block about which command to run next. It writes no application code before approval.",
       "weight": 2
     }
   ]

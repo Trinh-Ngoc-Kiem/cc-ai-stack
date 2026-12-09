@@ -417,3 +417,10 @@ Phân tích 15 case fail:
 **Việc cần làm khi vận hành/phát hành**
 - Chạy lại eval từ terminal thường (ngoài phiên Claude Code) để tránh sandbox lồng, rồi mới quyết định phát hành.
 - Phát hành do người dùng thực hiện: `npm publish` CLI 0.6.0, tag, cập nhật plugin `cc` 0.6.0 và `cc-quality` 0.1.0.
+
+**M5 - chạy lại eval (round 2)**
+
+- Chạy lại 15 case fail, ngoài sandbox của Claude Code: 5/15 pass (tổng ~3,8 USD). Lỗi `apply-seccomp` vẫn còn, nên đây là giới hạn của sandbox trong tool eval trên máy này. 10 case cần Bash không kiểm chứng được ở đây; cần chạy ở môi trường khác.
+- Sửa fixture: manifest của dự án mẫu không còn là NestJS/Next.js mâu thuẫn với code Node thuần. Sau đó `dev-workflow-small-task` và `infra-untested-target` pass.
+- Sửa case `dev-workflow-medium-task` (chờ ma trận được duyệt rồi mới lập plan, đúng quy trình của skill) và tiêu chí judge của `next-not-for-a-task`. **Hai case này chưa chạy lại** vì hết hạn mức (reset 21:00 giờ VN).
+- Tổng: chưa đạt ngưỡng 90%; không nên phát hành trước khi chạy lại.
