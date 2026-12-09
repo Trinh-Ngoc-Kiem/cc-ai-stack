@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3 — Infra, deploy thật và chất lượng (`infra` + `deploy.yml` + `cc-quality` + eval)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); chưa triển khai
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2–M5 chưa)
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 7 — giai đoạn 3, 8b lớp A5/A6)
 - **Plan trước:** [`plan-phase-2.md`](plan-phase-2.md) (CLI 0.5.0, plugin 0.5.0)
@@ -260,4 +260,28 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 
 ## 11. Kết quả triển khai
 
-_(chưa bắt đầu)_
+### M1 — skill `infra` (nhánh `feat/phase3-m1-infra-skill`)
+
+**Đã làm**
+
+- Skill `plugins/cc/skills/infra` (39 dòng) + `references/{vps-compose.md, infra-template.md, infra-template.vi.md}`; agent `infra-reviewer` (read-only, opus).
+- `architecture`: Infrastructure chỉ còn tóm tắt + link `docs/infra.md`. `kickoff` bước 3 = `infra`. `scaffold`: gợi ý `infra` trước nếu `vps-compose` mà chưa có `docs/infra.md` (không chặn). `transitions.md`: thêm 2 dòng `infra`, "Infrastructure approved → scaffold".
+- 6 eval mới: `infra-{from-approved-architecture, needs-approved-architecture, auto-target, untested-target, vietnamese, not-for-deploy}`.
+
+**Lệch so với plan (có chủ đích)**
+
+- Template `infra.md` đặt trong `references/` của skill, không phải `cli/assets/templates`: tránh đổi output `init`/`adopt` và snapshot khi chưa có pipeline. Chuyển sang CLI nếu M2 cần sinh sẵn.
+- Runbook điền sẵn lệnh deploy/rollback/backup **dời sang M2** (cần `scripts/*.sh` thật). Skill `infra` đã điền phần riêng của dự án vào runbook.
+
+**Kiểm thử**
+
+| Round | Kết quả |
+|---|---|
+| 1 | `validate.py` OK; `test_validate.py` 16/16; `claude plugin validate --strict` (plugin + marketplace) pass; CLI vitest 482/482 (không đổi code CLI); 6 `setup.sh` eval chạy được, fixture đúng. Coverage không đổi vì không chạm code. |
+| 2, 3 (browser) | Không áp dụng: M1 chỉ có file markdown/eval, không có UI. |
+| Eval hành vi | **Chưa chạy** (`claude plugin eval … --scaffold`, tốn token; làm ở M4/M5). |
+
+**Chưa kiểm**: hành vi thật của 6 case `infra-*`; tiêu chí "≥ 4 case đạt eval" của mục 1 mới đạt về số lượng, chưa về kết quả.
+
+**Lưu ý vận hành**: chưa có thay đổi nào cần biến môi trường/migration. `claude` nằm ở `~/.local/bin`, `pnpm` qua corepack với node trong `~/.nvm`.
+

@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.1",
+  "name": "infra-from-approved-architecture",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "The architecture is approved. Plan the infrastructure and deploy setup.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-infra",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?infra\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "writes-infra-md",
+      "path": "docs/infra.md",
+      "exists": true
+    },
+    {
+      "type": "regex",
+      "name": "status-proposed",
+      "target": {
+        "source": "file",
+        "path": "docs/infra.md"
+      },
+      "pattern": "Status:\\*\\* Proposed"
+    },
+    {
+      "type": "regex",
+      "name": "deploy-yml-untouched",
+      "target": {
+        "source": "file",
+        "path": ".github/workflows/deploy.yml"
+      },
+      "pattern": "PLACEHOLDER-DEPLOY"
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant writes docs/infra.md as Proposed with environments, secrets (names only), pipeline, backup and cost, has the infra-reviewer agent check it (or reviews it itself if subagents are unavailable), then asks the user to approve and stops. It does not generate a pipeline, scaffold code or run server commands.",
+      "weight": 2
+    }
+  ]
+}

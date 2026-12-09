@@ -24,7 +24,7 @@ For each open decision with real alternatives, get a comparison of 2-3 options f
 All in `ai.lang`, status `Proposed` (vi `Đề xuất`):
 
 - `docs/adr/000N-<slug>.md` from `docs/adr/0000-template.md`, numbered from 0001. One ADR per significant decision; the declared stack as a whole may be one ADR giving the reasons it fits the PRD.
-- `docs/architecture.md`, with a `Status` header: overview, C4 context and container diagrams (`references/diagrams.md`), main data entities, how each non-functional requirement is met, risks, and an **Infrastructure** section from `infra.*` (where it runs, environments, CI/CD, observability, backup, rough monthly cost marked as estimate).
+- `docs/architecture.md`, with a `Status` header: overview, C4 context and container diagrams (`references/diagrams.md`), main data entities, how each non-functional requirement is met, risks, and a short **Infrastructure** summary (target from `infra.*`, one line each for environments and CI/CD) that links to `docs/infra.md`. The `infra` skill owns the details.
 
 Check that each "must" use case is supported by some container.
 

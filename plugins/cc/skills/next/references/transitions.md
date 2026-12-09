@@ -40,7 +40,9 @@ Rules:
 | PRD awaiting approval | Approve the requirements | opus | No | `/cc:discovery` |
 | PRD approved | Architecture + ADR | opus | Yes | `/cc:architecture` |
 | ADR awaiting approval | Approve the decisions | opus | No | `/cc:architecture` |
-| Architecture approved | Scaffold the base code | sonnet | Yes | `/cc:scaffold` |
+| Architecture approved | Infrastructure and operations | opus | Yes | `/cc:infra` |
+| `docs/infra.md` awaiting approval | Approve the infrastructure | opus | No | `/cc:infra` |
+| Infrastructure approved | Scaffold the base code | sonnet | Yes | `/cc:scaffold` |
 | Matrix awaiting approval | Approve, then write the plan | opus | No | `/cc:dev-workflow` |
 | Matrix + plan approved | Implement | sonnet | Yes | `/cc:dev-implement docs/plan-<x>.md` |
 | Implementation green, size M/L or risky | Independent review | sonnet (subagent runs opus) | No | `/cc:dev-review` |

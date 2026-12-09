@@ -22,7 +22,7 @@ Reply and write documents in `ai.lang`. Code, comments and commits are in Englis
 |---|---|---|
 | 1. Requirements | `docs/prd.md` is Approved | `discovery` skill |
 | 2. Architecture | ADRs and `docs/architecture.md` are Approved, no `auto` left in the manifest | `architecture` skill |
-| 3. Infrastructure | `docs/architecture.md` has an "Infrastructure" section | Written during step 2 from `infra.*` in the manifest |
+| 3. Infrastructure | `docs/infra.md` is Approved | `infra` skill |
 | 4. Base code | The project installs, and its tests and build pass | `scaffold` skill if it is in the skill list; otherwise see below |
 | 5. Backlog | `docs/backlog.md` lists the first tasks and is Approved | `backlog` skill |
 
@@ -32,7 +32,7 @@ Tell the user in two or three lines where the project stands, then run that one 
 
 ## Gates
 
-- Never mark a document Approved yourself, even when the user approves while you are coordinating. Invoke the skill that owns it (`discovery` for the PRD, `architecture` for ADRs and `docs/architecture.md`), which also does the follow-up work.
+- Never mark a document Approved yourself, even when the user approves while you are coordinating. Invoke the skill that owns it (`discovery` for the PRD, `architecture` for ADRs and `docs/architecture.md`, `infra` for `docs/infra.md`), which also does the follow-up work.
 - After a step needs approval, stop. Do not start the next step in the same turn as the request for approval.
 - No application code before the architecture is Approved.
 - One step per session is normal. Suggest `/clear` between steps, since everything is in `docs/`.
