@@ -3,7 +3,8 @@ import { basename, join, resolve } from 'node:path';
 import * as clack from '@clack/prompts';
 import { execa } from 'execa';
 import type { Lang, Value } from '../catalog/catalog';
-import { writeFiles } from '../fs/writer';
+import { MANAGED_PATH, writeFiles } from '../fs/writer';
+import { commitFiles, git } from '../git/git';
 import { detectLang, translate } from '../i18n/i18n';
 import { loadManifest, MANIFEST_PATH } from '../manifest/io';
 import type { Manifest } from '../manifest/schema';
@@ -49,15 +50,13 @@ const cancelIf = <T>(answer: T): Exclude<T, symbol> => {
 };
 
 async function commit(root: string, files: string[]): Promise<{ done: boolean; reason?: string }> {
-  const git = (...args: string[]) => execa('git', args, { cwd: root, reject: false });
-  const inside = await git('rev-parse', '--is-inside-work-tree');
+  const inside = await git(root, 'rev-parse', '--is-inside-work-tree');
   // Never create a nested repository, and skip silently when git is not installed.
   if (inside.exitCode === 0 || inside.exitCode === undefined) return { done: false };
-  for (const args of [['init', '-b', 'main'], ['add', '--', ...files], ['commit', '-m', COMMIT_MESSAGE]]) {
-    const result = await git(...args);
-    if (result.exitCode !== 0) return { done: false, reason: String(result.stderr).split('\n').at(-1) };
-  }
-  return { done: true };
+  const created = await git(root, 'init', '-b', 'main');
+  if (created.exitCode !== 0) return { done: false, reason: String(created.stderr).split('\n').at(-1) };
+  const reason = await commitFiles(root, files, COMMIT_MESSAGE);
+  return reason === undefined ? { done: true } : { done: false, reason };
 }
 
 export async function init(options: InitOptions): Promise<number> {
@@ -116,7 +115,7 @@ export async function init(options: InitOptions): Promise<number> {
     if (skipped.length) console.log(`${t('summary.kept')}: ${skipped.join(', ')}`);
 
     if (written.length) {
-      const result = await commit(root, [...written, '.claude-stack/managed.json']);
+      const result = await commit(root, [...written, MANAGED_PATH]);
       if (result.done) console.log(t('git.committed'));
       else if (result.reason !== undefined) console.log(t('git.failed', { reason: result.reason }));
     }
