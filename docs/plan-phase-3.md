@@ -346,7 +346,7 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 
 | Lớp | Kết quả |
 |---|---|
-| A4 hook | 234/234 pass (+ ~210 case mới: mỗi luật ≥ 1 hỏi + ≥ 1 cho qua, biên `sudo`/`bash -c`/`ssh`, tắt bằng `CC_AI_STACK_GUARD=off`, deny thắng ask, đọc file `.sql`). Coverage `guard.mjs` 100% lines / 97,1% branches, `shell.mjs` 97,8%; toàn bộ hook 98,6% (≥ 90%). Thời gian mỗi lần gọi ≈ 34 ms (< 100 ms). |
+| A4 hook | 234/234 pass (+ 101 case mới, trước đó 133: mỗi luật ≥ 1 hỏi + ≥ 1 cho qua, biên `sudo`/`bash -c`/`ssh`, tắt bằng `CC_AI_STACK_GUARD=off`, deny thắng ask, đọc file `.sql`). Coverage `guard.mjs` 100% lines / 97,1% branches, `shell.mjs` 97,8%; toàn bộ hook 98,6% (≥ 90%). Thời gian mỗi lần gọi ≈ 34 ms (< 100 ms). |
 | A3 | `validate.py` OK, `test_validate.py` OK, `claude plugin validate --strict` pass cho `cc`, `cc-quality` và marketplace; 6 `setup.sh` eval chạy được |
 | Eval hành vi | **Chưa chạy** (M4/M5) |
 | Round 2, 3 (browser) | Không áp dụng cho M3 (hook + skill markdown) |
