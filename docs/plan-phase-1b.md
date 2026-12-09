@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 1b — Tích hợp dự án có sẵn (`detect` / `adopt` / `remove` + skill `onboard`)
 
-- **Trạng thái:** Đã duyệt 2026-12-08 (mục 10); M1 đã merge (PR #7); M2–M4 và pilot M5 xong, đã commit trên nhánh `feat/phase1b-m2-m4-adopt`; chưa push, chưa phát hành
+- **Trạng thái:** Đã duyệt 2026-12-08 (mục 10); Hoàn thành; M1 merge ở PR #7, M2–M5 ở PR #8; phát hành npm `0.4.0` và plugin `0.4.0` ngày 2026-12-09
 - **Ngày tạo:** 2026-12-08
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4c, 7 — giai đoạn 1b, 8b lớp A2b)
 - **Plan trước:** [`plan-phase-1.md`](plan-phase-1.md) (CLI 0.3.0, plugin 0.3.0)
@@ -366,3 +366,14 @@ Chưa xử lý: nếu ghi file lỗi giữa chừng (ví dụ không có quyền
 | `/cc:onboard` | Chỉ ghi `docs/` và `CLAUDE.md`; baseline 1/3 script, báo rõ phần chưa chạy |
 
 **Kiểm thử cuối:** Vitest 327/327 pass (100%); coverage lines 97,37%, branches 90,13%.
+
+### Phát hành (2026-12-09)
+
+- PR #8 đã merge, CI pass. Thay cho mục "Còn lại" ở phần M2–M4.
+- npm `cc-ai-stack@0.4.0` là `latest`, đã chạy thử từ registry. Tag `cc--v0.4.0` đã push.
+- Registry cập nhật chậm vài phút sau `npm publish`.
+
+**Chưa làm so với tiêu chí ở mục 1 và 5:**
+
+- Pilot chạy trên **bản sao** `BlockPuzzle` và `facelive-landing` (cả hai chưa phải git repo), chưa chạy trên repo thật.
+- Eval `discovery` và `architecture` chưa chạy lại; hai case eval cần shell không chạy được trong sandbox ở máy local.
