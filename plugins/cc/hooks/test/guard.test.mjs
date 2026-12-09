@@ -127,12 +127,16 @@ describe('deleting volumes', () => {
     'docker compose --profile test down --volumes', 'docker volume rm app_db-data', 'docker volume prune', 'docker volume prune -f',
     'docker system prune --volumes', 'docker system prune -af --volumes', 'sudo docker compose down -v', 'bash -c "docker compose down -v"',
     "ssh deploy@host 'cd /srv/app && docker compose down -v'", 'cd app && docker compose down --rmi all -v',
+    // Review: a remote docker host or context is where the damage is worst.
+    'docker --context prod compose down -v', 'docker -c prod volume prune', 'docker -H ssh://u@prod volume rm db', 'docker --host=ssh://u@prod volume prune -f',
+    'docker --context prod system prune --volumes', 'docker --config /tmp/c --context prod compose -f x.yml down --volumes',
   ]) {
     it(`asks for ${JSON.stringify(command)}`, () => assert.equal(run(command), 'ask'));
   }
   for (const command of [
     'docker compose down', 'docker compose down --remove-orphans', 'docker compose up -d', 'docker compose run --rm -v ./x:/x api ls',
     'docker run -v data:/data alpine ls', 'docker volume ls', 'docker volume inspect app_db-data', 'docker system prune -f', 'docker image prune',
+    'docker --context prod compose down', 'docker -H ssh://u@prod volume ls', 'docker --context prod compose up -d',
     'docker compose logs -f', 'echo "docker compose down -v"', 'git commit -m "docker volume prune"',
   ]) {
     it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
@@ -149,6 +153,8 @@ describe('resetting a database', () => {
     'DATABASE_URL=postgresql://app:app@localhost:5432/app npx prisma migrate reset', 'sudo -u postgres psql -c "DROP DATABASE app"',
     `DATABASE_URL=${TEST_URL.replace('app_test', 'app_test_backup')} npx prisma migrate reset`, "ssh host 'psql -c \"DROP DATABASE app\"'",
     'DATABASE_URL=postgresql://app:app@localhost:5433/app_test; npx prisma migrate reset',
+    // Review: a test connection must not license dropping some other database by name.
+    `DATABASE_URL=${TEST_URL} psql -c "DROP DATABASE app"`, `psql ${TEST_URL} -c "drop database if exists \"shop\""`, `psql ${TEST_URL} -c "DROP DATABASE app_test; DROP DATABASE app"`,
   ]) {
     it(`asks for ${JSON.stringify(command)}`, () => assert.equal(run(command), 'ask'));
   }
@@ -156,6 +162,8 @@ describe('resetting a database', () => {
     `DATABASE_URL=${TEST_URL} npx prisma migrate reset --force`, `DATABASE_URL="${TEST_URL}" pnpm exec prisma db push --force-reset`,
     'DATABASE_URL=postgresql://app:app@db-test:5432/app_test npx prisma migrate reset', 'DATABASE_URL=postgresql://app@127.0.0.1/x_test npx prisma migrate reset',
     `psql ${TEST_URL} -c "DROP SCHEMA public CASCADE"`, `env DATABASE_URL=${TEST_URL} prisma migrate reset`,
+    'DATABASE_URL=postgresql://localhost/app_test npx prisma migrate reset', 'psql postgresql://localhost:5433/app_test -c "TRUNCATE items"',
+    `psql ${TEST_URL} -c "DROP DATABASE app_test"`, `psql ${TEST_URL} -c "DROP DATABASE IF EXISTS app_test"`,
     'prisma migrate dev', 'prisma migrate deploy', 'npx prisma db push', 'prisma generate', 'psql -c "SELECT 1"', 'psql -c "select * from drop_log"',
     'echo "DROP DATABASE app"', 'git commit -m "prisma migrate reset"', 'pnpm test',
   ]) {
@@ -172,6 +180,19 @@ describe('resetting a database', () => {
     assert.equal(run('psql -f seed.sql', { cwd: dir }), 'allow');
     assert.equal(run('psql -f missing.sql', { cwd: dir }), 'allow');
   });
+
+  // Review: reading /dev/zero or a FIFO would hang the hook, so only small regular files are read.
+  it('never reads a device, a FIFO or a huge file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cc-guard-big-'));
+    after(() => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(join(dir, 'big.sql'), `${'-- filler\n'.repeat(60_000)}DROP SCHEMA public;\n`);
+    for (const target of ['/dev/zero', '/dev/stdin', '<(echo x)']) {
+      const start = performance.now();
+      assert.equal(run(`psql -f ${target}`, { cwd: dir }), 'allow');
+      assert.ok(performance.now() - start < 500, target);
+    }
+    assert.equal(run('psql -f big.sql', { cwd: dir }), 'allow');
+  });
 });
 
 describe('losing uncommitted work', () => {
@@ -179,13 +200,13 @@ describe('losing uncommitted work', () => {
     'git reset --hard', 'git reset --hard HEAD~1', 'git reset --hard origin/main', 'git clean -fd', 'git clean -fdx', 'git clean -xfd', 'git clean -f',
     'git clean --force -d', 'git checkout -- .', 'git checkout .', 'git restore .', 'git restore --worktree .', 'git restore -W .', 'git restore --source=HEAD .',
     'git -C ../other reset --hard', 'sudo git reset --hard', 'bash -c "git reset --hard"', "ssh host 'cd /srv/app && git reset --hard origin/main'",
-    'git add -A && git reset --hard',
+    'git add -A && git reset --hard', 'git checkout HEAD .', 'git checkout origin/main -- .', 'git checkout -f', 'git checkout --force feat/x', 'git checkout HEAD :/',
   ]) {
     it(`asks for ${JSON.stringify(command)}`, () => assert.equal(run(command), 'ask'));
   }
   for (const command of [
     'git reset --soft HEAD~1', 'git reset HEAD file.ts', 'git reset', 'git reset --mixed HEAD~1', 'git clean -n', 'git clean -nd', 'git clean -nfd', 'git clean --dry-run -fd',
-    'git checkout feat/x', 'git checkout -b feat/y', 'git checkout -- src/a.ts', 'git checkout HEAD~1 -- a.ts', 'git restore src/a.ts', 'git restore --staged .',
+    'git checkout feat/x', 'git checkout -b feat/y', 'git checkout HEAD src/a.ts', 'git checkout -- src/a.ts', 'git checkout HEAD~1 -- a.ts', 'git restore src/a.ts', 'git restore --staged .',
     'git restore -S .', 'git stash', 'git status', 'git commit -m "git reset --hard"', 'echo "git clean -fd"',
   ]) {
     it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
@@ -210,6 +231,8 @@ describe('boundaries of the data-loss rules', () => {
   it('keeps the first reason when a command matches two rules', () => {
     const result = decide({ tool_name: 'Bash', tool_input: { command: 'git reset --hard && cat .env' }, cwd: project }, { env: {}, home });
     assert.equal(result.permissionDecision, 'ask');
+    assert.match(result.permissionDecisionReason, /uncommitted/);
+    assert.doesNotMatch(result.permissionDecisionReason, /\.env/);
   });
   it('stays fast with the new rules', () => {
     const start = performance.now();

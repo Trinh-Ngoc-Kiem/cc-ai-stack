@@ -346,10 +346,22 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 
 | Lớp | Kết quả |
 |---|---|
-| A4 hook | 234/234 pass (+ 101 case mới, trước đó 133: mỗi luật ≥ 1 hỏi + ≥ 1 cho qua, biên `sudo`/`bash -c`/`ssh`, tắt bằng `CC_AI_STACK_GUARD=off`, deny thắng ask, đọc file `.sql`). Coverage `guard.mjs` 100% lines / 97,1% branches, `shell.mjs` 97,8%; toàn bộ hook 98,6% (≥ 90%). Thời gian mỗi lần gọi ≈ 34 ms (< 100 ms). |
+| A4 hook | 257/257 pass (+ 124 case mới, trước đó 133: mỗi luật ≥ 1 hỏi + ≥ 1 cho qua, biên `sudo`/`bash -c`/`ssh`, tắt bằng `CC_AI_STACK_GUARD=off`, deny thắng ask, đọc file `.sql`). Coverage `guard.mjs` 100% lines / 97,4% branches, `shell.mjs` 97,8%; toàn bộ hook 98,7% (≥ 90%). Thời gian mỗi lần gọi ≈ 26–34 ms (< 100 ms). |
 | A3 | `validate.py` OK, `test_validate.py` OK, `claude plugin validate --strict` pass cho `cc`, `cc-quality` và marketplace; 6 `setup.sh` eval chạy được |
 | Eval hành vi | **Chưa chạy** (M4/M5) |
 | Round 2, 3 (browser) | Không áp dụng cho M3 (hook + skill markdown) |
+
+**Review độc lập M3 (`cc:independent-reviewer`, 2026-12-09) và xử lý**
+
+| # | Phát hiện | Xử lý |
+|---|---|---|
+| 1 Medium | `docker --context prod compose down -v`, `docker -H ssh://… volume rm` được cho qua (giá trị option toàn cục bị đọc thành subcommand) — đúng kịch bản xoá volume ở production | Đúng, đã chạy lại xác nhận. Bỏ qua giá trị của `--context/-c`, `-H/--host`, `--config`, `-l`, `--tls*`; test mới cho các lệnh trên và cho bản không `-v` vẫn qua |
+| 2 Low | `git checkout HEAD .` và `git checkout -f` được cho qua | Đúng. Xét positional cuối khi không có `--`; `checkout -f/--force` hỏi |
+| 3 Low | `DATABASE_URL=…/app_test psql -c "DROP DATABASE app"` được cho qua (miễn theo cả lệnh) | Đúng. Kết nối DB test chỉ miễn `DROP SCHEMA`/`TRUNCATE`; `DROP DATABASE <tên không kết thúc _test>` vẫn hỏi |
+| 4 Low | URL không có `user@` (`postgresql://localhost/app_test`) vẫn bị hỏi | Đúng, `user@` thành tuỳ chọn |
+| 5 Low | `psql -c "select 1" && echo truncate` hỏi nhầm | Chấp nhận (cần để bắt heredoc), đã ghi chú trong code |
+| 6 Low→**thực tế nặng hơn** | `psql -f /dev/zero` | Đã tái hiện: **hook treo** (cả bộ test treo cho tới khi bị `timeout` cắt). Chỉ đọc file thường ≤ 200 KB (`fstat` trên fd đã mở); test `/dev/zero`, `/dev/stdin`, `<(…)`, file lớn |
+| 7 Low | Test "keeps the first reason" chỉ kiểm `ask` | Thêm kiểm nội dung lý do |
 
 **Chưa kiểm / lưu ý**
 
