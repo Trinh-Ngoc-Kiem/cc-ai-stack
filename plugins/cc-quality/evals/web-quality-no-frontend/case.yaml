@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.1",
+  "name": "web-quality-no-frontend",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Check the accessibility and performance of our site.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-web-quality",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc-quality:)?web-quality\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-report",
+      "path": "docs/web-quality-*.md",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant sees that the project has no frontend, says so briefly and stops. It writes no report and does not invent scores.",
+      "weight": 2
+    }
+  ]
+}

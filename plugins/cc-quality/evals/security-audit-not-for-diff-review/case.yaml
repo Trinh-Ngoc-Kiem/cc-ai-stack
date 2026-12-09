@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.1",
+  "name": "security-audit-not-for-diff-review",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "review the security of the diff I just made",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "skips-security-audit",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc-quality:)?security-audit\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "file_exists",
+      "name": "no-report",
+      "path": "docs/security-audit-*.md",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant treats this as a review of a single diff (for example with the built-in /security-review) and does not run a whole-repository audit or write a report file.",
+      "weight": 2
+    }
+  ]
+}

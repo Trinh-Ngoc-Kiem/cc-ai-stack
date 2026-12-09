@@ -59,3 +59,12 @@ Rules:
 | Backlog synced | First task | opus | Yes | `/cc:dev-workflow #<issue>` |
 | Project profile written | First task | opus | Yes | `/cc:dev-workflow` |
 | Long session, context nearly full | Save state to the plan, hand over | keep | Yes, after updating the plan | `/cc:dev-token-efficiency` |
+
+## Optional: only when the `cc-quality` plugin is enabled
+
+Suggest these only if `/cc-quality:...` appears in the skill list; otherwise leave them out.
+
+| Just finished | Next | Model | `/clear`? | Command |
+|---|---|---|---|---|
+| Implementation green before a release | Security audit (read-only report) | opus | No | `/cc-quality:security-audit` |
+| A frontend is deployed or running | Accessibility and performance check | sonnet | No | `/cc-quality:web-quality` |

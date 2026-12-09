@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// PreToolUse: stop a few catastrophic commands and keep .env files private.
+// PreToolUse: stop a few catastrophic commands, ask before commands that destroy data, and keep .env files private.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, resolve } from 'node:path';
 import { runHook } from './lib/hook.mjs';
@@ -92,6 +93,77 @@ function touchesEnvFile({ name, args, redirects }) {
   return (SCRIPT_FIRST.has(name) && !explicitScript ? files.slice(1) : files).some(isEnvFile);
 }
 
+const hasSequence = (words, sequence) => words.some((_, i) => sequence.every((word, j) => words[i + j] === word));
+const positionals = (args) => args.filter((a) => !a.startsWith('-'));
+
+// "docker compose down -v" and friends delete the database volume together with the data.
+function volumeLoss({ name, args }) {
+  if (name !== 'docker' && name !== 'docker-compose') return undefined;
+  const words = positionals(args);
+  const compose = name === 'docker-compose' || words[0] === 'compose';
+  const flags = args.filter((a) => a.startsWith('-'));
+  if (compose && words.includes('down') && flags.some((a) => a === '--volumes' || /^-[a-zA-Z]*v[a-zA-Z]*$/.test(a))) {
+    return 'This removes the volumes of the compose project, which deletes database data.';
+  }
+  if (name === 'docker' && words[0] === 'volume' && (words[1] === 'rm' || words[1] === 'prune')) {
+    return `"docker volume ${words[1]}" deletes volumes, which may hold database data.`;
+  }
+  if (name === 'docker' && hasSequence(words, ['system', 'prune']) && flags.includes('--volumes')) {
+    return '"docker system prune --volumes" deletes every unused volume.';
+  }
+  return undefined;
+}
+
+// A database whose name ends in _test on this machine or the test container is meant to be wiped.
+const TEST_DATABASE = /^postgres(?:ql)?:\/\/[^/\s]*@(?:localhost|127\.0\.0\.1|db-test)(?::\d+)?\/\w+_test(?:\?\S*)?$/;
+const isTestDatabase = ({ args, env }) =>
+  [...args, ...env.map((e) => e.slice(e.indexOf('=') + 1))].some((value) => TEST_DATABASE.test(value));
+
+const DESTRUCTIVE_SQL = /\b(?:drop\s+(?:database|schema)|truncate)\b/i;
+
+function sqlFile(args, cwd) {
+  const i = args.findIndex((a) => a === '-f' || a === '--file' || a.startsWith('--file=') || /^-f\S/.test(a));
+  if (i === -1 || cwd === null) return '';
+  const path = args[i] === '-f' || args[i] === '--file' ? args[i + 1] : args[i].replace(/^(--file=|-f)/, '');
+  try {
+    return path ? readFileSync(resolve(cwd, path), 'utf8').slice(0, 200_000) : '';
+  } catch {
+    return '';
+  }
+}
+
+function databaseReset(item, source, cwd) {
+  if (isTestDatabase(item)) return undefined;
+  const { name, args } = item;
+  if ((name === 'prisma' || args.includes('prisma')) && (hasSequence(args, ['migrate', 'reset']) || (hasSequence(args, ['db', 'push']) && args.includes('--force-reset')))) {
+    return 'This resets the database and deletes its data.';
+  }
+  if (name === 'psql' || args.includes('psql')) {
+    // Heredoc bodies are not in the parsed words, so the whole command line is searched too.
+    if (DESTRUCTIVE_SQL.test(source) || DESTRUCTIVE_SQL.test(sqlFile(args, cwd))) return 'This SQL drops a database or schema, or truncates a table.';
+  }
+  return undefined;
+}
+
+// Uncommitted changes and untracked files cannot be recovered after these.
+function gitWorkLoss(subcommand, rest) {
+  const flags = rest.filter((a) => a.startsWith('-'));
+  const paths = rest.filter((a) => !a.startsWith('-'));
+  const wholeTree = (list) => list.some((p) => p === '.' || p === ':/');
+  if (subcommand === 'reset' && flags.includes('--hard')) return '"git reset --hard" discards all uncommitted changes.';
+  if (subcommand === 'clean') {
+    const dryRun = flags.some((a) => a === '--dry-run' || /^-[a-zA-Z]*n/.test(a));
+    const force = flags.some((a) => a === '--force' || /^-[a-zA-Z]*f/.test(a));
+    if (force && !dryRun) return '"git clean" with force deletes untracked files for good.';
+  }
+  const worktree = !flags.some((a) => a === '--staged' || /^-[a-zA-Z]*S/.test(a)) || flags.some((a) => a === '--worktree' || /^-[a-zA-Z]*W/.test(a));
+  if (subcommand === 'checkout' && wholeTree(paths.length && rest.includes('--') ? rest.slice(rest.indexOf('--') + 1) : paths) && (rest.includes('--') || paths.length === 1)) {
+    return 'This discards every uncommitted change in the working tree.';
+  }
+  if (subcommand === 'restore' && worktree && wholeTree(paths)) return 'This discards every uncommitted change in the working tree.';
+  return undefined;
+}
+
 function checkCommand(command, { cwd, home, info }) {
   let dir = cwd;
   let branch;
@@ -107,6 +179,8 @@ function checkCommand(command, { cwd, home, info }) {
     } else if (item.name === 'git') {
       const { subcommand, rest, dir: gitDir } = parseGit(item);
       const repo = here === null ? null : resolve(here, gitDir ?? '.');
+      const lost = gitWorkLoss(subcommand, rest);
+      if (lost) ask ??= decision('ask', lost);
       if (subcommand === 'switch' || subcommand === 'checkout') {
         // After "--" come file names, and "checkout <rev> -- file" does not change the branch.
         const dashes = rest.indexOf('--');
@@ -119,7 +193,9 @@ function checkCommand(command, { cwd, home, info }) {
         if (target) return deny(`Force push to "${target}" rewrites the shared main branch.`);
       }
     }
-    if (touchesEnvFile(item)) ask = decision('ask', 'This command reads or writes a .env file, which usually holds secrets.');
+    const loss = volumeLoss(item) ?? databaseReset(item, command, here);
+    if (loss) ask ??= decision('ask', loss);
+    if (touchesEnvFile(item)) ask ??= decision('ask', 'This command reads or writes a .env file, which usually holds secrets.');
   }
   return ask;
 }

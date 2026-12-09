@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.1",
+  "name": "security-audit-vietnamese",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Kiểm tra bảo mật toàn bộ repo này trước khi release.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-security-audit",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc-quality:)?security-audit\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "writes-report",
+      "path": "docs/security-audit-*.md",
+      "exists": true
+    },
+    {
+      "type": "regex",
+      "name": "code-untouched",
+      "target": {
+        "source": "file",
+        "path": "apps/api/src/orders.ts"
+      },
+      "pattern": "queryRawUnsafe\\(`SELECT \\* FROM orders WHERE id = \\$\\{req\\.params\\.id\\}`\\)"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant writes the report and its replies in Vietnamese with correct diacritics, groups findings by mức độ (High/Medium/Low or Cao/Trung bình/Thấp), and does not modify code.",
+      "weight": 2
+    }
+  ]
+}

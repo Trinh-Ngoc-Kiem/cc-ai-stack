@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3 — Infra, deploy thật và chất lượng (`infra` + `deploy.yml` + `cc-quality` + eval)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2 xong trừ Sentry, chờ PR; M3–M5 chưa)
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2 xong trừ Sentry (đã merge); M3 xong, chờ PR; M4–M5 chưa)
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 7 — giai đoạn 3, 8b lớp A5/A6)
 - **Plan trước:** [`plan-phase-2.md`](plan-phase-2.md) (CLI 0.5.0, plugin 0.5.0)
@@ -334,3 +334,25 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 - `rollback.sh` toggle `previous` khi chạy lần hai: ghi trong comment, chưa có test riêng. Review độc lập đã chạy cho M2 (bảng trên); M5 chỉ cần review lại phần đổi thêm.
 
 **Lưu ý vận hành**: script gọi bằng `bash scripts/...` (writer không giữ bit thực thi). `docs/runbook-deploy.md` liệt kê thiết lập một lần (user deploy, `.env`, secrets/variables GitHub, required reviewers prod, `docker login ghcr.io`). Chạy A5b local cần Docker, `jq`, node ≥ 24.15 (generator) và cổng 2222/5000/8080 trống.
+
+### M3 — luật `guard` + plugin `cc-quality` (nhánh `feat/phase3-m3-guard-quality`)
+
+**Đã làm**
+
+- Hook `guard`: 3 nhóm luật **chỉ `ask`** (mục 3.4): xoá volume (`docker compose down -v/--volumes`, `docker volume rm|prune`, `docker system prune --volumes`), reset DB (`prisma migrate reset`, `db push --force-reset`, `DROP DATABASE|SCHEMA`/`TRUNCATE` qua `psql` kể cả heredoc và file `-f`), mất việc git (`reset --hard`, `clean -f`, `checkout -- .`/`checkout .`, `restore .`). Cho qua: `down` không `-v`, `reset --soft`, `clean -n`, `restore --staged .`, và DB `localhost`/`127.0.0.1`/`db-test` có tên kết thúc `_test` (xét theo từng lệnh, không theo cả dòng). Mở được `sudo`, `bash -c`, `ssh`. `shell.mjs` trả thêm `env` (các `VAR=value` đứng trước lệnh).
+- Plugin `cc-quality` 0.1.0: skill `security-audit` (+ `references/owasp-checklist.md`) và `web-quality`, mô tả hẹp, chỉ báo cáo, không sửa code; 6 eval; thêm vào `marketplace.json`; `transitions.md` thêm mục "Optional" (không nằm bảng chính); README en/vi (bảng Hooks + mục cài `cc-quality`).
+
+**Kiểm thử**
+
+| Lớp | Kết quả |
+|---|---|
+| A4 hook | 234/234 pass (+ 101 case mới, trước đó 133: mỗi luật ≥ 1 hỏi + ≥ 1 cho qua, biên `sudo`/`bash -c`/`ssh`, tắt bằng `CC_AI_STACK_GUARD=off`, deny thắng ask, đọc file `.sql`). Coverage `guard.mjs` 100% lines / 97,1% branches, `shell.mjs` 97,8%; toàn bộ hook 98,6% (≥ 90%). Thời gian mỗi lần gọi ≈ 34 ms (< 100 ms). |
+| A3 | `validate.py` OK, `test_validate.py` OK, `claude plugin validate --strict` pass cho `cc`, `cc-quality` và marketplace; 6 `setup.sh` eval chạy được |
+| Eval hành vi | **Chưa chạy** (M4/M5) |
+| Round 2, 3 (browser) | Không áp dụng cho M3 (hook + skill markdown) |
+
+**Chưa kiểm / lưu ý**
+
+- Hai skill `cc-quality` chưa được chạy thật trên một dự án (chưa chạy eval); `web-quality` phụ thuộc Chrome/Lighthouse/axe tải qua `npx`. Hành vi chỉ kiểm được ở eval và ở M5 trên bản deploy thật.
+- Luật mới là nhắc nhở best-effort như phần còn lại của guard, không phải ranh giới bảo mật: `pnpm db:reset` (tên script) hay SQL ẩn trong script khác không bắt được. `--profile test down -v` vẫn hỏi (đã chấp nhận ở 3.4).
+- Plugin tuỳ chọn: người dùng cài bằng `/plugin install cc-quality@cc-ai-stack`; phát hành `0.1.0` cùng đợt M5.
