@@ -141,10 +141,23 @@ clear plan. **`/clear` whenever the step's output is saved in `docs/`** — swit
 .claude-stack/managed.json     # files/blocks managed by cc-ai-stack (for update/remove)
 CLAUDE.md                      # project rules + "Project profile" (marked cc-ai-stack block)
 AGENTS.md                      # shared rules for Codex, Cursor, Gemini CLI, Copilot…
-.claude/settings.json          # plugin enabled at project scope (safety hooks _(planned)_)
+.claude/settings.json          # plugin enabled at project scope (see Hooks below)
 .claude/test-checklist.md      # case types that were missed before
 docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-matrix-*.md, runbook.md
 ```
+
+## Hooks
+
+The `cc` plugin ships three hooks (Node ≥ 20 on `PATH`; without it they do nothing but report a non-blocking error).
+
+| Hook | Where it runs | What it does |
+|---|---|---|
+| Guard | every project | Denies `rm -r` of `/` or your home directory, force push to `main`/`master`/the default branch, and file tools on `.env*` (`.env.example` and similar are fine). Asks before shell commands that read or write `.env*`. |
+| Format | projects with `.claude-stack/project.yaml` | Formats the edited file with the project's own Prettier or Biome (not Markdown). On after `init`, off after `adopt`; override with `ai.hooks.format: true` or `false`. |
+| Session hint | same | Three lines at session start: branch, unfinished document, `/cc:next`. |
+
+The guard is a best-effort reminder, **not a security boundary**. Turn it off with `"env": { "CC_AI_STACK_GUARD": "off" }`
+in `.claude/settings.local.json`.
 
 ## Supported stacks
 
@@ -172,6 +185,7 @@ docs/                # plans and design docs of this repo
 
 ```bash
 pnpm install && pnpm lint && pnpm test    # CLI
+pnpm test:hooks                            # plugin hook tests
 python3 -m unittest discover -s scripts   # validator tests
 ./scripts/validate.sh                      # skill/plugin structure, links, secret scan (needs gitleaks)
 claude --plugin-dir plugins/cc             # try the plugin from your working copy

@@ -55,7 +55,12 @@ const schema = z.strictObject({
     commitHooks: pick(IDS.commitHooks).default('none'),
     dependencyBot: pick(IDS.dependencyBot).default('none'),
   }),
-  ai: z.strictObject({ agents: z.array(z.enum(IDS.agent)).min(1), lang: z.enum(IDS.lang) }),
+  ai: z.strictObject({
+    agents: z.array(z.enum(IDS.agent)).min(1),
+    lang: z.enum(IDS.lang),
+    // Plugin hook switches. Formatting defaults to on for "init" projects and off for adopted ones.
+    hooks: z.strictObject({ format: z.boolean().optional() }).optional(),
+  }),
   // Free text keyed by field path, e.g. { "backend.framework": "Phoenix" }.
   notes: z.record(z.string(), z.string().min(1)).default({}),
 });

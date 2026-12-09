@@ -1,6 +1,6 @@
 # Plan: Claude-stack-AI — bộ skill, workflow, sub-agent cho dự án dùng AI coding agent
 
-- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md))
+- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); plan giai đoạn 2 đã duyệt ([`plan-phase-2.md`](plan-phase-2.md))
 - **Ngày tạo:** 2026-12-08
 - **Cập nhật lần cuối:** 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
 
@@ -361,12 +361,13 @@ Tái dùng manifest, template, i18n của giai đoạn 1. Plan chi tiết: [`pla
 5. **Pilot:** chạy `adopt` trên 1–2 dự án đang có của bạn, ghi lại chỗ nhận diện sai → sửa và thêm fixture.
 
 ### Giai đoạn 2 — Quản lý task & CI (≈3 ngày)
+Plan chi tiết: [`plan-phase-2.md`](plan-phase-2.md) (đã duyệt 2026-12-09, ước lượng lại ≈5 ngày). CI template đã có từ giai đoạn 1; deploy thật chuyển sang giai đoạn 3; đồng bộ issue bằng lệnh `cc-ai-stack backlog sync`.
 1. Skill `backlog` (tạo issue/milestone/label qua `gh`, mỗi issue có cỡ S/M/L và tiêu chí chấp nhận).
 2. Template GitHub Actions (CI, deploy), PR template, issue template.
 3. Hooks trong `plugins/cc/hooks`: chặn `rm -rf /`, `git push --force` lên nhánh chính, đọc/ghi `.env*`; tự format sau Edit; `SessionStart` nhắc bước hiện tại (mục 6b).
 
 ### Giai đoạn 3 — Infra & chất lượng (≈1 tuần, có thể rải rác)
-1. `infra` + `infra-reviewer`, template Docker/compose, (tuỳ chọn) Terraform skeleton.
+1. `infra` + `infra-reviewer`, template Docker/compose, `deploy.yml` thật (chuyển từ giai đoạn 2), (tuỳ chọn) Terraform skeleton.
 2. Plugin `quality`: security review, dependency audit, a11y/perf cho FE.
 3. Nâng các lựa chọn T2 lên T1 theo thứ tự ưu tiên: FastAPI, Expo, Vue/Nuxt, AWS + Terraform, Spring Boot, Go.
 4. `evals/` cho các skill chính + chạy trong CI (ít nhất kiểm tra cấu trúc; đánh giá hành vi chạy tay định kỳ).

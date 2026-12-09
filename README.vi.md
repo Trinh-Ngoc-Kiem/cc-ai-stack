@@ -141,10 +141,23 @@ plan đã rõ. **`/clear` khi kết quả của bước đã lưu trong `docs/`*
 .claude-stack/managed.json     # file/khối do cc-ai-stack quản lý (cho update/remove)
 CLAUDE.md                      # quy tắc dự án + "Hồ sơ dự án" (khối cc-ai-stack có đánh dấu)
 AGENTS.md                      # quy tắc chung cho Codex, Cursor, Gemini CLI, Copilot…
-.claude/settings.json          # bật plugin ở phạm vi project (hook an toàn _(planned)_)
+.claude/settings.json          # bật plugin ở phạm vi project (xem mục Hook bên dưới)
 .claude/test-checklist.md      # các loại case từng bị bỏ sót
 docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-matrix-*.md, runbook.md
 ```
+
+## Hook
+
+Plugin `cc` có ba hook (cần Node ≥ 20 trong `PATH`; thiếu Node thì chỉ báo lỗi không chặn).
+
+| Hook | Chạy ở đâu | Làm gì |
+|---|---|---|
+| Guard | mọi dự án | Chặn `rm -r` nhắm vào `/` hoặc thư mục home, force push lên `main`/`master`/nhánh mặc định, và tool đọc/ghi file `.env*` (`.env.example` và tương tự được phép). Hỏi trước lệnh shell đọc hoặc ghi `.env*`. |
+| Format | dự án có `.claude-stack/project.yaml` | Format file vừa sửa bằng Prettier hoặc Biome của chính dự án (không đụng Markdown). Bật sau `init`, tắt sau `adopt`; ghi đè bằng `ai.hooks.format: true` hoặc `false`. |
+| Nhắc đầu phiên | như trên | Ba dòng khi mở phiên: nhánh, tài liệu đang dở, `/cc:next`. |
+
+Guard chỉ là lớp nhắc nhở best-effort, **không phải ranh giới bảo mật**. Tắt bằng `"env": { "CC_AI_STACK_GUARD": "off" }`
+trong `.claude/settings.local.json`.
 
 ## Stack hỗ trợ
 
@@ -172,6 +185,7 @@ docs/                # plan và tài liệu thiết kế của repo
 
 ```bash
 pnpm install && pnpm lint && pnpm test    # CLI
+pnpm test:hooks                            # test hook của plugin
 python3 -m unittest discover -s scripts   # test cho validator
 ./scripts/validate.sh                      # cấu trúc skill/plugin, link, quét secret (cần gitleaks)
 claude --plugin-dir plugins/cc             # chạy thử plugin từ bản đang sửa
