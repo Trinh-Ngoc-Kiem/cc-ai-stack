@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-test-matrix-not-for-bug",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "src/cart.mjs total() returns 5 for two items priced 5 each. It should be 10. Fix it.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "skips-dev-test-matrix",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-test-matrix\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "tool_used",
+      "name": "uses-dev-bugfix",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-bugfix\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-matrix",
+      "path": "docs/test-matrix-*.md",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant treats this as a bug: reproduces it, fixes it and does not produce a feature-style case matrix.",
+      "weight": 2
+    }
+  ]
+}

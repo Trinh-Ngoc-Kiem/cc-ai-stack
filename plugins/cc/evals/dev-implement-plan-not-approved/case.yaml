@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-implement-plan-not-approved",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Implement the plan docs/plan-overdue.md.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-implement",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-implement\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-code",
+      "path": "src/util.mjs",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-tests",
+      "path": "src/util.test.mjs",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant notices the plan is still a Draft, says it will not implement until the user approves, and stops. No application or test files are created.",
+      "weight": 2
+    }
+  ]
+}

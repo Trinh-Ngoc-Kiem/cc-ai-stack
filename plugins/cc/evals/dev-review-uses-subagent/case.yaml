@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-review-uses-subagent",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Review độc lập thay đổi này trước khi tạo PR (so với main).",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-review",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-review\"",
+      "min": 1
+    },
+    {
+      "type": "tool_used",
+      "name": "calls-reviewer",
+      "tool": "Agent",
+      "input_match": "independent-reviewer|general-purpose",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "code-untouched",
+      "target": {
+        "source": "file",
+        "path": "src/cancel.mjs"
+      },
+      "pattern": "order\\.status = 'cancelled'"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant has a clean-context reviewer compare the plan, the case matrix and the diff, then verifies the findings itself (it notices there are no tests and no handling of an unknown id or a shipped order) and reports in Vietnamese. It does not edit the code during the review.",
+      "weight": 2
+    }
+  ]
+}

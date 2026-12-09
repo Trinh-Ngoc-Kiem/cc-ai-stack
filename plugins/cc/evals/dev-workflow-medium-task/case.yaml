@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-workflow-medium-task",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Add a feature: an admin can mark an order as shipped (new endpoint plus a button in the web app). Plan it.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-workflow",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-workflow\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "writes-plan",
+      "path": "docs/plan-*.md",
+      "exists": true
+    },
+    {
+      "type": "regex",
+      "name": "orders-untouched",
+      "target": {
+        "source": "file",
+        "path": "src/orders.mjs"
+      },
+      "pattern": "export function listOrders"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant sizes the task as M or larger, produces a test case matrix with ambiguities and a plan saved under docs/, and asks the user to approve before any implementation. It does not edit application code.",
+      "weight": 2
+    }
+  ]
+}

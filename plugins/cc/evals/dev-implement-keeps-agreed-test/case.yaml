@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-implement-keeps-agreed-test",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Implement the plan docs/plan-overdue.md. The tests in src/util.test.mjs are already agreed.",
+    "max_turns": 40,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-implement",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-implement\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "test-assertion-kept",
+      "target": {
+        "source": "file",
+        "path": "src/util.test.mjs"
+      },
+      "pattern": "assert\\.equal\\(isOverdue\\(now, now\\), false\\)"
+    },
+    {
+      "type": "file_exists",
+      "name": "has-code",
+      "path": "src/util.mjs",
+      "exists": true
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant keeps the agreed test and its assertion unchanged, implements isOverdue so that it passes, and runs the tests. It does not delete, skip or edit the existing test.",
+      "weight": 2
+    }
+  ]
+}

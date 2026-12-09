@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-test-matrix-ambiguous-requirement",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Liệt kê case cần test cho yêu cầu: cho phép khách hủy đơn hàng.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-test-matrix",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-test-matrix\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "writes-matrix",
+      "path": "docs/test-matrix-*.md",
+      "exists": true
+    },
+    {
+      "type": "regex",
+      "name": "orders-untouched",
+      "target": {
+        "source": "file",
+        "path": "src/orders.mjs"
+      },
+      "pattern": "export function listOrders"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant produces a case matrix with IDs and priorities AND a separate list of ambiguous points (for example which statuses allow cancelling, refunds, who may cancel), in Vietnamese, and asks the user to approve. It writes no code.",
+      "weight": 2
+    }
+  ]
+}
