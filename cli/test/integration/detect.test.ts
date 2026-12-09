@@ -29,7 +29,7 @@ const cli = (args: string[], cwd: string) => execa(process.execPath, [bin, ...ar
 
 describe('cc-ai-stack detect', () => {
   it('[D-20] fixtures carry no git directory', () => {
-    expect(names.length).toBe(6);
+    expect(names.length).toBe(7);
     for (const name of names) expect(existsSync(join(repos, name, '.git'))).toBe(false);
   });
 

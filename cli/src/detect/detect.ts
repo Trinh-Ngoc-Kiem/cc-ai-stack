@@ -161,7 +161,9 @@ export function detect(repo: RepoView, options: { name: string; lang: Lang }): D
     .filter((p) => p.dir !== '' || packages.length === 1 || frameworksOf('').length > 0)
     .map((p) => ({ path: p.dir || '.', language: languageOf(p), frameworks: frameworksOf(p.dir) }));
 
-  const unknown = OTHER_STACKS.flatMap(([pattern, label]) => {
+  // Plain HTML counts only when nothing else describes the project.
+  const staticSite: [RegExp, string][] = packages.length ? [] : [[/^[^/]+\.html$/, 'HTML/CSS/JavaScript static site']];
+  const unknown = [...OTHER_STACKS, ...staticSite].flatMap(([pattern, label]) => {
     const path = repo.files.find((f) => pattern.test(f));
     return path ? [{ label, path }] : [];
   })[0];

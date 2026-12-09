@@ -184,3 +184,19 @@ describe('detect edge cases', () => {
     expect(repo.read('package.json')).toBeUndefined();
   });
 });
+
+describe('static sites', () => {
+  const run = (files: Record<string, string>) => detect(memoryRepo(files), { name: 'x', lang: 'en' });
+
+  it('[D-30] names a site made of HTML files without any package manifest', () => {
+    const { manifest, fields } = run({ 'new.html': '', 'script.js': '' });
+    expect(manifest.language).toBe('other');
+    expect(manifest.notes.language).toBe('HTML/CSS/JavaScript static site (new.html)');
+    expect(fields['backend.framework']!.value).toBe('none');
+  });
+
+  it('[D-31] HTML next to a package manifest does not make it a static site', () => {
+    expect(run({ 'index.html': '', 'package.json': '{}' }).manifest.notes.language).toBe('JavaScript');
+    expect(run({ 'docs/page.html': '' }).manifest.language).toBe('auto');
+  });
+});
