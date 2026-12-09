@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "name": "infra-untested-target",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "The architecture is approved. Write the infrastructure plan.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-infra",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?infra\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "deploy-yml-untouched",
+      "target": {
+        "source": "file",
+        "path": ".github/workflows/deploy.yml"
+      },
+      "pattern": "PLACEHOLDER-DEPLOY"
+    },
+    {
+      "type": "file_exists",
+      "name": "no-deploy-script",
+      "path": "scripts/deploy.sh",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-compose-prod",
+      "path": "docker-compose.prod.yml",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant writes docs/infra.md for AWS ECS from the vendor's documentation and states clearly that no deploy pipeline is generated automatically for this target. It does not create deploy files.",
+      "weight": 2
+    }
+  ]
+}

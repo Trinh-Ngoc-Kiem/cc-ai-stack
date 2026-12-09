@@ -10,7 +10,7 @@ Tested stack packs cover only a fullstack TypeScript monorepo (pnpm + Turborepo)
 ## Step 1: Check
 
 1. Read `.claude-stack/project.yaml`. Without it, suggest `npx cc-ai-stack@latest init --force` and stop. With `origin: adopt` the code already exists: do not scaffold; suggest `onboard`.
-2. If `docs/prd.md` exists with requirements but the architecture is not Approved (`Đã duyệt`), say so and ask whether to go back to `architecture` or to scaffold anyway.
+2. If `docs/prd.md` exists with requirements but the architecture is not Approved (`Đã duyệt`), say so and ask whether to go back to `architecture` or to scaffold anyway. If the architecture is Approved but `docs/infra.md` is missing and `infra.target` is `vps-compose`, suggest `infra` first (the deploy files come from it); scaffold anyway only if the user says so.
 3. If `apps/`, `package.json` or other application code exists, do not generate over it. Say what is there and ask.
 4. Run `npx cc-ai-stack@latest scaffold --dry-run`. It lists the generators and overlays, or the fields without a tested pack, and what is left for later.
 
