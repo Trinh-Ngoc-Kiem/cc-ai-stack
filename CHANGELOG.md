@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Added
-- CLI 0.4.0 (not yet published): `detect`, `adopt` and `remove` for existing projects.
+- CLI 0.4.0: `detect`, `adopt` and `remove` for existing projects.
 - `cc` plugin 0.4.0: the `onboard` skill; `kickoff` and `scaffold` leave adopted projects alone.
 - `cc` plugin 0.1.0: the `dev-*` skills (translated to English, with Vietnamese trigger phrases), the `independent-reviewer` agent, and the new `next` skill with the shared next-step transition table.
 - Plugin marketplace manifest, `scripts/validate.sh` with its self-test, and the `validate` CI workflow.
@@ -12,5 +12,5 @@
 - CLI 0.2.0: `scaffold` command with tested stack packs; plugin 0.3.0 with the `scaffold` skill; nightly scaffold end-to-end workflow.
 - The GitHub owner is now `kiemtn-98`; every reference, including the marketplace that `init` declares, was updated.
 - `cc` plugin 0.2.0: `kickoff`, `discovery` and `architecture` skills and the `architect` agent; the transition table is now checked for commands without a skill.
-- CLI `init` (0.1.0, not yet published): questions in English or Vietnamese, presets `nest-next-pg` and `nest-react-pg`, `--config`, `--yes`, `--force`.
-- CLI foundation (not yet published): `doctor` command, manifest schema (`schemaVersion: 1`), safe file writer with `.claude-stack/managed.json`, and a `cli` CI job.
+- CLI `init` (0.1.0): questions in English or Vietnamese, presets `nest-next-pg` and `nest-react-pg`, `--config`, `--yes`, `--force`.
+- CLI foundation: `doctor` command, manifest schema (`schemaVersion: 1`), safe file writer with `.claude-stack/managed.json`, and a `cli` CI job.

@@ -184,7 +184,7 @@ Chiến lược kiểm thử (unit → integration → scaffold E2E hằng đêm
 
 - [x] Giai đoạn 0 — nền móng repo, plugin `cc` với các skill `dev-*` hiện có, `/cc:next`
 - [x] Giai đoạn 1 — CLI `init`, các skill kickoff, stack pack T1
-- [ ] Giai đoạn 1b — CLI `adopt` / `detect` / `remove`, `/cc:onboard`
+- [x] Giai đoạn 1b — CLI `adopt` / `detect` / `remove`, `/cc:onboard`
 - [ ] Giai đoạn 2 — backlog → GitHub Issues, template CI, hook an toàn
 - [ ] Giai đoạn 3 — infra, plugin chất lượng, thêm stack, eval
 - [ ] Giai đoạn 4 — phát hành npm `v1.0`, `add`/`update`, agent song song
