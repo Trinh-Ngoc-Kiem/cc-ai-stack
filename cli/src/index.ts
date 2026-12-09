@@ -3,9 +3,11 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { adopt } from './commands/adopt';
 import { formatReport, runDoctor } from './commands/doctor';
 import { detectCommand } from './commands/detect';
 import { init } from './commands/init';
+import { remove } from './commands/remove';
 import { scaffold } from './commands/scaffold';
 import { detectLang } from './i18n/i18n';
 import { loadManifest, MANIFEST_PATH } from './manifest/io';
@@ -22,6 +24,14 @@ Commands:
     --dry-run               Only list what would run
   detect [dir]            Show the stack of an existing project (writes nothing)
     --json                  Machine-readable output
+  adopt [dir]             Add the AI setup to an existing git project
+    --level <0|1|2>         0: rules block + plugin, 1: also manifest and templates (default), 2: also onboarding
+    --yes                   Do not ask anything
+    --no-branch             Write on the current branch and do not commit
+    --dry-run               Only show what would change
+  remove [dir]            Undo what init or adopt added
+    --yes                   Do not ask; keep anything you have edited
+    --dry-run               Only show what would be removed
   doctor [--dir <path>]   Check the tools a project needs
 
 Options:
@@ -44,6 +54,8 @@ async function main(argv: string[]): Promise<number> {
       force: { type: 'boolean' },
       'dry-run': { type: 'boolean' },
       json: { type: 'boolean' },
+      level: { type: 'string' },
+      'no-branch': { type: 'boolean' },
     },
   });
 
@@ -60,6 +72,19 @@ async function main(argv: string[]): Promise<number> {
   }
   if (positionals[0] === 'detect' && positionals.length <= 2) {
     return detectCommand({ dir: positionals[1] ?? values.dir, json: values.json, lang: values.lang });
+  }
+  if (positionals[0] === 'adopt' && positionals.length <= 2) {
+    return adopt({
+      dir: positionals[1] ?? values.dir,
+      lang: values.lang,
+      level: values.level,
+      yes: values.yes,
+      dryRun: values['dry-run'],
+      noBranch: values['no-branch'],
+    });
+  }
+  if (positionals[0] === 'remove' && positionals.length <= 2) {
+    return remove({ dir: positionals[1] ?? values.dir, lang: values.lang, yes: values.yes, dryRun: values['dry-run'] });
   }
   if (positionals[0] === 'scaffold' && positionals.length === 1) {
     return scaffold({ dir: values.dir, dryRun: values['dry-run'], lang: values.lang });

@@ -42,21 +42,41 @@ export function summary(
   ].join('\n');
 }
 
-export function nextStep(lang: Lang, options: { dir?: string; usesClaude: boolean }): string {
-  const t = translate(lang);
-  const cd = options.dir && options.dir !== '.' ? `cd ${options.dir} && ` : '';
-  const row = (label: string, text: string, mark = ' ') => `${mark} ${`${label}:`.padEnd(10)}${text}`;
-  return [
-    `── ${t('next.title')} ──────────────────────────────────`,
-    row(t('next.done'), `${t('next.initialized')} → .claude-stack/project.yaml`, '✔'),
-    ...(options.usesClaude
-      ? [
-          row(t('next.next'), t('next.kickoff'), '→'),
-          row('Model', '/model opus'),
-          row(t('next.command'), `${cd}claude  →  /cc:kickoff`),
-          row(t('next.note'), t('next.trust')),
-        ]
-      : [row(t('next.next'), t('next.other'), '→')]),
+const stepRow = (label: string, text: string, mark = ' ') => `${mark} ${`${label}:`.padEnd(10)}${text}`;
+
+const stepBlock = (lang: Lang, rows: string[]): string =>
+  [
+    `── ${translate(lang)('next.title')} ──────────────────────────────────`,
+    ...rows,
     '───────────────────────────────────────────────',
   ].join('\n');
+
+const cd = (dir?: string): string => (dir && dir !== '.' ? `cd ${dir} && ` : '');
+
+export function nextStep(lang: Lang, options: { dir?: string; usesClaude: boolean }): string {
+  const t = translate(lang);
+  return stepBlock(lang, [
+    stepRow(t('next.done'), `${t('next.initialized')} → .claude-stack/project.yaml`, '✔'),
+    ...(options.usesClaude
+      ? [
+          stepRow(t('next.next'), t('next.kickoff'), '→'),
+          stepRow('Model', '/model opus'),
+          stepRow(t('next.command'), `${cd(options.dir)}claude  →  /cc:kickoff`),
+          stepRow(t('next.note'), t('next.trust')),
+        ]
+      : [stepRow(t('next.next'), t('next.other'), '→')]),
+  ]);
+}
+
+export function adoptNextStep(lang: Lang, options: { dir?: string; level: number; branch?: string }): string {
+  const t = translate(lang);
+  const onboard = options.level === 2;
+  return stepBlock(lang, [
+    stepRow(t('next.done'), t('next.adopted'), '✔'),
+    stepRow(t('next.next'), t(onboard ? 'next.onboard' : 'next.profile'), '→'),
+    stepRow('Model', onboard ? '/model opus' : '/model sonnet'),
+    stepRow(t('next.command'), `${cd(options.dir)}claude  →  ${onboard ? '/cc:onboard' : '/cc:dev-project-setup'}`),
+    ...(options.branch ? [stepRow('PR', `git push -u origin ${options.branch} && gh pr create`)] : []),
+    stepRow(t('next.note'), t('next.trust')),
+  ]);
 }

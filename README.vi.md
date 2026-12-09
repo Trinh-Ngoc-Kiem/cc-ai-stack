@@ -2,7 +2,7 @@
 
 Tiếng Việt · [English](README.md)
 
-> **Trạng thái: pre-alpha.** Hiện dùng được: CLI (`init`, `scaffold`, `doctor`) và plugin `cc` (`/cc:kickoff`,
+> **Trạng thái: pre-alpha.** Hiện dùng được: CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `doctor`) và plugin `cc` (`/cc:kickoff`, `/cc:onboard`,
 > `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:next`, `/cc:dev-*`). Mọi mục ghi _(planned)_ là thiết kế mục tiêu,
 > chưa có (xem [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
 
@@ -14,7 +14,7 @@ Khám phá yêu cầu → Kiến trúc & infra → Dựng base code → Backlog 
 ```
 
 - **Một lệnh** để tạo dự án mới, có câu hỏi về stack, hạ tầng, quản lý task.
-- **Một lệnh** để tích hợp vào dự án đang có, không đụng vào code ứng dụng. _(planned)_
+- **Một lệnh** để tích hợp vào dự án đang có, không đụng vào code ứng dụng.
 - **Gợi ý bước tiếp theo** sau mỗi bước: dùng model nào, khi nào `/clear`, chạy lệnh gì.
 - **Cổng duyệt của con người** ở các quyết định quan trọng (yêu cầu, kiến trúc, plan, deploy production).
 - **Song ngữ** (Tiếng Việt / English) cho CLI, template và tài liệu.
@@ -44,7 +44,7 @@ claude                                       # trong Claude Code:
 
 Không tương tác: `npx cc-ai-stack init my-app --preset nest-next-pg --yes`
 
-### Dự án đang có _(planned)_
+### Dự án đang có
 
 ```bash
 cd existing-repo
@@ -56,6 +56,8 @@ claude
 
 `adopt` không ghi đè file của bạn: chỉ thêm một khối có đánh dấu vào `CLAUDE.md` / `AGENTS.md`, ghép
 `.claude/settings.json`, và ghi mọi thứ vào `.claude-stack/managed.json` để `cc-ai-stack remove` gỡ được.
+Cần git repo có working tree sạch; `adopt` commit trên nhánh riêng và không bao giờ push. Nếu bạn commit
+`.claude/settings.json`, mỗi người trong team sẽ được hỏi tin cậy marketplace ở lần đầu mở `claude`.
 
 ### Chỉ dùng plugin (không cần CLI)
 
@@ -70,13 +72,13 @@ claude
 |---|---|
 | `init [dir]` | Hỏi → ghi `.claude-stack/project.yaml`, `CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/` → `git init`; plugin được khai báo trong `.claude/settings.json` |
 | `init --preset <name> \| --config <file> \| --yes \| --lang vi\|en` | Không tương tác / preset / ngôn ngữ |
-| `adopt [dir]` _(planned)_ | Tích hợp vào repo có sẵn. Cờ: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
-| `detect [dir]` _(planned)_ | In stack nhận diện được kèm bằng chứng, không ghi gì |
+| `adopt [dir]` | Tích hợp vào repo có sẵn. Cờ: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
+| `detect [dir]` | In stack nhận diện được kèm bằng chứng, không ghi gì |
 | `scaffold [--dry-run]` | Sinh base code cho stack khuyên dùng bằng generator đã ghim version và overlay đã kiểm thử |
 | `doctor` | Kiểm tra công cụ và đăng nhập cần thiết |
 | `add <module>` _(planned)_ | Thêm phần sau này (mobile, e2e, …) |
 | `update` _(planned)_ | Cập nhật template/plugin; hiện diff, không đè chỗ bạn đã sửa |
-| `remove` _(planned)_ | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
+| `remove` | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
 
 Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma).
 
@@ -86,7 +88,7 @@ Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (
 |---|---|---|
 | `/cc:next` | "Giờ làm gì?" — đọc trạng thái dự án, in bước tiếp theo | bất kỳ |
 | `/cc:kickoff` | Điều phối dự án mới: yêu cầu → kiến trúc → infra → base code → backlog | opus |
-| `/cc:onboard` _(planned)_ | Dự án có sẵn: kiến trúc hiện trạng, ADR-0000, baseline test, báo cáo | opus |
+| `/cc:onboard` | Dự án có sẵn: kiến trúc hiện trạng, ADR-0000, baseline test, báo cáo | opus |
 | `/cc:discovery` | Ý tưởng → `docs/prd.md` + câu hỏi mở | opus |
 | `/cc:architecture` | PRD → phương án, ADR, sơ đồ C4 | opus |
 | `/cc:infra` _(planned)_ | Môi trường, hosting, CI/CD, observability, chi phí | opus |
@@ -158,7 +160,7 @@ Hiện chỉ T1 có overlay đã kiểm thử. Tài liệu tham chiếu cho T2 l
 
 ```
 cli/                 # gói npm cc-ai-stack
-  src/               # init, scaffold, doctor
+  src/               # init, adopt, detect, remove, scaffold, doctor
   assets/            # stack pack, preset, template dự án (vi/en)
 plugins/cc/          # plugin Claude Code: skills và agents
   evals/             # eval hành vi cho skill

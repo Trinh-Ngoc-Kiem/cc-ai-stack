@@ -1,0 +1,65 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`review findings > [R-07] en blocks match their snapshot 1`] = `
+"<!-- cc-ai-stack:begin -->
+## AI workflow (cc-ai-stack)
+
+The detected stack is in \`.claude-stack/project.yaml\`; correct it when the code says otherwise.
+
+**Existing rules take priority** over this block: everything else in this file, and \`.cursorrules\`.
+
+- For a task, feature or bug, use the \`/cc:dev-workflow\` skill.
+- Save the plan in \`docs/\` and change code only after it is approved. Production deployments need approval too.
+- Never commit secrets. Never run tests against a database holding real data.
+- Reply and write new documents in English, unless the rules above say otherwise.
+
+### Project profile (detected, not verified: run \`/cc:onboard\`)
+
+- **Stack:** JavaScript; backend express
+- **Data:** postgres
+- **Repository:** polyrepo
+<!-- cc-ai-stack:end -->
+---
+<!-- cc-ai-stack:begin -->
+## AI workflow (cc-ai-stack)
+
+The detected stack is in \`.claude-stack/project.yaml\`.
+**Existing rules take priority** over this block: everything else in this file, and \`.cursorrules\`.
+
+- Survey the code and save a plan in \`docs/\` before changing code; wait for approval.
+- Never commit secrets. Never run tests against a database holding real data.
+<!-- cc-ai-stack:end -->
+"
+`;
+
+exports[`review findings > [R-07] vi blocks match their snapshot 1`] = `
+"<!-- cc-ai-stack:begin -->
+## Quy trình AI (cc-ai-stack)
+
+Stack nhận diện được nằm trong \`.claude-stack/project.yaml\`; sửa lại khi code cho thấy khác.
+
+**Quy tắc có sẵn được ưu tiên** hơn khối này: mọi nội dung khác trong file này, và \`.cursorrules\`.
+
+- Với task, feature hoặc bug, dùng skill \`/cc:dev-workflow\`.
+- Lưu plan trong \`docs/\` và chỉ sửa code sau khi plan được duyệt. Deploy production cũng phải được duyệt.
+- Không commit secret. Không chạy test vào database có dữ liệu thật.
+- Trả lời và viết tài liệu mới bằng tiếng Việt, trừ khi quy tắc ở trên nói khác. Code, comment và commit viết bằng tiếng Anh.
+
+### Hồ sơ dự án (đã nhận diện, chưa kiểm chứng: chạy \`/cc:onboard\`)
+
+- **Stack:** JavaScript; backend express
+- **Dữ liệu:** postgres
+- **Repository:** polyrepo
+<!-- cc-ai-stack:end -->
+---
+<!-- cc-ai-stack:begin -->
+## Quy trình AI (cc-ai-stack)
+
+Stack nhận diện được nằm trong \`.claude-stack/project.yaml\`.
+**Quy tắc có sẵn được ưu tiên** hơn khối này: mọi nội dung khác trong file này, và \`.cursorrules\`.
+
+- Khảo sát code và lưu plan trong \`docs/\` trước khi sửa code; chờ duyệt.
+- Không commit secret. Không chạy test vào database có dữ liệu thật.
+<!-- cc-ai-stack:end -->
+"
+`;

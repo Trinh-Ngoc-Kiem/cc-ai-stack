@@ -11,7 +11,8 @@ You coordinate; each step is done by its own skill. Read state from files, so th
 
 1. `.claude-stack/project.yaml` is the declared stack. If missing, say so and suggest `npx cc-ai-stack@latest init` (in this directory with `--force`); do not invent a manifest.
 2. Read only the first lines of `docs/prd.md`, `docs/architecture.md` and `docs/adr/*.md` (skip `0000-template.md`) for the `Status` / `Trạng thái` line.
-3. Note whether application code already exists (for example `package.json`, `apps/`, `src/`).
+3. If the manifest says `origin: adopt`, this is an existing codebase: use the `onboard` skill instead. Do not kick off or scaffold it.
+4. Note whether application code already exists (for example `package.json`, `apps/`, `src/`).
 
 Reply and write documents in `ai.lang`. Code, comments and commits are in English.
 

@@ -29,10 +29,20 @@ export type Prompter = { ask(request: Request): Promise<Value | typeof BACK | ty
 const HINTS = { T1: 'tier.t1', T2: 'tier.t2', T3: 'tier.t3' } as const;
 
 export async function runQuestions(prompter: Prompter, seed: { name: string; lang: Lang }): Promise<Manifest> {
+  const state = await askQuestions(prompter, seed);
+  return buildManifest(state.answers, state.notes);
+}
+
+/** Asks every visible question that `preset` does not answer already. */
+export async function askQuestions(
+  prompter: Prompter,
+  seed: { name: string; lang: Lang },
+  preset: Partial<Pick<State, 'answers' | 'notes'>> & { initial?: Record<string, Value> } = {},
+): Promise<State> {
   const t = translate(seed.lang);
-  let state: State = { history: [], answers: {}, notes: {} };
+  let state: State = { history: [], answers: { ...preset.answers }, notes: { ...preset.notes } };
   // Remembers what was picked, so going back preselects the previous answer.
-  const previous: Record<string, Value> = { name: seed.name, 'ai.lang': seed.lang };
+  const previous: Record<string, Value> = { name: seed.name, 'ai.lang': seed.lang, ...preset.initial };
 
   const ask = async (request: Omit<Request, 'canGoBack' | 'backLabel'>) => {
     const answer = await prompter.ask({ ...request, canGoBack: state.history.length > 0, backLabel: t('back') });
@@ -94,7 +104,7 @@ export async function runQuestions(prompter: Prompter, seed: { name: string; lan
     state.history.push(field);
   }
 
-  return buildManifest(state.answers, state.notes);
+  return state;
 }
 
 export const questionLabel = (field: string, lang: Lang): string =>

@@ -32,6 +32,25 @@ npx cc-ai-stack@latest doctor                                   # check the tool
 
 `scaffold` needs Node.js 22.22.3+, 24.15+ or 26+, and network access.
 
+## Add it to an existing project
+
+Requires a git repository with a clean working tree.
+
+```bash
+npx cc-ai-stack@latest detect               # show the detected stack, write nothing
+npx cc-ai-stack@latest adopt --dry-run      # preview the changes
+npx cc-ai-stack@latest adopt                # commit them on chore/adopt-cc-ai-stack, nothing is pushed
+npx cc-ai-stack@latest remove               # undo; anything you edited is kept unless you confirm
+```
+
+| Option | Effect |
+|---|---|
+| `--level <0\|1\|2>` | 0: rules block and plugin; 1 (default): also manifest and document templates; 2: also onboarding |
+| `--yes` | Do not ask; unsure choices are left as `auto` |
+| `--no-branch` | Write on the current branch without committing |
+
+Your files are only extended with a marked block or new JSON entries, never overwritten.
+
 ## Install the plugin
 
 Requires Claude Code and Git. Inside Claude Code:
@@ -57,6 +76,7 @@ Call a skill by name, or just describe what you want in English or Vietnamese.
 | Command | What it does |
 |---|---|
 | `/cc:kickoff` | Takes a new project from idea to a first working base, resuming where it stopped |
+| `/cc:onboard` | Describes an existing project, takes a test baseline and reports gaps, without changing code |
 | `/cc:discovery` | Turns an idea into `docs/prd.md` for your approval |
 | `/cc:architecture` | Records decisions as ADRs with C4 diagrams |
 | `/cc:scaffold` | Generates the base code and proves it installs, tests and builds |
@@ -120,7 +140,6 @@ A failing test reproduces the bug first, then the root cause is fixed.
 
 The following are planned and **not available yet**:
 
-- `npx cc-ai-stack adopt`: add the workflow to an existing repository without touching application code
 - Project-level skills: infrastructure, backlog
 
 ## Links

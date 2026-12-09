@@ -13,7 +13,7 @@ export async function detectProject(root: string, lang: Lang): Promise<Detection
 
 // File names come from the repository and may carry terminal escape sequences.
 // eslint-disable-next-line no-control-regex
-const printable = (line: string): string => line.replace(/[\u0000-\u001f\u007f-\u009f]/g, '?');
+export const printable = (line: string): string => line.replace(/[\u0000-\u001f\u007f-\u009f]/g, '?');
 
 export function formatDetection({ fields, apps, existingAgents, warnings }: Detection, lang: Lang): string {
   const t = translate(lang);

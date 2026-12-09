@@ -34,6 +34,9 @@ Rules:
 | Just finished | Next | Model | `/clear`? | Command |
 |---|---|---|---|---|
 | `cc-ai-stack init` | Kickoff | opus | new session | `/cc:kickoff` |
+| `cc-ai-stack adopt` (L2) | Onboard | opus | new session | `/cc:onboard` |
+| `cc-ai-stack adopt` (L0/L1) | Write the project profile | sonnet | new session | `/cc:dev-project-setup` or `/cc:onboard` |
+| Adoption report awaiting approval | Approve the report | opus | No | `/cc:onboard` |
 | PRD awaiting approval | Approve the requirements | opus | No | `/cc:discovery` |
 | PRD approved | Architecture + ADR | opus | Yes | `/cc:architecture` |
 | ADR awaiting approval | Approve the decisions | opus | No | `/cc:architecture` |
@@ -54,7 +57,6 @@ Rules:
 
 | Just finished | Next | Model | `/clear`? | Command | Until then |
 |---|---|---|---|---|---|
-| `cc-ai-stack adopt` (L2) | Onboard | opus | new session | `/cc:onboard` | `/cc:dev-project-setup` |
 | Adoption report approved | Improvement backlog | opus | Yes | `/cc:backlog` | List tasks in `docs/backlog.md` |
 | Scaffold green, CI passing | Backlog | opus | Yes | `/cc:backlog` | List tasks in `docs/backlog.md` |
 | Backlog approved | First task | opus | Yes | `/cc:dev-workflow #<issue>` | — |

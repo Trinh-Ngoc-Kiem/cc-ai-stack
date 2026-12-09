@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- CLI 0.4.0 (not yet published): `detect`, `adopt` and `remove` for existing projects.
+- `cc` plugin 0.4.0: the `onboard` skill; `kickoff` and `scaffold` leave adopted projects alone.
 - `cc` plugin 0.1.0: the `dev-*` skills (translated to English, with Vietnamese trigger phrases), the `independent-reviewer` agent, and the new `next` skill with the shared next-step transition table.
 - Plugin marketplace manifest, `scripts/validate.sh` with its self-test, and the `validate` CI workflow.
 - Placeholder npm package `cc-ai-stack` 0.0.1; 0.0.2 adds usage documentation and package metadata.
