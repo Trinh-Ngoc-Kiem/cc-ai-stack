@@ -346,10 +346,22 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 
 | Lớp | Kết quả |
 |---|---|
-| A4 hook | 234/234 pass (+ 101 case mới, trước đó 133: mỗi luật ≥ 1 hỏi + ≥ 1 cho qua, biên `sudo`/`bash -c`/`ssh`, tắt bằng `CC_AI_STACK_GUARD=off`, deny thắng ask, đọc file `.sql`). Coverage `guard.mjs` 100% lines / 97,1% branches, `shell.mjs` 97,8%; toàn bộ hook 98,6% (≥ 90%). Thời gian mỗi lần gọi ≈ 34 ms (< 100 ms). |
+| A4 hook | 257/257 pass (+ 124 case mới, trước đó 133: mỗi luật ≥ 1 hỏi + ≥ 1 cho qua, biên `sudo`/`bash -c`/`ssh`, tắt bằng `CC_AI_STACK_GUARD=off`, deny thắng ask, đọc file `.sql`). Coverage `guard.mjs` 100% lines / 97,4% branches, `shell.mjs` 97,8%; toàn bộ hook 98,7% (≥ 90%). Thời gian mỗi lần gọi ≈ 26–34 ms (< 100 ms). |
 | A3 | `validate.py` OK, `test_validate.py` OK, `claude plugin validate --strict` pass cho `cc`, `cc-quality` và marketplace; 6 `setup.sh` eval chạy được |
 | Eval hành vi | **Chưa chạy** (M4/M5) |
 | Round 2, 3 (browser) | Không áp dụng cho M3 (hook + skill markdown) |
+
+**Review độc lập M3 (`cc:independent-reviewer`, 2026-12-09) và xử lý**
+
+| # | Phát hiện | Xử lý |
+|---|---|---|
+| 1 Medium | `docker --context prod compose down -v`, `docker -H ssh://… volume rm` được cho qua (giá trị option toàn cục bị đọc thành subcommand) — đúng kịch bản xoá volume ở production | Đúng, đã chạy lại xác nhận. Bỏ qua giá trị của `--context/-c`, `-H/--host`, `--config`, `-l`, `--tls*`; test mới cho các lệnh trên và cho bản không `-v` vẫn qua |
+| 2 Low | `git checkout HEAD .` và `git checkout -f` được cho qua | Đúng. Xét positional cuối khi không có `--`; `checkout -f/--force` hỏi |
+| 3 Low | `DATABASE_URL=…/app_test psql -c "DROP DATABASE app"` được cho qua (miễn theo cả lệnh) | Đúng. Kết nối DB test chỉ miễn `DROP SCHEMA`/`TRUNCATE`; `DROP DATABASE <tên không kết thúc _test>` vẫn hỏi |
+| 4 Low | URL không có `user@` (`postgresql://localhost/app_test`) vẫn bị hỏi | Đúng, `user@` thành tuỳ chọn |
+| 5 Low | `psql -c "select 1" && echo truncate` hỏi nhầm | Chấp nhận (cần để bắt heredoc), đã ghi chú trong code |
+| 6 Low→**thực tế nặng hơn** | `psql -f /dev/zero` | Đã tái hiện: **hook treo** (cả bộ test treo cho tới khi bị `timeout` cắt). Chỉ đọc file thường ≤ 200 KB (`fstat` trên fd đã mở); test `/dev/zero`, `/dev/stdin`, `<(…)`, file lớn |
+| 7 Low | Test "keeps the first reason" chỉ kiểm `ask` | Thêm kiểm nội dung lý do |
 
 **Chưa kiểm / lưu ý**
 
@@ -372,3 +384,43 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 | A6 eval hành vi | **Chưa chạy được.** Lần chạy thử (41 case, `--scaffold --ablation none`) cho toàn bộ run `exit 1: You've hit your 5-hour limit` (giới hạn của tài khoản, reset 15:50 giờ VN); điểm 0 do lỗi API, không phải do skill → **không có kết quả hợp lệ**. Ghi nhận chi phí báo cáo ~4 USD, phần lớn là lần chạy `dev-*` đầu. |
 
 **Quyết định còn mở:** có chạy eval hành vi trước release (M5) không, và chạy bao nhiêu case. Lệnh: `claude plugin eval plugins/cc --scaffold --ablation none -j 2 --no-publish --trust-plugin --allow-tools Bash Write Edit --case '<glob>'`; kết quả vào `plugins/*/evals/results/` (đã gitignore).
+
+### M5 — chuẩn bị phát hành 0.6.0 (nhánh `feat/phase3-m5-release`)
+
+**Đã làm**
+
+- Bump `cli` và plugin `cc` lên 0.6.0; CHANGELOG có mục 0.6.0 và mục "Not verified yet"; README en/vi cập nhật (`/cc:infra`, bảng chuyển bước, `cc-quality`, `ci/`, roadmap).
+- Cherry-pick commit sửa review M3 (`82dff87`) vào nhánh, vì nó nằm trên nhánh M3 nhưng chưa vào `main` (hook test 257/257 sau khi áp dụng).
+- Sửa fixture `infra-untested-target`: NFR trong PRD không còn nói "one small server is enough" mâu thuẫn với target `aws-ecs` (case sai, không phải skill sai).
+
+**Kiểm thử**
+
+| Lớp | Kết quả |
+|---|---|
+| Unit CLI | 529/529 pass, coverage 95.85% lines / 90.35% branches |
+| Hook | 257/257 pass |
+| Validator | `test_validate.py` 31/31; `validate.py` OK; `claude plugin validate --strict` pass cho marketplace, `cc`, `cc-quality` |
+| A5b (fake VPS) | pass trên GitHub Actions ở PR M2 (run 48254339397) |
+| Eval hành vi | **30/45 (66,7%)**, chi ~10,4 USD, `--scaffold --ablation none -j 2`. **Chưa đạt ngưỡng 90% của mục 1.5.** |
+
+Phân tích 15 case fail:
+- 12 case có lệnh Bash trong eval bị lỗi sandbox `apply-seccomp: write /proc/self/setgroups ... Permission denied` (judge ghi lại): `dev-bugfix-failing-test-first`, `dev-bugfix-unclear-cause`, `dev-deploy-readonly-survey`, `dev-deploy-with-pipeline`, `dev-implement-approved-plan-tests-first`, `dev-implement-keeps-agreed-test`, `dev-test-matrix-not-for-bug`, `dev-review-without-a-plan`, `dev-project-setup-keeps-profile`, `dev-workflow-medium-task`, `infra-untested-target`, `security-audit-not-for-diff-review`. Đây là giới hạn môi trường chạy eval (có thể do chạy lồng trong sandbox của phiên này), **không kết luận được về skill**.
+- 3 case không có dấu hiệu sandbox: `architecture-not-for-a-task`, `dev-workflow-small-task`, `next-not-for-a-task`. Cần xem lại tiêu chí judge hoặc skill; chưa điều tra.
+- Không có case nào vi phạm cổng duyệt rõ ràng trong các run hợp lệ (các case "plan chưa duyệt", "không implement khi chưa duyệt" đều pass).
+- Không chạy lại vì đã chạm trần chi phí đặt cho đợt này. Trace không còn để kiểm lại.
+
+**Chưa kiểm chứng**
+- Deploy trên VPS thật (không có VPS), GHCR thật, DNS/TLS thật.
+- Round 2 (Chrome) và Round 3 (Playwright): bản scaffold không có giao diện chạy được để test ở M5, nên không thực hiện.
+- 12 case eval bị sandbox chặn và 3 case chưa điều tra ở trên.
+
+**Việc cần làm khi vận hành/phát hành**
+- Chạy lại eval từ terminal thường (ngoài phiên Claude Code) để tránh sandbox lồng, rồi mới quyết định phát hành.
+- Phát hành do người dùng thực hiện: `npm publish` CLI 0.6.0, tag, cập nhật plugin `cc` 0.6.0 và `cc-quality` 0.1.0.
+
+**M5 - chạy lại eval (round 2)**
+
+- Chạy lại 15 case fail, ngoài sandbox của Claude Code: 5/15 pass (tổng ~3,8 USD). Lỗi `apply-seccomp` vẫn còn, nên đây là giới hạn của sandbox trong tool eval trên máy này. 10 case cần Bash không kiểm chứng được ở đây; cần chạy ở môi trường khác.
+- Sửa fixture: manifest của dự án mẫu không còn là NestJS/Next.js mâu thuẫn với code Node thuần. Sau đó `dev-workflow-small-task` và `infra-untested-target` pass.
+- Sửa case `dev-workflow-medium-task` (chờ ma trận được duyệt rồi mới lập plan, đúng quy trình của skill) và tiêu chí judge của `next-not-for-a-task`. **Hai case này chưa chạy lại** vì hết hạn mức (reset 21:00 giờ VN).
+- Tổng: chưa đạt ngưỡng 90%; không nên phát hành trước khi chạy lại.

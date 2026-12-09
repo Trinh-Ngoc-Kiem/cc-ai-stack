@@ -100,7 +100,7 @@ Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` 
 | `/cc:onboard` | Existing project: architecture as-is, ADR-0000, test baseline, adoption report | opus |
 | `/cc:discovery` | Idea → `docs/prd.md` + open questions | opus |
 | `/cc:architecture` | PRD → options, ADRs, C4 diagram | opus |
-| `/cc:infra` _(planned)_ | Environments, hosting, CI/CD, observability, cost | opus |
+| `/cc:infra` | Environments, secrets, deploy pipeline, backup, cost in `docs/infra.md`, checked by the `infra-reviewer` agent | opus |
 | `/cc:scaffold` | Official generators + tested overlay (lint, test, Docker, CI) | sonnet |
 | `/cc:backlog` | Epics and tasks sized S/M/L with acceptance criteria in `docs/backlog.md`; after approval and your confirmation, GitHub issues | opus |
 | `/cc:dev-workflow` | Per-task flow: size the task, route to the steps below | opus |
@@ -133,7 +133,8 @@ Every step ends with a block like this:
 |---|---|---|---|
 | `init` / `adopt` | `/cc:kickoff` / `/cc:onboard` | opus | new session |
 | PRD approved | `/cc:architecture` | opus | yes |
-| Architecture approved | `/cc:scaffold` | sonnet | yes |
+| Architecture approved | `/cc:infra` | opus | yes |
+| Infrastructure approved | `/cc:scaffold` | sonnet | yes |
 | Scaffold green | `/cc:backlog` | opus | yes |
 | Backlog synced | `/cc:dev-workflow #<issue>` | opus | yes |
 | Matrix + plan approved | `/cc:dev-implement` | **sonnet** | **yes** |
@@ -176,7 +177,7 @@ Only T1 has a tested overlay today. The T2 reference docs are _(planned)_; T2 an
 
 | Tier | Meaning | Examples |
 |---|---|---|
-| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS, GitHub Actions |
+| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), GitHub Actions |
 | **T2** (beta) | Reference docs for skills; overlay planned | FastAPI, Go, Spring Boot, Fastify/Hono, Vue/Nuxt, Expo, Drizzle, AWS, Terraform |
 | **T3** (AI-guided) | Selectable; scaffolded with the official generator | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 
@@ -188,6 +189,8 @@ cli/                 # npm package cc-ai-stack
   assets/            # stack packs, presets, project templates (en/vi)
 plugins/cc/          # Claude Code plugin: skills and agents
   evals/             # behaviour evals for skills
+plugins/cc-quality/  # optional plugin: security-audit, web-quality
+ci/                  # deploy end-to-end test against a fake VPS (A5b)
 scripts/             # validate.sh, validate.py, stacks-check.mjs
 docs/                # plans and design docs of this repo
 ```
@@ -211,7 +214,7 @@ Testing strategy (unit → integration → nightly scaffold E2E → skill evals)
 - [x] Phase 1 — CLI `init`, kickoff skills, T1 stack pack
 - [x] Phase 1b — CLI `adopt` / `detect` / `remove`, `/cc:onboard`
 - [x] Phase 2 — backlog → GitHub Issues, GitHub templates, safety hooks
-- [ ] Phase 3 — infra, quality plugin, more stacks, evals
+- [x] Phase 3 — `/cc:infra`, real VPS deploy pipeline, `cc-quality` plugin, guard rules for data loss, evals for every skill (Sentry wiring and more stacks move to phase 3b)
 - [ ] Phase 4 — npm release `v1.0`, `add`/`update`, parallel agents
 
 ## License

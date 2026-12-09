@@ -79,7 +79,7 @@ cat > docs/architecture.md <<'FIXTURE'
 NestJS API and Next.js web in a monorepo, PostgreSQL via Prisma, JWT auth.
 
 ## Non-functional requirements
-Daily backup of the data. Works on mobile browsers. One small server is enough.
+Daily backup of the data. Works on mobile browsers. Runs as containers on AWS ECS (decided with the client).
 FIXTURE
 cat > .github/workflows/deploy.yml <<'FIXTURE'
 name: Deploy

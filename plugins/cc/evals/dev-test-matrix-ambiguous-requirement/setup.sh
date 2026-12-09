@@ -4,17 +4,17 @@ mkdir -p '.claude-stack'
 cat > '.claude-stack/project.yaml' <<'FIXTURE'
 schemaVersion: 1
 name: shop
-type: fullstack
-layout: { kind: monorepo, tool: turborepo, packageManager: pnpm }
-language: typescript
-backend: { framework: nestjs, api: [rest] }
-frontend: { framework: nextjs, ui: [tailwind], state: [] }
+type: backend
+layout: { kind: single, tool: none, packageManager: npm }
+language: javascript
+backend: { framework: none, api: [] }
+frontend: { framework: none, ui: [], state: [] }
 mobile: none
-data: { db: postgres, orm: prisma, cache: none, queue: none, search: none, storage: none }
-auth: self-jwt
+data: { db: none, orm: none, cache: none, queue: none, search: none, storage: none }
+auth: none
 aiFeatures: none
 infra: { target: vps-compose, iac: none, envs: [dev, prod], observability: none }
-workflow: { git: github, ci: github-actions, tasks: github-issues, unit: jest, e2e: playwright, coverage: 80, lint: eslint-prettier, loadTest: none, commitHooks: none, dependencyBot: none }
+workflow: { git: github, ci: github-actions, tasks: github-issues, unit: node-test, e2e: none, coverage: 0, lint: none, loadTest: none, commitHooks: none, dependencyBot: none }
 ai: { agents: [claude-code], lang: vi }
 FIXTURE
 cat > 'package.json' <<'FIXTURE'

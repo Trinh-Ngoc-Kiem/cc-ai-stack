@@ -2,7 +2,22 @@
 
 ## [Unreleased]
 
+## 0.6.0
+
 ### Added
+- CLI 0.6.0: for `infra.target: vps-compose`, `scaffold` now generates a production deploy: `docker-compose.prod.yml` (images from a registry, `restart` policies, healthchecks, one-off `migrate` service, only Caddy publishes ports), `Caddyfile` (automatic TLS, plain HTTP while `DOMAIN` is empty), `scripts/{deploy,backup,rollback,ci-deploy}.sh` (lock, verified `pg_dump` before the migration, health check through the proxy, rollback that never touches the database), a real `.github/workflows/deploy.yml` (build, GHCR, ssh with a checked host key; `main` deploys dev, a `v*` tag deploys prod, prod waits for reviewers) limited to the environments in `infra.envs`, and `docs/runbook-deploy.md` (en/vi). Other targets keep the disabled `deploy.yml` and say that no pipeline is generated. Generated CI scans for secrets with gitleaks; `.env.prod.example` is no longer git-ignored.
+- `cc` plugin 0.6.0: the `infra` skill (`docs/infra.md`: environments, topology, secrets by name, pipeline, backup and restore, observability, cost) and the read-only `infra-reviewer` agent; `architecture` keeps only a summary and `kickoff` hands infrastructure to `infra`; `dev-deploy` deploys through the project's own workflow when it has one.
+- `cc` plugin hook guard: asks before commands that destroy data - `docker compose down -v` and other volume removal (also against a remote docker host), `prisma migrate reset`, `DROP DATABASE/SCHEMA` and `TRUNCATE` through `psql`, `git reset --hard`, `git clean -f`, `git checkout -- .`, `git restore .`. A `_test` database on localhost is exempt.
+- `cc-quality` 0.1.0, a separate optional plugin: `security-audit` (dependencies, secrets, OWASP-style review; report only) and `web-quality` (axe and Lighthouse on a running frontend; report only).
+- Evals for every skill (68 cases), checked for structure on every pull request: valid graders, a fixture that builds offline, at least three cases per skill with one that expects the skill to fire and one that expects it to stay silent.
+- CI job `deploy` (A5b): a freshly generated project is deployed with its own scripts to a fake VPS (sshd and Docker in a container): wrong host key refused, deploy, redeploy, new tag, rollback with a different image, backups kept and readable, data and `.env` unchanged.
+
+### Not verified yet
+- The pipeline has not run on a real VPS, with real GHCR or with real DNS and TLS; only the fake VPS in CI.
+- The behaviour of the new skills (`infra`, `cc-quality`, the `dev-*` evals) has not been run against a model: a first attempt hit the account's usage limit.
+- Sentry wiring for `infra.observability: sentry` is not generated yet (`SENTRY_DSN` is passed through and empty disables it).
+
+### Added (earlier, unreleased)
 - CLI 0.5.0: `backlog sync` creates labels, milestones and GitHub issues from an approved `docs/backlog.md` (dry run by default, no duplicates on rerun). `cc` plugin: the `backlog` skill; `kickoff`, `onboard`, `dev-workflow` and the transition table use it.
 - `init` writes `.github/pull_request_template.md`, issue forms (task, bug) and Dependabot or Renovate config for GitHub projects; `adopt` level 1 adds the templates only when the repository has none; generated `ci.yml` cancels superseded runs.
 - `cc` plugin hooks: a guard for catastrophic commands and `.env*` files, auto format of edited files, a session start hint; optional manifest key `ai.hooks.format`.

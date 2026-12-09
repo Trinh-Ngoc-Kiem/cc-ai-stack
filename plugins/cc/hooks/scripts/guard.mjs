@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PreToolUse: stop a few catastrophic commands, ask before commands that destroy data, and keep .env files private.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, resolve } from 'node:path';
 import { runHook } from './lib/hook.mjs';
@@ -96,9 +96,21 @@ function touchesEnvFile({ name, args, redirects }) {
 const hasSequence = (words, sequence) => words.some((_, i) => sequence.every((word, j) => words[i + j] === word));
 const positionals = (args) => args.filter((a) => !a.startsWith('-'));
 
+// Global docker options that take a value; without skipping it, "docker --context prod volume rm" reads "prod" as the subcommand.
+const DOCKER_OPTIONS_WITH_VALUE = new Set(['--context', '-c', '--host', '-H', '--config', '--log-level', '-l', '--tlscacert', '--tlscert', '--tlskey']);
+function dockerArgs(args) {
+  const kept = [];
+  for (let i = 0; i < args.length; i++) {
+    kept.push(args[i]);
+    if (DOCKER_OPTIONS_WITH_VALUE.has(args[i])) i++;
+  }
+  return kept;
+}
+
 // "docker compose down -v" and friends delete the database volume together with the data.
-function volumeLoss({ name, args }) {
+function volumeLoss({ name, args: rawArgs }) {
   if (name !== 'docker' && name !== 'docker-compose') return undefined;
+  const args = dockerArgs(rawArgs);
   const words = positionals(args);
   const compose = name === 'docker-compose' || words[0] === 'compose';
   const flags = args.filter((a) => a.startsWith('-'));
@@ -115,32 +127,54 @@ function volumeLoss({ name, args }) {
 }
 
 // A database whose name ends in _test on this machine or the test container is meant to be wiped.
-const TEST_DATABASE = /^postgres(?:ql)?:\/\/[^/\s]*@(?:localhost|127\.0\.0\.1|db-test)(?::\d+)?\/\w+_test(?:\?\S*)?$/;
+const TEST_DATABASE = /^postgres(?:ql)?:\/\/(?:[^/\s]*@)?(?:localhost|127\.0\.0\.1|db-test)(?::\d+)?\/\w+_test(?:\?\S*)?$/;
 const isTestDatabase = ({ args, env }) =>
   [...args, ...env.map((e) => e.slice(e.indexOf('=') + 1))].some((value) => TEST_DATABASE.test(value));
 
 const DESTRUCTIVE_SQL = /\b(?:drop\s+(?:database|schema)|truncate)\b/i;
 
+const MAX_SQL_BYTES = 200_000;
+
+// Reads only a small regular file: a device or FIFO (psql -f /dev/zero) would hang the hook.
+function readSmallFile(path) {
+  let fd;
+  try {
+    fd = openSync(path, 'r');
+    const stat = fstatSync(fd);
+    if (!stat.isFile() || stat.size > MAX_SQL_BYTES) return '';
+    const buffer = Buffer.alloc(stat.size);
+    readSync(fd, buffer, 0, stat.size, 0);
+    return buffer.toString('utf8');
+  } catch {
+    return '';
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
 function sqlFile(args, cwd) {
   const i = args.findIndex((a) => a === '-f' || a === '--file' || a.startsWith('--file=') || /^-f\S/.test(a));
   if (i === -1 || cwd === null) return '';
   const path = args[i] === '-f' || args[i] === '--file' ? args[i + 1] : args[i].replace(/^(--file=|-f)/, '');
-  try {
-    return path ? readFileSync(resolve(cwd, path), 'utf8').slice(0, 200_000) : '';
-  } catch {
-    return '';
-  }
+  return path ? readSmallFile(resolve(cwd, path)) : '';
 }
 
+// Names a database to drop: a connection to a test database does not license dropping another one.
+const DROPPED_DATABASE = /\bdrop\s+database\s+(?:if\s+exists\s+)?["`]?(\w+)/gi;
+const dropsOtherDatabase = (sql) => [...sql.matchAll(DROPPED_DATABASE)].some((match) => !match[1].endsWith('_test'));
+
 function databaseReset(item, source, cwd) {
-  if (isTestDatabase(item)) return undefined;
   const { name, args } = item;
+  const testDatabase = isTestDatabase(item);
   if ((name === 'prisma' || args.includes('prisma')) && (hasSequence(args, ['migrate', 'reset']) || (hasSequence(args, ['db', 'push']) && args.includes('--force-reset')))) {
-    return 'This resets the database and deletes its data.';
+    return testDatabase ? undefined : 'This resets the database and deletes its data.';
   }
   if (name === 'psql' || args.includes('psql')) {
     // Heredoc bodies are not in the parsed words, so the whole command line is searched too.
-    if (DESTRUCTIVE_SQL.test(source) || DESTRUCTIVE_SQL.test(sqlFile(args, cwd))) return 'This SQL drops a database or schema, or truncates a table.';
+    // A harmless command followed by an unrelated "truncate" in the same line asks needlessly; that is the accepted cost.
+    const sql = `${source}\n${sqlFile(args, cwd)}`;
+    if (!DESTRUCTIVE_SQL.test(sql)) return undefined;
+    if (!testDatabase || dropsOtherDatabase(sql)) return 'This SQL drops a database or schema, or truncates a table.';
   }
   return undefined;
 }
@@ -157,8 +191,12 @@ function gitWorkLoss(subcommand, rest) {
     if (force && !dryRun) return '"git clean" with force deletes untracked files for good.';
   }
   const worktree = !flags.some((a) => a === '--staged' || /^-[a-zA-Z]*S/.test(a)) || flags.some((a) => a === '--worktree' || /^-[a-zA-Z]*W/.test(a));
-  if (subcommand === 'checkout' && wholeTree(paths.length && rest.includes('--') ? rest.slice(rest.indexOf('--') + 1) : paths) && (rest.includes('--') || paths.length === 1)) {
-    return 'This discards every uncommitted change in the working tree.';
+  if (subcommand === 'checkout') {
+    // "checkout -f" throws local changes away; "checkout <rev> ." and "checkout -- ." restore the whole tree.
+    if (flags.some((a) => a === '--force' || /^-[a-zA-Z]*f/.test(a))) return '"git checkout --force" discards uncommitted changes.';
+    const dashes = rest.indexOf('--');
+    const targets = dashes === -1 ? paths.slice(-1) : rest.slice(dashes + 1);
+    if ((dashes !== -1 || paths.length) && wholeTree(targets)) return 'This discards every uncommitted change in the working tree.';
   }
   if (subcommand === 'restore' && worktree && wholeTree(paths)) return 'This discards every uncommitted change in the working tree.';
   return undefined;
