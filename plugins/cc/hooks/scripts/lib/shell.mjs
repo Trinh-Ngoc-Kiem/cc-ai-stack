@@ -93,12 +93,14 @@ const SSH_OPTIONS_WITH_VALUE = new Set([...'bcDEeFIiJLlmOoPpQRSWw'].map((c) => `
 
 const baseName = (word) => word.slice(word.lastIndexOf('/') + 1);
 
+/** Strips VAR=value prefixes and sudo/env/... wrappers; returns the command words and the assignments seen. */
 function unwrap(words) {
   let rest = words;
+  const env = [];
   for (;;) {
-    while (rest.length && /^[A-Za-z_]\w*=/.test(rest[0])) rest = rest.slice(1);
+    while (rest.length && /^[A-Za-z_]\w*=/.test(rest[0])) env.push(rest[0]), (rest = rest.slice(1));
     const options = rest.length ? WRAPPER_OPTIONS_WITH_VALUE[baseName(rest[0])] : undefined;
-    if (!options) return rest;
+    if (!options) return { rest, env };
     let i = 1;
     while (i < rest.length && rest[i].startsWith('-')) i += options.has(rest[i]) ? 2 : 1;
     rest = rest.slice(i);
@@ -107,7 +109,7 @@ function unwrap(words) {
 
 /**
  * Lists the simple commands of a command line, opening one level of `sh -c` and `ssh host '...'`.
- * Each item is { name, args, redirects, remote }.
+ * Each item is { name, args, redirects, remote, env } where env lists the VAR=value prefixes.
  */
 export function commands(source, depth = 0, remote = false) {
   const result = [];
@@ -118,9 +120,10 @@ export function commands(source, depth = 0, remote = false) {
       if (typeof segment[i] === 'string') words.push(segment[i]);
       else if (typeof segment[i + 1] === 'string') redirects.push(segment[++i]);
     }
-    const [first, ...args] = unwrap(words);
+    const { rest, env } = unwrap(words);
+    const [first, ...args] = rest;
     const name = first === undefined ? '' : baseName(first);
-    result.push({ name, args, redirects, remote });
+    result.push({ name, args, redirects, remote, env });
     if (depth > 0) continue;
     if (SHELLS.has(name)) {
       const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -118,6 +118,104 @@ describe('.env through Bash', () => {
     it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
   }
   it('prefers deny over ask', () => assert.equal(run('cat .env && rm -rf /'), 'deny'));
+});
+
+// Data-losing commands only ask: they are legitimate in many projects, but never silent.
+describe('deleting volumes', () => {
+  for (const command of [
+    'docker compose down -v', 'docker compose down --volumes', 'docker-compose down -v', 'docker compose -f docker-compose.prod.yml down -v --remove-orphans',
+    'docker compose --profile test down --volumes', 'docker volume rm app_db-data', 'docker volume prune', 'docker volume prune -f',
+    'docker system prune --volumes', 'docker system prune -af --volumes', 'sudo docker compose down -v', 'bash -c "docker compose down -v"',
+    "ssh deploy@host 'cd /srv/app && docker compose down -v'", 'cd app && docker compose down --rmi all -v',
+  ]) {
+    it(`asks for ${JSON.stringify(command)}`, () => assert.equal(run(command), 'ask'));
+  }
+  for (const command of [
+    'docker compose down', 'docker compose down --remove-orphans', 'docker compose up -d', 'docker compose run --rm -v ./x:/x api ls',
+    'docker run -v data:/data alpine ls', 'docker volume ls', 'docker volume inspect app_db-data', 'docker system prune -f', 'docker image prune',
+    'docker compose logs -f', 'echo "docker compose down -v"', 'git commit -m "docker volume prune"',
+  ]) {
+    it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
+  }
+});
+
+describe('resetting a database', () => {
+  const TEST_URL = 'postgresql://app:app@localhost:5433/app_test';
+  for (const command of [
+    'prisma migrate reset', 'npx prisma migrate reset --force', 'pnpm exec prisma migrate reset', 'pnpm --filter api exec prisma db push --force-reset',
+    'psql -c "DROP DATABASE app"', 'psql -c "drop schema public cascade"', 'psql "$DATABASE_URL" -c "TRUNCATE users"',
+    'docker compose exec db psql -U app -c "DROP DATABASE app"', "psql <<'SQL'\nDROP DATABASE app;\nSQL", 'psql -d app <<EOF\ntruncate table items;\nEOF',
+    'DATABASE_URL=postgresql://app:app@db.example.com:5432/app_test npx prisma migrate reset',
+    'DATABASE_URL=postgresql://app:app@localhost:5432/app npx prisma migrate reset', 'sudo -u postgres psql -c "DROP DATABASE app"',
+    `DATABASE_URL=${TEST_URL.replace('app_test', 'app_test_backup')} npx prisma migrate reset`, "ssh host 'psql -c \"DROP DATABASE app\"'",
+    'DATABASE_URL=postgresql://app:app@localhost:5433/app_test; npx prisma migrate reset',
+  ]) {
+    it(`asks for ${JSON.stringify(command)}`, () => assert.equal(run(command), 'ask'));
+  }
+  for (const command of [
+    `DATABASE_URL=${TEST_URL} npx prisma migrate reset --force`, `DATABASE_URL="${TEST_URL}" pnpm exec prisma db push --force-reset`,
+    'DATABASE_URL=postgresql://app:app@db-test:5432/app_test npx prisma migrate reset', 'DATABASE_URL=postgresql://app@127.0.0.1/x_test npx prisma migrate reset',
+    `psql ${TEST_URL} -c "DROP SCHEMA public CASCADE"`, `env DATABASE_URL=${TEST_URL} prisma migrate reset`,
+    'prisma migrate dev', 'prisma migrate deploy', 'npx prisma db push', 'prisma generate', 'psql -c "SELECT 1"', 'psql -c "select * from drop_log"',
+    'echo "DROP DATABASE app"', 'git commit -m "prisma migrate reset"', 'pnpm test',
+  ]) {
+    it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
+  }
+
+  it('reads a .sql file given with -f', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cc-guard-sql-'));
+    after(() => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(join(dir, 'reset.sql'), 'DROP SCHEMA public CASCADE;\n');
+    writeFileSync(join(dir, 'seed.sql'), 'INSERT INTO items VALUES (1);\n');
+    assert.equal(run('psql -f reset.sql', { cwd: dir }), 'ask');
+    assert.equal(run('psql --file=reset.sql', { cwd: dir }), 'ask');
+    assert.equal(run('psql -f seed.sql', { cwd: dir }), 'allow');
+    assert.equal(run('psql -f missing.sql', { cwd: dir }), 'allow');
+  });
+});
+
+describe('losing uncommitted work', () => {
+  for (const command of [
+    'git reset --hard', 'git reset --hard HEAD~1', 'git reset --hard origin/main', 'git clean -fd', 'git clean -fdx', 'git clean -xfd', 'git clean -f',
+    'git clean --force -d', 'git checkout -- .', 'git checkout .', 'git restore .', 'git restore --worktree .', 'git restore -W .', 'git restore --source=HEAD .',
+    'git -C ../other reset --hard', 'sudo git reset --hard', 'bash -c "git reset --hard"', "ssh host 'cd /srv/app && git reset --hard origin/main'",
+    'git add -A && git reset --hard',
+  ]) {
+    it(`asks for ${JSON.stringify(command)}`, () => assert.equal(run(command), 'ask'));
+  }
+  for (const command of [
+    'git reset --soft HEAD~1', 'git reset HEAD file.ts', 'git reset', 'git reset --mixed HEAD~1', 'git clean -n', 'git clean -nd', 'git clean -nfd', 'git clean --dry-run -fd',
+    'git checkout feat/x', 'git checkout -b feat/y', 'git checkout -- src/a.ts', 'git checkout HEAD~1 -- a.ts', 'git restore src/a.ts', 'git restore --staged .',
+    'git restore -S .', 'git stash', 'git status', 'git commit -m "git reset --hard"', 'echo "git clean -fd"',
+  ]) {
+    it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
+  }
+
+  it('still denies a force push on main when combined with a hard reset', () => {
+    assert.equal(run('git reset --hard && git push -f origin main'), 'deny');
+  });
+});
+
+describe('boundaries of the data-loss rules', () => {
+  it('can be turned off with the same switch', () => {
+    for (const command of ['docker compose down -v', 'prisma migrate reset', 'git reset --hard']) {
+      assert.equal(run(command, { env: { CC_AI_STACK_GUARD: 'off' } }), 'allow');
+    }
+  });
+  it('explains the reason and how to turn it off', () => {
+    const result = decide({ tool_name: 'Bash', tool_input: { command: 'docker compose down -v' }, cwd: project }, { env: {}, home });
+    assert.match(result.permissionDecisionReason, /volume/i);
+    assert.match(result.permissionDecisionReason, /CC_AI_STACK_GUARD=off/);
+  });
+  it('keeps the first reason when a command matches two rules', () => {
+    const result = decide({ tool_name: 'Bash', tool_input: { command: 'git reset --hard && cat .env' }, cwd: project }, { env: {}, home });
+    assert.equal(result.permissionDecision, 'ask');
+  });
+  it('stays fast with the new rules', () => {
+    const start = performance.now();
+    for (let i = 0; i < 100; i++) run('cd /tmp && docker compose up -d && psql -c "select 1" && git reset --soft HEAD~1; npx prisma migrate deploy');
+    assert.ok((performance.now() - start) / 100 < 5);
+  });
 });
 
 describe('switches and bad input', () => {

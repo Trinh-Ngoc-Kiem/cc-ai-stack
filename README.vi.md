@@ -155,7 +155,7 @@ Plugin `cc` có ba hook (cần Node ≥ 20 trong `PATH`; thiếu Node thì chỉ
 
 | Hook | Chạy ở đâu | Làm gì |
 |---|---|---|
-| Guard | mọi dự án | Chặn `rm -r` nhắm vào `/` hoặc thư mục home, force push lên `main`/`master`/nhánh mặc định, và tool đọc/ghi file `.env*` (`.env.example` và tương tự được phép). Hỏi trước lệnh shell đọc hoặc ghi `.env*`. |
+| Guard | mọi dự án | Chặn `rm -r` nhắm vào `/` hoặc thư mục home, force push lên `main`/`master`/nhánh mặc định, và tool đọc/ghi file `.env*` (`.env.example` và tương tự được phép). Hỏi trước lệnh shell đọc hoặc ghi `.env*`, và trước các lệnh phá dữ liệu: `docker compose down -v` cùng các lệnh xoá volume khác, `prisma migrate reset` / `db push --force-reset`, `DROP DATABASE`/`DROP SCHEMA`/`TRUNCATE` qua `psql`, `git reset --hard`, `git clean -f`, `git checkout -- .`, `git restore .`. Database trên `localhost`/`db-test` có tên kết thúc `_test` được reset không cần hỏi. |
 | Format | dự án có `.claude-stack/project.yaml` | Format file vừa sửa bằng Prettier hoặc Biome của chính dự án (không đụng Markdown). Bật sau `init`, tắt sau `adopt`; ghi đè bằng `ai.hooks.format: true` hoặc `false`. |
 | Nhắc đầu phiên | như trên | Ba dòng khi mở phiên: nhánh, tài liệu đang dở, `/cc:next`. |
 

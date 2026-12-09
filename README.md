@@ -155,7 +155,7 @@ The `cc` plugin ships three hooks (Node ≥ 20 on `PATH`; without it they do not
 
 | Hook | Where it runs | What it does |
 |---|---|---|
-| Guard | every project | Denies `rm -r` of `/` or your home directory, force push to `main`/`master`/the default branch, and file tools on `.env*` (`.env.example` and similar are fine). Asks before shell commands that read or write `.env*`. |
+| Guard | every project | Denies `rm -r` of `/` or your home directory, force push to `main`/`master`/the default branch, and file tools on `.env*` (`.env.example` and similar are fine). Asks before shell commands that read or write `.env*`, and before commands that destroy data: `docker compose down -v` and other volume removal, `prisma migrate reset` / `db push --force-reset`, `DROP DATABASE`/`DROP SCHEMA`/`TRUNCATE` through `psql`, `git reset --hard`, `git clean -f`, `git checkout -- .`, `git restore .`. A database on `localhost`/`db-test` whose name ends in `_test` can be reset without asking. |
 | Format | projects with `.claude-stack/project.yaml` | Formats the edited file with the project's own Prettier or Biome (not Markdown). On after `init`, off after `adopt`; override with `ai.hooks.format: true` or `false`. |
 | Session hint | same | Three lines at session start: branch, unfinished document, `/cc:next`. |
 
