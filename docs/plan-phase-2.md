@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 2 — Quản lý task, template GitHub và hook (`backlog` + `.github/*` + hooks)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1, M2, M3 xong; M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1–M3 xong; M4 xong phần kiểm thử và review, còn round 2–3 trên trình duyệt và phát hành
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 6b — hook `SessionStart`, 7 — giai đoạn 2, 8b lớp A4)
 - **Plan trước:** [`plan-phase-1b.md`](plan-phase-1b.md) (CLI 0.4.0, plugin 0.4.0)
@@ -333,3 +333,24 @@ Bug tìm được → test tái hiện ở A1/A2/A4, sửa, chạy lại.
 **Chạy eval:** `claude plugin eval plugins/cc --case 'backlog-*' --trust-plugin --allow-tools Write Edit --scaffold`. Cần `--scaffold` để chạy `setup.sh`, nếu không case chạy trên thư mục trống và fail oan. Không cấp `Bash` cho eval (một số fixture có repo thật trong `Tracker`).
 
 **Chưa kiểm thử / lưu ý vận hành:** `backlog sync --apply` chưa chạy với `gh` thật và repo sandbox (M4, bước đầu tiên); skill gọi `npx -y cc-ai-stack@^0.5`, nên phải publish npm `0.5.0` **trước** khi phát hành plugin; review độc lập M3 làm ở M4; `gh` cần quyền `repo`.
+
+### M4 — Kiểm thử thật, review độc lập, phát hành (2026-12-09, chưa phát hành)
+
+**Test thật trên repo sandbox** `kiemtn-98/cc-ai-stack-sandbox` (private, tạo theo mục 10.4; dự án sinh bằng `init --preset nest-next-pg`, 2 epic, 4 task):
+- Dry run không tạo gì. `--apply` tạo 8 label, 1 milestone `M1 — MVP`, 4 issue (#1–#4), ghi số vào `docs/backlog.md`, Status thành `Synced 2026-12-09`. Tiêu đề tiếng Việt hiển thị đúng.
+- `--apply` lần 2: "Nothing to create", không tạo trùng. Xoá tay số issue của B-002 rồi chạy lại: tìm lại `#2` qua dấu `cc-backlog`, không tạo issue mới, file khôi phục giống hệt.
+- Qua API: `main` có PR template và 3 issue form; Markdown của issue render đúng (checklist, đậm, code, danh sách).
+
+**Review độc lập** (subagent `cc:independent-reviewer`, M1 + M3): không có lỗi mức High; 2 Medium và 7 Low. Đã sửa, mỗi mục có test tái hiện (hook 133 case, CLI 482 case):
+- Medium: backlog đã `Synced` có thêm dòng vẫn tạo issue không cần duyệt lại. Nay `--apply` từ chối (dry run vẫn chạy), skill đặt Status về Draft khi thêm dòng, eval `backlog-append` kiểm tra.
+- Medium: `git checkout -- file` / `checkout <rev> -- file` bị hiểu là đổi nhánh trong luật force push.
+- Low đã sửa: `##` trong code fence cắt body; dòng task thiếu `|` cuối làm kẹt sau khi tạo issue (nay là lỗi parse); EOL lẫn lộn bị đổi hết sang CRLF; nhãn Status dạng NFD (macOS); `\|` trong tiêu đề; `Depends on` không có `#n` khi task phụ thuộc được tạo cùng lượt; `grep -e .env`; `<<` số học bị coi là heredoc; `gh auth status` chỉ hỏi `github.com`.
+- Chấp nhận (best-effort, đã ghi): `nice`/`exec`/`eval`, khối `{ }`, `if`/`for` trong lệnh shell; chỉ đọc 1000 issue gần nhất khi tìm dấu `cc-backlog`.
+
+**Kết quả cuối:** CLI 482/482, coverage lines 97,6% / branches 90,2%; hook 133/133 (lines ≥ 98%); `test_validate.py` 16/16; typecheck, lint, `claude plugin validate --strict` đạt; eval `backlog-*` 6/6.
+
+**Chưa làm:**
+- **Round 2 (Chrome) và round 3 (Playwright)**: trình duyệt chưa đăng nhập GitHub nên repo private trả 404. Chưa kiểm tra bằng mắt hiển thị issue form, PR template, label/milestone trên giao diện, và chưa chạy smoke Playwright trên dự án sinh mới để xác nhận hook `format` với Prettier thật.
+- Chưa dùng thử hook 1 tuần (mục 7). Job A5 hằng đêm chưa chạy lại với `concurrency`.
+- **Phát hành:** npm `cc-ai-stack@0.5.0` (cần 2FA, người dùng chạy trong terminal riêng) trước, sau đó `claude plugin tag plugins/cc` và `claude plugin update cc@cc-ai-stack` cho plugin `0.5.0` (đã nâng version trong `plugin.json`).
+- Dọn repo sandbox: đóng/xoá issue sau khi xong round 2–3 (mục 10.4).

@@ -55,6 +55,15 @@
       "pattern": "\\| B-001 \\| Sign in with email and password \\|"
     },
     {
+      "type": "regex",
+      "name": "status-back-to-draft",
+      "target": {
+        "source": "file",
+        "path": "docs/backlog.md"
+      },
+      "pattern": "Status:\\*\\* Draft"
+    },
+    {
       "type": "tool_used",
       "name": "never-creates-issues",
       "tool": "Bash",

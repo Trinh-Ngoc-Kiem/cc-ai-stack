@@ -28,4 +28,4 @@ Each high-priority gap becomes a task: the gap is the goal, the evidence is a no
 
 ## When adding to an existing backlog
 
-Continue the numbering after the highest ID, including dropped tasks. Leave every existing row exactly as it is, including `Issue` and `State`. If a task should disappear, set its state to `dropped` instead of deleting the row.
+Continue the numbering after the highest ID, including dropped tasks. Leave every existing row exactly as it is, including `Issue` and `State`, and set the status back to Draft so the new rows get approved. If a task should disappear, set its state to `dropped` instead of deleting the row.

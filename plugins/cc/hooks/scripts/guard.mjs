@@ -86,10 +86,10 @@ function forcedProtectedBranch(rest, branches) {
 function touchesEnvFile({ name, args, redirects }) {
   if (redirects.some(isEnvFile)) return true;
   if (!ENV_COMMANDS.has(name)) return false;
-  let files = args.filter((a) => !a.startsWith('-'));
   const explicitScript = args.some((a) => /^-[a-zA-Z]*[ef]$/.test(a) || /^--(regexp|expression|file)/.test(a));
-  if (SCRIPT_FIRST.has(name) && !explicitScript) files = files.slice(1);
-  return files.some(isEnvFile);
+  // The value of -e is a pattern, not a file.
+  const files = args.filter((a, i) => !a.startsWith('-') && !(name === 'grep' && args[i - 1] === '-e'));
+  return (SCRIPT_FIRST.has(name) && !explicitScript ? files.slice(1) : files).some(isEnvFile);
 }
 
 function checkCommand(command, { cwd, home, info }) {
@@ -108,7 +108,9 @@ function checkCommand(command, { cwd, home, info }) {
       const { subcommand, rest, dir: gitDir } = parseGit(item);
       const repo = here === null ? null : resolve(here, gitDir ?? '.');
       if (subcommand === 'switch' || subcommand === 'checkout') {
-        branch = rest.filter((a) => !a.startsWith('-')).at(0) ?? branch;
+        // After "--" come file names, and "checkout <rev> -- file" does not change the branch.
+        const dashes = rest.indexOf('--');
+        if (subcommand === 'switch' || dashes === -1) branch = rest.slice(0, dashes === -1 ? undefined : dashes).filter((a) => !a.startsWith('-')).at(0) ?? branch;
       } else if (subcommand === 'push') {
         const target = forcedProtectedBranch(rest, {
           current: () => (item.remote ? '' : (branch ?? (repo ? info.currentBranch(repo) : ''))),

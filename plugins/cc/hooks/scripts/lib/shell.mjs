@@ -55,7 +55,7 @@ export function parseShell(source) {
           i = stop === -1 ? source.length : stop;
         } while (i < source.length && line.trim() !== end);
       }
-    } else if (char === '<' && next === '<') {
+    } else if (char === '<' && next === '<' && !/^<<-?\s*\d/.test(source.slice(i, i + 8))) {
       endWord();
       const hereString = source[i + 2] === '<';
       i += hereString || source[i + 2] === '-' ? 2 : 1;

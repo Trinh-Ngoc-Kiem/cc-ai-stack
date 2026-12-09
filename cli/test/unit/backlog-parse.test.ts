@@ -107,6 +107,38 @@ describe('backlog parser', () => {
   });
 });
 
+describe('review findings', () => {
+  it('[R-10] a heading inside a code fence stays in the task body', () => {
+    const text = SAMPLE.replace('- [ ] Given a new email, when registering, then an account exists', '- [ ] a\n\n```md\n## Notes\n### B-099 — not a task\n```\nmore');
+    const task = parse(text).tasks[0]!;
+    expect(task.body).toContain('```md\n## Notes');
+    expect(task.body).toMatch(/```\nmore/);
+  });
+
+  it('[R-11] a row without its closing pipe or with missing cells is a parse error, so no issue is created before the write-back fails', () => {
+    expect(errors(edit('| passwords |', '| passwords')).join()).toMatch(/must have 9 cells and end with "\|"/);
+    expect(errors(edit('| M1 | — | | todo | passwords |', '| M1 | — |')).join()).toMatch(/must have 9 cells/);
+  });
+
+  it('[R-12] keeps each line ending as it was in a file with mixed endings', () => {
+    const mixed = SAMPLE.replace('# Backlog\n', '# Backlog\r\n');
+    const after = setIssueNumber(mixed, parse(mixed).tasks[0]!, 3);
+    expect(after.match(/\r\n/g)).toHaveLength(1);
+    expect(setStatus(mixed, 'synced', '2026-12-10').match(/\r\n/g)).toHaveLength(1);
+  });
+
+  it('[R-13] reads a status label typed in decomposed Unicode (macOS)', () => {
+    const nfd = SAMPLE.replace('**Status:** Approved', '**Trạng thái:** Đã duyệt').normalize('NFD');
+    expect(parse(nfd).status).toBe('approved');
+    expect(setStatus(nfd, 'synced', '2026-12-10')).toContain('Đã đồng bộ 2026-12-10');
+  });
+
+  it('[R-14] unescapes \\| in a title', () => {
+    expect(parse(edit('Reset password', 'x')).tasks.length).toBe(3);
+    expect(parse(SAMPLE.replace('Set up CI', 'A \\| B')).tasks[2]!.title).toBe('A | B');
+  });
+});
+
 describe('backlog edits', () => {
   it('[E-01] writes an issue number into one cell and changes nothing else', () => {
     const task = parse(SAMPLE).tasks[0]!;

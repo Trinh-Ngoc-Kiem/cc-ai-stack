@@ -2,8 +2,8 @@
 
 [Tiếng Việt](README.vi.md) · English
 
-> **Status: pre-alpha.** Available now: the CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `doctor`) and the `cc` plugin (`/cc:kickoff`, `/cc:onboard`,
-> `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:next`, `/cc:dev-*`). Everything marked _(planned)_ describes the
+> **Status: pre-alpha.** Available now: the CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `backlog sync`, `doctor`) and the `cc` plugin (`/cc:kickoff`, `/cc:onboard`,
+> `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:backlog`, `/cc:next`, `/cc:dev-*`) plus the safety hooks. Everything marked _(planned)_ describes the
 > target design and does not exist yet (see [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
 
 A toolkit of **skills, workflows, sub-agents and project templates** for running software projects with AI coding agents
@@ -202,7 +202,7 @@ Testing strategy (unit → integration → nightly scaffold E2E → skill evals)
 - [x] Phase 0 — repo foundation, `cc` plugin with existing `dev-*` skills, `/cc:next`
 - [x] Phase 1 — CLI `init`, kickoff skills, T1 stack pack
 - [x] Phase 1b — CLI `adopt` / `detect` / `remove`, `/cc:onboard`
-- [ ] Phase 2 — backlog → GitHub Issues, CI templates, safety hooks
+- [x] Phase 2 — backlog → GitHub Issues, GitHub templates, safety hooks
 - [ ] Phase 3 — infra, quality plugin, more stacks, evals
 - [ ] Phase 4 — npm release `v1.0`, `add`/`update`, parallel agents
 

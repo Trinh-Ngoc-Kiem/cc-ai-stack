@@ -2,7 +2,7 @@
 
 Tiếng Việt · [English](README.md)
 
-> **Trạng thái: pre-alpha.** Hiện dùng được: CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `doctor`) và plugin `cc` (`/cc:kickoff`, `/cc:onboard`,
+> **Trạng thái: pre-alpha.** Hiện dùng được: CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `backlog sync`, `doctor`) và plugin `cc` (`/cc:kickoff`, `/cc:onboard`,
 > `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:next`, `/cc:dev-*`). Mọi mục ghi _(planned)_ là thiết kế mục tiêu,
 > chưa có (xem [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
 
@@ -202,7 +202,7 @@ Chiến lược kiểm thử (unit → integration → scaffold E2E hằng đêm
 - [x] Giai đoạn 0 — nền móng repo, plugin `cc` với các skill `dev-*` hiện có, `/cc:next`
 - [x] Giai đoạn 1 — CLI `init`, các skill kickoff, stack pack T1
 - [x] Giai đoạn 1b — CLI `adopt` / `detect` / `remove`, `/cc:onboard`
-- [ ] Giai đoạn 2 — backlog → GitHub Issues, template CI, hook an toàn
+- [x] Giai đoạn 2 — backlog → GitHub Issues, template GitHub, hook an toàn
 - [ ] Giai đoạn 3 — infra, plugin chất lượng, thêm stack, eval
 - [ ] Giai đoạn 4 — phát hành npm `v1.0`, `add`/`update`, agent song song
 

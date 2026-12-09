@@ -30,7 +30,7 @@ Notes: hash with the library chosen in the ADR.
 
 ## Rules
 
-- **Status line:** `Draft`, `Approved` or `Synced <YYYY-MM-DD>`. Vietnamese: `**Trạng thái:** Nháp`, `Đã duyệt`, `Đã đồng bộ <date>`. Only `Draft` is written by this skill; `Approved` after the user's approval; `Synced` by the CLI.
+- **Status line:** `Draft`, `Approved` or `Synced <YYYY-MM-DD>`. Vietnamese: `**Trạng thái:** Nháp`, `Đã duyệt`, `Đã đồng bộ <date>`. Only `Draft` is written by this skill (also when it adds rows to a synced backlog; `sync --apply` refuses a `Synced` backlog that has new rows); `Approved` after the user's approval; `Synced` by the CLI.
 - **Tracker:** `github-issues (owner/name)`, taken from the manifest and the git remote. Leave out `(owner/name)` if unknown.
 - **ID:** `B-` and at least three digits, unique, never reused, even for dropped tasks. Add new rows at the end of the matching epic table, or in a new epic.
 - **Type:** `feature`, `chore` or `bug`. **Size:** `S`, `M` or `L`. **State:** `todo`, `doing`, `done` or `dropped`.

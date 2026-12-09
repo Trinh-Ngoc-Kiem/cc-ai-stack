@@ -122,10 +122,38 @@ describe('backlog sync', () => {
     const gh = fakeGh();
     await run(dir, gh);
     const row = '| B-004 | Add search | feature | S | M1 | B-001 | | todo | — |';
-    writeFileSync(join(dir, 'docs/backlog.md'), backlogOf(dir).replace(/(\| B-003 .*\n)/, `$1${row}\n`));
+    writeFileSync(join(dir, 'docs/backlog.md'), backlogOf(dir).replace(/(\| B-003 .*\n)/, `$1${row}\n`).replace(/Synced [\d-]+/, 'Approved'));
     await run(dir, gh);
     expect(gh.state.issues.map((i) => i.title)).toEqual(['Register and log in', 'Set up CI', 'Add search']);
     expect(gh.state.issues[2]!.body).toContain('**Depends on:** B-001 (#100)');
+  });
+});
+
+describe('review findings', () => {
+  it('[R-01] new rows in a synced backlog need a new approval before --apply, but a dry run is fine', async () => {
+    const dir = project();
+    const gh = fakeGh();
+    await run(dir, gh);
+    const row = '| B-004 | Add search | feature | S | M1 | B-001 | | todo | — |';
+    writeFileSync(join(dir, 'docs/backlog.md'), backlogOf(dir).replace(/(\| B-003 .*\n)/, `$1${row}\n`));
+    const before = gh.state.issues.length;
+    await expect(run(dir, gh)).rejects.toThrow('has new tasks since the last sync');
+    expect(gh.state.issues).toHaveLength(before);
+    await run(dir, gh, { apply: false });
+    expect(output.join('\n')).toContain('Issues to create (1)');
+  });
+
+  it('[R-02] a task depending on a task created in the same run links its issue number', async () => {
+    const dir = project(SAMPLE.replace('| #7 |', '| |').replace('| B-001 | Register and log in | feature | M | M1 | — | | todo | passwords |', '| B-001 | Register and log in | feature | M | M1 | — | | todo | passwords |'));
+    const gh = fakeGh();
+    await run(dir, gh);
+    expect(gh.state.issues[1]!.body).toContain('**Depends on:** B-001 (#100)');
+  });
+
+  it('[R-03] asks gh about github.com only, so another host with a bad token does not block a sync', async () => {
+    const gh = fakeGh();
+    await run(project(), gh, { apply: false });
+    expect(gh.state.calls[0]).toEqual(['auth', 'status', '--hostname', 'github.com']);
   });
 });
 

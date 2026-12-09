@@ -111,5 +111,6 @@
   "backlog.nothing": "Không có gì để tạo. Backlog đã đồng bộ.",
   "backlog.dryRun": "Chạy thử: chưa tạo gì. Chạy lại với --apply để tạo.",
   "backlog.created": "Đã tạo {id} thành #{number}",
-  "backlog.done": "Xong: đã tạo {count} issue."
+  "backlog.done": "Xong: đã tạo {count} issue.",
+  "backlog.needsApproval": "{path} có task mới kể từ lần sync trước. Hãy xem lại, đặt trạng thái về Đã duyệt rồi chạy lại."
 }
