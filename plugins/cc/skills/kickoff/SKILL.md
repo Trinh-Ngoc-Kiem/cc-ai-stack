@@ -24,13 +24,11 @@ Reply and write documents in `ai.lang`. Code, comments and commits are in Englis
 | 2. Architecture | ADRs and `docs/architecture.md` are Approved, no `auto` left in the manifest | `architecture` skill |
 | 3. Infrastructure | `docs/architecture.md` has an "Infrastructure" section | Written during step 2 from `infra.*` in the manifest |
 | 4. Base code | The project installs, and its tests and build pass | `scaffold` skill if it is in the skill list; otherwise see below |
-| 5. Backlog | `docs/backlog.md` lists the first tasks and is Approved | `backlog` skill if it is in the skill list; otherwise see below |
+| 5. Backlog | `docs/backlog.md` lists the first tasks and is Approved | `backlog` skill |
 
 Tell the user in two or three lines where the project stands, then run that one step.
 
 **Without a `scaffold` skill:** propose the official generator commands for the declared stack, with versions checked now rather than from memory. Run them only after the user agrees, then verify install, test and build, and replace "Commands" in the project profile of `CLAUDE.md` with what actually ran.
-
-**Without a `backlog` skill:** write `docs/backlog.md` as a short list (task, size S/M/L, dependency), first the thinnest end-to-end slice. If authentication is declared and not built, it is an early task. Ask for approval.
 
 ## Gates
 

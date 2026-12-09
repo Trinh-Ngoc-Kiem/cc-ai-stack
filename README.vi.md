@@ -75,6 +75,7 @@ Cần git repo có working tree sạch; `adopt` commit trên nhánh riêng và k
 | `adopt [dir]` | Tích hợp vào repo có sẵn. Cờ: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
 | `detect [dir]` | In stack nhận diện được kèm bằng chứng, không ghi gì |
 | `scaffold [--dry-run]` | Sinh base code cho stack khuyên dùng bằng generator đã ghim version và overlay đã kiểm thử |
+| `backlog sync [--apply] [--repo owner/name]` | Tạo label, milestone và issue trên GitHub từ `docs/backlog.md` đã duyệt. Mặc định chạy thử; ghi số issue ngược vào file nên chạy lần hai không tạo trùng |
 | `doctor` | Kiểm tra công cụ và đăng nhập cần thiết |
 | `add <module>` _(planned)_ | Thêm phần sau này (mobile, e2e, …) |
 | `update` _(planned)_ | Cập nhật template/plugin; hiện diff, không đè chỗ bạn đã sửa |
@@ -93,7 +94,7 @@ Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (
 | `/cc:architecture` | PRD → phương án, ADR, sơ đồ C4 | opus |
 | `/cc:infra` _(planned)_ | Môi trường, hosting, CI/CD, observability, chi phí | opus |
 | `/cc:scaffold` | Generator chính chủ + overlay đã kiểm thử (lint, test, Docker, CI) | sonnet |
-| `/cc:backlog` _(planned)_ | Epic/story/task cỡ S/M/L → GitHub Issues | opus |
+| `/cc:backlog` | Epic và task cỡ S/M/L kèm tiêu chí chấp nhận trong `docs/backlog.md`; sau khi bạn duyệt và xác nhận thì tạo GitHub issue | opus |
 | `/cc:dev-workflow` | Quy trình cho từng task: xác định cỡ, chuyển sang các bước dưới | opus |
 | `/cc:dev-test-matrix` | Ma trận case + điểm mơ hồ, chờ bạn duyệt | opus |
 | `/cc:dev-implement` | Viết test trước, implement đến khi xanh, test thăm dò trình duyệt | sonnet |
@@ -126,6 +127,7 @@ Mỗi bước kết thúc bằng khối như sau:
 | PRD đã duyệt | `/cc:architecture` | opus | có |
 | Kiến trúc đã duyệt | `/cc:scaffold` | sonnet | có |
 | Base code chạy, CI xanh | `/cc:backlog` | opus | có |
+| Backlog đã sync | `/cc:dev-workflow #<issue>` | opus | có |
 | Ma trận + plan đã duyệt | `/cc:dev-implement` | **sonnet** | **có** |
 | Implement xong, test xanh | `/cc:dev-review` → PR | sonnet | không |
 | PR đã merge | `/cc:dev-deploy` | sonnet | có |

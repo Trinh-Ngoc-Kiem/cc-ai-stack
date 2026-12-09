@@ -511,7 +511,7 @@ export const QUESTIONS: Question[] = [
         clickup: 'ClickUp',
         notion: 'Notion',
       },
-      { t1: ['github-issues'], t2: ['backlog-md'] },
+      { t1: ['github-issues', 'backlog-md'] },
     ),
   },
   {

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- CLI 0.5.0: `backlog sync` creates labels, milestones and GitHub issues from an approved `docs/backlog.md` (dry run by default, no duplicates on rerun). `cc` plugin: the `backlog` skill; `kickoff`, `onboard`, `dev-workflow` and the transition table use it.
 - `init` writes `.github/pull_request_template.md`, issue forms (task, bug) and Dependabot or Renovate config for GitHub projects; `adopt` level 1 adds the templates only when the repository has none; generated `ci.yml` cancels superseded runs.
 - `cc` plugin hooks: a guard for catastrophic commands and `.env*` files, auto format of edited files, a session start hint; optional manifest key `ai.hooks.format`.
 - CLI 0.4.0: `detect`, `adopt` and `remove` for existing projects.

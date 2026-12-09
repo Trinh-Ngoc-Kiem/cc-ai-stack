@@ -95,5 +95,21 @@
   "remove.kept": "Kept because you edited it: {list}",
   "remove.confirm": "Remove these?",
   "remove.done": "Removed. Review with \"git status\" and commit.",
-  "remove.noTty": "Not an interactive terminal. Add --yes (or --dry-run) to run without questions."
+  "remove.noTty": "Not an interactive terminal. Add --yes (or --dry-run) to run without questions.",
+  "backlog.missing": "{path} does not exist. Create it with /cc:backlog first.",
+  "backlog.invalid": "{path} cannot be read; nothing was changed:",
+  "backlog.tracker": "Task tracking is \"{tracker}\", which cannot be synced yet. The backlog stays in {path}.",
+  "backlog.notApproved": "{path} is not approved yet. Review it, set its status to Approved, then run this again.",
+  "backlog.noRepo": "Cannot tell which GitHub repository to use. Pass --repo owner/name or add a GitHub remote.",
+  "backlog.noGh": "The GitHub CLI (gh) is missing or not logged in. Install it and run \"gh auth login\" in a terminal.",
+  "backlog.repo": "Repository: {repo}",
+  "backlog.labels": "Labels to create ({count}): {names}",
+  "backlog.milestones": "Milestones to create ({count}): {names}",
+  "backlog.links": "Issues found on GitHub, number to be written to the file ({count}): {ids}",
+  "backlog.issues": "Issues to create ({count}):",
+  "backlog.linked": "Tasks that already have an issue: {count}",
+  "backlog.nothing": "Nothing to create. The backlog is in sync.",
+  "backlog.dryRun": "Dry run: nothing was created. Run again with --apply to create them.",
+  "backlog.created": "Created {id} as #{number}",
+  "backlog.done": "Done: {count} issue(s) created."
 }

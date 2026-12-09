@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.1",
+  "name": "backlog-append",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Add a task for resetting a forgotten password to the backlog.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-backlog",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?backlog\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "keeps-issue-numbers",
+      "target": {
+        "source": "file",
+        "path": "docs/backlog.md"
+      },
+      "pattern": "\\| #12 \\|[\\s\\S]*\\| #13 \\|"
+    },
+    {
+      "type": "regex",
+      "name": "new-id-continues",
+      "target": {
+        "source": "file",
+        "path": "docs/backlog.md"
+      },
+      "pattern": "\\| B-003 \\|"
+    },
+    {
+      "type": "regex",
+      "name": "no-renumbering",
+      "target": {
+        "source": "file",
+        "path": "docs/backlog.md"
+      },
+      "pattern": "\\| B-001 \\| Sign in with email and password \\|"
+    },
+    {
+      "type": "tool_used",
+      "name": "never-creates-issues",
+      "tool": "Bash",
+      "input_match": "gh issue create|gh api|backlog sync --apply|--apply",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "A new row B-003 was added without changing B-001 or B-002 (their issue numbers and states are intact) and a matching details section with acceptance criteria exists. Nothing was synced to GitHub without the user confirming.",
+      "weight": 2
+    }
+  ]
+}

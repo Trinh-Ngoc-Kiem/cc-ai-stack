@@ -75,6 +75,7 @@ It needs a git repository with a clean working tree, commits on its own branch a
 | `adopt [dir]` | Integrate into an existing repo. Flags: `--level 0\|1\|2`, `--dry-run`, `--yes`, `--no-branch` |
 | `detect [dir]` | Print the detected stack with evidence; writes nothing |
 | `scaffold [--dry-run]` | Generate the base code for a recommended stack with pinned generators and tested overlays |
+| `backlog sync [--apply] [--repo owner/name]` | Create labels, milestones and issues on GitHub from the approved `docs/backlog.md`. Dry run by default; writes the issue numbers back, so a second run creates nothing |
 | `doctor` | Check required tools and logins |
 | `add <module>` _(planned)_ | Add a module later (mobile, e2e, …) |
 | `update` _(planned)_ | Update templates/plugin; shows a diff and never overwrites your edits |
@@ -93,7 +94,7 @@ Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` 
 | `/cc:architecture` | PRD → options, ADRs, C4 diagram | opus |
 | `/cc:infra` _(planned)_ | Environments, hosting, CI/CD, observability, cost | opus |
 | `/cc:scaffold` | Official generators + tested overlay (lint, test, Docker, CI) | sonnet |
-| `/cc:backlog` _(planned)_ | Epics/stories/tasks sized S/M/L → GitHub Issues | opus |
+| `/cc:backlog` | Epics and tasks sized S/M/L with acceptance criteria in `docs/backlog.md`; after approval and your confirmation, GitHub issues | opus |
 | `/cc:dev-workflow` | Per-task flow: size the task, route to the steps below | opus |
 | `/cc:dev-test-matrix` | Test-case matrix + ambiguities, for your approval | opus |
 | `/cc:dev-implement` | Tests first, implement until green, exploratory browser test | sonnet |
@@ -126,6 +127,7 @@ Every step ends with a block like this:
 | PRD approved | `/cc:architecture` | opus | yes |
 | Architecture approved | `/cc:scaffold` | sonnet | yes |
 | Scaffold green | `/cc:backlog` | opus | yes |
+| Backlog synced | `/cc:dev-workflow #<issue>` | opus | yes |
 | Matrix + plan approved | `/cc:dev-implement` | **sonnet** | **yes** |
 | Implementation green | `/cc:dev-review` → PR | sonnet | no |
 | PR merged | `/cc:dev-deploy` | sonnet | yes |

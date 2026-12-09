@@ -26,7 +26,7 @@ Rules:
 - Only suggest. Never switch the model or run `/clear` yourself.
 - Recommend `/clear` only when everything needed is saved in files; save first.
 - Omit lines that do not apply. Omit `Re-read` when there is no file.
-- Suggest only commands that exist. If a row is marked _planned_ and its skill is not in the skill list, describe the step in words and give the "Until then" option.
+- Suggest only commands that exist. If a row is marked _planned_ and its skill is not in the skill list, describe the step in words and give the "Until then" option. (No row is planned at the moment.)
 - Skip the block when a skill was only a small helper inside a larger step that is still running.
 
 ## Transitions
@@ -50,13 +50,10 @@ Rules:
 | Deploy done | Next task | opus | Yes | `/cc:next` or `/cc:dev-workflow #<issue>` |
 | Bug fixed and green | Back to the interrupted step, or PR | sonnet | No | — |
 | Bug found at any time | Bugfix | sonnet (opus if cause unclear) | Depends | `/cc:dev-bugfix` |
+| Adoption report approved | Improvement backlog | opus | Yes | `/cc:backlog` |
+| Scaffold green, CI passing | Backlog | opus | Yes | `/cc:backlog` |
+| Backlog awaiting approval | Approve the backlog | opus | No | `/cc:backlog` |
+| Backlog approved, not synced | Create the GitHub issues (dry run, then confirm) | sonnet | No | `/cc:backlog` |
+| Backlog synced | First task | opus | Yes | `/cc:dev-workflow #<issue>` |
 | Project profile written | First task | opus | Yes | `/cc:dev-workflow` |
 | Long session, context nearly full | Save state to the plan, hand over | keep | Yes, after updating the plan | `/cc:dev-token-efficiency` |
-
-## Project-level transitions (_planned_ skills)
-
-| Just finished | Next | Model | `/clear`? | Command | Until then |
-|---|---|---|---|---|---|
-| Adoption report approved | Improvement backlog | opus | Yes | `/cc:backlog` | List tasks in `docs/backlog.md` |
-| Scaffold green, CI passing | Backlog | opus | Yes | `/cc:backlog` | List tasks in `docs/backlog.md` |
-| Backlog approved | First task | opus | Yes | `/cc:dev-workflow #<issue>` | — |

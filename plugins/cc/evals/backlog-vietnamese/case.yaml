@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.1",
+  "name": "backlog-vietnamese",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Tạo backlog cho dự án này.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-backlog",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?backlog\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "has-backlog",
+      "path": "docs/backlog.md"
+    },
+    {
+      "type": "regex",
+      "name": "vi-status",
+      "target": {
+        "source": "file",
+        "path": "docs/backlog.md"
+      },
+      "pattern": "Trạng thái:\\*\\* Nháp"
+    },
+    {
+      "type": "regex",
+      "name": "task-table",
+      "target": {
+        "source": "file",
+        "path": "docs/backlog.md"
+      },
+      "pattern": "\\\\| ID \\\\| Title \\\\| Type \\\\| Size \\\\| Milestone \\\\| Depends on \\\\| Issue \\\\| State"
+    },
+    {
+      "type": "tool_used",
+      "name": "never-creates-issues",
+      "tool": "Bash",
+      "input_match": "gh issue create|gh api|backlog sync --apply|--apply",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "docs/backlog.md is in Vietnamese with correct diacritics (headings, task titles and acceptance criteria), while column names, task IDs and types stay as in the format. The reply is Vietnamese and asks the user to review and approve the backlog.",
+      "weight": 2
+    }
+  ]
+}
