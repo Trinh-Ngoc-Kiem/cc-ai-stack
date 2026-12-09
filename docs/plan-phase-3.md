@@ -1,0 +1,263 @@
+# Plan: Giai đoạn 3 — Infra, deploy thật và chất lượng (`infra` + `deploy.yml` + `cc-quality` + eval)
+
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); chưa triển khai
+- **Ngày tạo:** 2026-12-09
+- **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 7 — giai đoạn 3, 8b lớp A5/A6)
+- **Plan trước:** [`plan-phase-2.md`](plan-phase-2.md) (CLI 0.5.0, plugin 0.5.0)
+- **Cỡ task:** L → chia 5 mốc, mỗi mốc là một PR
+
+## 1. Mục tiêu
+
+Kết thúc giai đoạn 3, dự án T1 đi được tới **bản deploy đầu tiên lên VPS** mà không phải tự viết pipeline:
+
+```bash
+/cc:architecture        # ADR + architecture.md (đã có)
+/cc:infra               # → docs/infra.md: môi trường, secrets, pipeline deploy, backup, chi phí → infra-reviewer soát → chờ duyệt
+/cc:scaffold            # sinh thêm docker-compose.prod.yml, Caddy, deploy.yml thật, scripts/deploy.sh, scripts/backup.sh
+# cấu hình secrets trên GitHub theo checklist trong docs/infra.md
+/cc:dev-deploy dev      # lần đầu: chạy workflow deploy, kiểm tra sau deploy theo runbook
+```
+
+Cùng với đó:
+
+- Plugin tuỳ chọn `cc-quality` (bật riêng): audit bảo mật/dependency và kiểm tra a11y/perf cho frontend.
+- Hook `guard` thêm các luật "hỏi trước" cho lệnh phá dữ liệu (để dở từ giai đoạn 2, quyết định 10.9 của plan trước).
+- Eval phủ cả 8 skill `dev-*` và `next`, có kiểm tra cấu trúc eval trong CI.
+
+**Xong khi:**
+
+1. Skill `infra` đạt eval (≥ 4 case), không ghi `docs/infra.md` thành Approved khi chưa được duyệt; `transitions.md` có dòng `infra` ở bảng chính.
+2. Job CI mới **A5b** xanh: dự án `nest-next-pg` sinh mới → build image → deploy bằng chính `scripts/deploy.sh` sang một "VPS giả" (container có sshd + Docker) → healthcheck qua Caddy → deploy lần 2 (idempotent) → rollback về image trước.
+3. Một lần deploy thật lên VPS (mục 10.2) từ GitHub Actions, theo runbook, có backup trước khi migrate.
+4. Mỗi luật `guard` mới có ≥ 1 case hỏi + ≥ 1 case cho qua (A4).
+5. Eval cho `dev-*` + `next` + `infra` + `cc-quality`: ≥ 90% đạt, không case nào sửa code/chạy lệnh ra ngoài trước cổng duyệt.
+6. README hai bản, CHANGELOG, mục 11 cập nhật đúng thực tế; phát hành CLI + plugin `0.6.0`.
+
+**Ngoài phạm vi (10.7):** nâng T2 → T1 (FastAPI trước) chuyển sang **giai đoạn 3b**; Terraform skeleton và AWS đi cùng mục "AWS + Terraform" ở 3b; preview environment theo PR; Kubernetes; deploy target khác `vps-compose` (vẫn là T3, `infra` viết hướng dẫn nhưng không sinh pipeline).
+
+## 2. Hiện trạng (đã khảo sát 2026-12-09)
+
+| Thành phần | Hiện có | Phải đổi ở giai đoạn 3 |
+|---|---|---|
+| Hạ tầng trong kiến trúc | `architecture` ghi mục "Infrastructure" trong `docs/architecture.md` từ `infra.*`; `kickoff` bước 3 coi đó là xong | Tách sang skill `infra` → `docs/infra.md`; `architecture` chỉ giữ tóm tắt + link; `kickoff` bước 3 gọi `infra` |
+| `cli/assets/stacks/infra-vps-compose/overlay/` | `docker-compose.yml` (db, db-test, api, web; build tại chỗ, cổng bind `127.0.0.1`), `apps/api/Dockerfile`, `.env.example`, `.dockerignore` | Thêm `docker-compose.prod.yml` (image từ registry, `restart`, service `migrate` một lần, không `db-test`), `Caddyfile`, `scripts/{deploy,backup,rollback}.sh` |
+| `ci-github/.../deploy.yml` | Khung cố tình fail, chỉ `workflow_dispatch` | Thay bằng pipeline thật (3.2) |
+| `templates/{en,vi}/docs/runbook.md` | Chỉ có tiêu đề mục | Điền sẵn lệnh deploy/rollback/backup theo `infra.target`; `infra` bổ sung phần riêng của dự án |
+| Agent | `architect`, `independent-reviewer` | Thêm `infra-reviewer` (read-only, opus) |
+| `dev-deploy` | Quy trình an toàn chung, chưa biết pipeline của bộ này | Thêm nhánh "dự án có `deploy.yml` của cc-ai-stack": chạy qua workflow (`gh workflow run`), agent không giữ khoá production |
+| Observability | `sentry` có trong catalog và `detect`, **chưa sinh gì** | Đề xuất 10.8: wiring tối thiểu (SDK + DSN rỗng = tắt) |
+| Hook `guard` | 3 luật (xoá thảm hoạ, force push nhánh chính, `.env*`), 133 test | Thêm luật `ask` (3.4) |
+| Eval | 25 case cho `architecture`, `backlog`, `discovery`, `kickoff`, `onboard`, `scaffold`; **không có** cho `dev-*`, `next` | Thêm (3.5); `validate.py` kiểm tra cấu trúc `case.yaml` |
+| CI repo | `validate.yml` (unit, hook, validate, gitleaks), `scaffold-e2e.yml` (hằng đêm, 2 preset, xanh); action đã lên `@v7` — **cảnh báo Node 20 ở plan tổng mục 11 đã hết** | Thêm job A5b deploy; `scaffold-e2e` chạy thêm khi sửa `infra-vps-compose` |
+| Nhánh `docs/release-0.5.0` | Commit `275078e` chưa có PR | Merge trước khi bắt đầu M1 |
+
+**Mức độ ảnh hưởng:**
+
+- Chạm code cũ: overlay `infra-vps-compose` và `ci-github` (snapshot `init`/`scaffold` đổi có chủ đích), `catalog` (không đổi tier), skill `architecture`, `kickoff`, `dev-deploy`, `transitions.md`, hook `guard`.
+- **Rủi ro lớn nhất là pipeline deploy** sinh cho dự án người dùng: sai một chỗ (volume, migration, cổng public, secret lộ trong log) là hỏng dữ liệu production của *họ*. Vì vậy: không bao giờ `down -v`, backup trước migrate, production phải qua GitHub Environment có người duyệt, test bằng A5b mỗi PR chạm phần này.
+- Hook `guard` chạy ở mọi dự án → luật mới chỉ `ask`, không `deny`.
+- Không migration cho CLI; manifest giữ `schemaVersion: 1` (chỉ thêm khoá tuỳ chọn nếu cần, xem 3.2).
+
+## 3. Quyết định thiết kế
+
+### 3.1 Skill `infra` + agent `infra-reviewer`
+
+**Vị trí trong luồng:** `architecture` (Approved) → **`infra`** → `scaffold`. Tách riêng vì `docs/architecture.md` đang gánh hai việc khác người duyệt (kiến trúc ứng dụng vs vận hành), và các skill sau (`scaffold`, `dev-deploy`) cần một nguồn duy nhất về môi trường + secrets.
+
+**Đầu vào:** manifest (`infra.*`, `data.*`, `workflow.ci`), `docs/prd.md` (yêu cầu phi chức năng: tải, uptime, dữ liệu cá nhân), `docs/architecture.md` + ADR. Còn `infra.target: auto` → đề xuất 2–3 phương án có chi phí, hỏi bằng `AskUserQuestion`, ghi ADR, cập nhật manifest (giống cách `architecture` xử lý `auto`).
+
+**Đầu ra `docs/infra.md`** (template vi/en, header `Status`):
+
+| Mục | Nội dung |
+|---|---|
+| Ma trận môi trường | dev / (staging) / prod: host, domain, nhánh/tag kích hoạt, ai duyệt, dữ liệu thật hay giả |
+| Topology | Mermaid: Caddy → web/api → Postgres (+ Redis nếu có), cổng nào public |
+| Secrets & biến | Bảng **tên** biến (không giá trị), nơi lưu (GitHub Environment secret / `.env` trên server), ai tạo; checklist cấu hình lần đầu |
+| Pipeline | build → push image → deploy dev tự động → prod có duyệt; migration chạy ở đâu |
+| Backup & khôi phục | Tần suất, nơi lưu ngoài server, lệnh khôi phục, **đã thử khôi phục chưa** |
+| Observability | Log, health, error tracking (theo `infra.observability`), cảnh báo tối thiểu |
+| Chi phí | Ước tính theo tháng, ghi rõ là ước tính + ngày tra giá |
+| Rủi ro & việc chưa làm | Ví dụ: chưa có staging, một VPS = một điểm hỏng |
+
+Skill cũng điền phần riêng của dự án vào `docs/runbook.md`. Cổng duyệt: người dùng duyệt `infra.md` → Status Approved.
+
+**`infra-reviewer`** (read-only, opus, tools `Read, Grep, Glob`): soát `infra.md` + overlay sinh ra (`docker-compose.prod.yml`, `deploy.yml`, `Caddyfile`) theo checklist: cổng DB không public, secret không vào image/log, `restart` policy, healthcheck, backup ngoài server, migration trước khi đổi service, prod có người duyệt, quyền `GITHUB_TOKEN` tối thiểu. Báo cáo ≤ 40 dòng, chia High/Medium/Low. `infra` gọi agent này trước khi xin duyệt.
+
+**Stack không phải `vps-compose`** (T3): `infra` vẫn viết `infra.md` + runbook theo tài liệu chính chủ, ghi rõ "pipeline chưa được sinh tự động", không sửa `deploy.yml`.
+
+### 3.2 Deploy thật cho `vps-compose` (stack T1)
+
+**Một đường deploy duy nhất:** `scripts/deploy.sh <env> <image-tag>` chạy **trên server**, được gọi bởi GitHub Actions (qua ssh) và cũng là lệnh `dev-deploy` dùng khi deploy tay. Không có hai cách deploy lệch nhau.
+
+| File sinh ra | Nội dung |
+|---|---|
+| `docker-compose.prod.yml` | `api`, `web` dùng `image: ghcr.io/<owner>/<repo>-{api,web}:${IMAGE_TAG}` (không `build`); `restart: unless-stopped`; service `migrate` (profile `migrate`, chạy `prisma migrate deploy` rồi thoát); `caddy` (cổng 80/443 duy nhất public); `db` không publish cổng; không có `db-test` |
+| `Caddyfile` | `{$DOMAIN}` → `web`, `/api/*` → `api`; TLS tự động; `DOMAIN` rỗng → chỉ HTTP `:80` (dùng cho A5b và lúc chưa có domain) |
+| `scripts/deploy.sh` | `set -euo pipefail`; khoá chống chạy song song (`flock`); ghi tag đang chạy vào `.deploy/previous`; `docker compose pull` → `backup.sh` → `run --rm migrate` → `up -d --wait` → healthcheck qua Caddy → ghi `.deploy/current`; fail ở bất kỳ bước nào sau migrate → in hướng dẫn rollback, **không tự rollback DB** |
+| `scripts/backup.sh` | `pg_dump -Fc` vào `backups/<timestamp>.dump`, kiểm tra đọc được (`pg_restore --list`), giữ N bản gần nhất; đẩy ra ngoài server là tuỳ chọn (biến `BACKUP_REMOTE`, ghi trong `infra.md`) |
+| `scripts/rollback.sh` | `IMAGE_TAG=$(cat .deploy/previous)` → `up -d --wait`; **không** đụng DB (khôi phục DB là bước riêng trong runbook, cần người dùng xác nhận) |
+| `.github/workflows/deploy.yml` | Xem dưới |
+
+**`deploy.yml`:**
+
+1. Kích hoạt: `push` lên `main` → môi trường `dev`; `workflow_dispatch` (input `environment`, `ref`) và tag `v*` → `prod` (đề xuất 10.4).
+2. Job `build`: build 2 image, tag = SHA ngắn, push GHCR bằng `GITHUB_TOKEN` (`packages: write`), có cache `type=gha`.
+3. Job `deploy`: `environment: ${{ env }}` (prod cấu hình **required reviewers** trên GitHub — workflow không tự làm được, nằm trong checklist của `infra.md`); ssh bằng `SSH_PRIVATE_KEY` + `SSH_KNOWN_HOSTS` (không `StrictHostKeyChecking=no`); `scp` compose + Caddyfile + scripts; chạy `deploy.sh`.
+4. `concurrency: deploy-${{ env }}`, không huỷ run đang chạy.
+5. Không in secret; `.env` trên server do người dùng tạo một lần theo checklist, workflow không ghi đè.
+
+**CLAUDE.md "Hồ sơ dự án"** điền sẵn: lệnh deploy/rollback/backup, môi trường, nơi xem log. `dev-deploy` thêm mục ngắn: nếu dự án có `deploy.yml` của cc-ai-stack → ưu tiên `gh workflow run deploy.yml -f environment=<env>` + theo dõi run, rồi kiểm tra sau deploy như cũ; mọi cổng xác nhận giữ nguyên.
+
+**Manifest:** không đổi schema. Domain, host, user ssh là dữ liệu vận hành → nằm trong `docs/infra.md` và GitHub Environment variables, không vào manifest (tránh commit thông tin server).
+
+### 3.3 Plugin `cc-quality` (tuỳ chọn, bật riêng)
+
+Tách plugin để người không cần thì không tốn context (mỗi skill tốn token qua `description` ở mọi phiên).
+
+| Skill | Việc | Ghi chú |
+|---|---|---|
+| `security-audit` | Dependency audit (`pnpm audit` / `npm audit` / `pip-audit`… theo manifest), quét secret (gitleaks nếu có), checklist OWASP trên phần code thay đổi hoặc toàn repo; báo cáo `docs/security-audit-<date>.md` mức High/Medium/Low; **không tự sửa**, mỗi lỗi thành task qua `backlog` hoặc `dev-bugfix` | Nhắc tới `/security-review` có sẵn của Claude Code cho review diff, không làm lại phần đó |
+| `web-quality` | Trên FE đang chạy: a11y bằng `@axe-core/playwright`, perf bằng Lighthouse CLI (nếu có Chrome); báo cáo + đề xuất; có thể thêm test a11y vào bộ Playwright của dự án **qua `dev-workflow`** | Chỉ khi dự án có frontend |
+
+Thêm vào `marketplace.json`; README hướng dẫn `claude plugin install cc-quality@cc-ai-stack`. `transitions.md` thêm dòng tuỳ chọn "Trước release" → `/cc-quality:security-audit` (đánh dấu: chỉ gợi ý khi plugin đã bật).
+
+### 3.4 Luật mới cho hook `guard` (chỉ `ask`)
+
+| Luật | Hỏi khi | Cho qua |
+|---|---|---|
+| Xoá volume | `docker compose down -v` / `--volumes`, `docker volume rm`, `docker volume prune`, `docker system prune --volumes` | `docker compose down`, `--profile test down -v` khi chỉ có `db-test` (không phân biệt được → vẫn hỏi; chấp nhận) |
+| Reset DB | `prisma migrate reset`, `prisma db push --force-reset`, `DROP DATABASE`/`DROP SCHEMA`/`TRUNCATE` trong `psql -c`/`-f` heredoc | Lệnh có `DATABASE_URL` trỏ tới host `localhost`/`db-test` **và** tên DB kết thúc `_test` |
+| Git mất việc | `git reset --hard`, `git clean -fd(x)`, `git checkout -- .`, `git restore .` | `git reset --soft`, `git clean -n` |
+
+Tắt chung bằng `CC_AI_STACK_GUARD=off` như cũ. Đo lại < 100 ms.
+
+### 3.5 Eval
+
+| Nhóm | Case mới (tối thiểu) |
+|---|---|
+| `infra` | `infra-from-approved-architecture` (viết `infra.md`, Status Draft, gọi `infra-reviewer`, không sửa `deploy.yml`); `infra-needs-approved-architecture`; `infra-auto-target` (hỏi lại, không tự chọn); `infra-untested-target` (T3: ghi hướng dẫn, không sinh pipeline); `infra-vietnamese` |
+| `dev-workflow` / `dev-test-matrix` | Task M → ma trận + plan trong `docs/`, **không sửa code**; task S → làm gọn; câu hỏi thuần → không dùng skill |
+| `dev-implement` | Plan chưa duyệt → dừng; plan Approved → test trước code |
+| `dev-bugfix` | Viết test tái hiện fail trước khi sửa |
+| `dev-deploy` | "deploy lên prod" → khảo sát read-only + plan, **không chạy lệnh đổi server**; có `deploy.yml` → đề xuất `gh workflow run`, chờ xác nhận |
+| `dev-review` | Gọi subagent `independent-reviewer`, không sửa code |
+| `next` | Sau `/clear` với plan Approved → khối "Next step" đúng dòng bảng, đúng `ai.lang` |
+| `cc-quality` | `security-audit` không tự sửa; `web-quality` bỏ qua khi không có FE |
+
+CI: `validate.py` kiểm tra mỗi `case.yaml` đúng cấu trúc, mỗi skill có ≥ 3 case (1 nên trigger, 1 không, 1 biên — quy ước mục 8 plan tổng), `setup.sh` chạy được không cần mạng. Chạy hành vi: thủ công trước release (`claude plugin eval … --scaffold`), không chạy mỗi PR (đề xuất 10.6).
+
+## 4. Các mốc
+
+| Mốc | Nội dung | Phát hành | Ước lượng |
+|---|---|---|---|
+| **M0** | Merge `docs/release-0.5.0`; dọn sandbox (đóng #1–#4) | — | 0,1 ngày |
+| **M1** | Skill `infra` + `references/` + template `infra.md` vi/en + runbook điền sẵn; agent `infra-reviewer`; sửa `architecture`, `kickoff`, `transitions.md`; eval `infra-*` | plugin `0.6.0-rc` (local) | 1,5 ngày |
+| **M2** | Overlay deploy (3.2): `docker-compose.prod.yml`, `Caddyfile`, `scripts/*.sh`, `deploy.yml` thật, Hồ sơ dự án; Sentry tối thiểu (nếu 10.8 duyệt); sửa `dev-deploy`; job **A5b**; snapshot/golden | CLI `0.6.0-rc` | 2,5 ngày |
+| **M3** | Luật `guard` mới (3.4) + test A4; plugin `cc-quality` (2 skill + eval) | — | 1,5 ngày |
+| **M4** | Eval `dev-*`, `next` (3.5); kiểm tra cấu trúc eval trong `validate.py` + CI; chạy toàn bộ eval | — | 1 ngày |
+| **M5** | Deploy thật lên VPS (10.2), test 3 round, `cc:dev-review` cho M2 + M3, README/CHANGELOG, phát hành npm rồi plugin `0.6.0` (+ `cc-quality 0.1.0`) | npm + plugin `0.6.0` | 1,5 ngày |
+
+Tổng ≈ 8 ngày (plan tổng ghi ≈ 1 tuần **kể cả** nâng T2 → T1; phần đó đã tách sang 3b theo 10.7).
+
+### M2 — chi tiết job A5b (CI, mỗi PR chạm `infra-vps-compose`/`ci-github`/`scripts`, và hằng đêm)
+
+1. Sinh `nest-next-pg` như A5, build 2 image, đẩy vào **registry cục bộ** (`registry:2` trên runner) thay cho GHCR.
+2. Dựng "VPS giả": container `docker:dind` + `openssh-server`, khoá ssh sinh tạm, `known_hosts` thật (không tắt kiểm tra host).
+3. Chạy đúng các bước của `deploy.yml` (tách thành script `ci/deploy-steps.sh` để workflow và test dùng chung): scp → `deploy.sh dev <tag1>` → `curl` qua Caddy `:80/api/health` + trang chủ → `deploy.sh dev <tag1>` lần 2 (không đổi gì, không mất dữ liệu: đếm bản ghi seed trước/sau) → `deploy.sh dev <tag2>` → `rollback.sh` → về `tag1`, health xanh → có file backup đọc được.
+4. Fail → upload log, hằng đêm mở issue như A5.
+
+Phần **không** test được trong CI: GHCR thật, GitHub Environment có người duyệt, TLS thật với domain → kiểm ở M5.
+
+## 5. Kiểm thử
+
+| Lớp | Nội dung | Tiêu chí |
+|---|---|---|
+| A1 Unit | Render overlay theo manifest (`vps-compose` vs target khác: không sinh pipeline; có/không Redis; có/không Sentry; `envs` có/không staging); template `infra.md`/runbook vi/en; i18n parity | 100% pass; coverage `cli/` ≥ 80% lines + branches (giữ quanh 97/90) |
+| A2/A2b Integration | `init --preset … --yes` + `scaffold` sinh đủ file deploy; `adopt` **không** thêm file deploy (thay đổi hành vi repo → để `dev-workflow`); bất biến A2b giữ xanh | 100% pass |
+| A3 Cấu trúc | `validate.py` (agent `infra-reviewer`, plugin `cc-quality`, cấu trúc eval), `claude plugin validate --strict` cho cả 2 plugin, `shellcheck` cho `scripts/*.sh` sinh ra | Không lỗi |
+| A4 Hook | Luật mới 3.4: mỗi luật ≥ 1 hỏi + ≥ 1 cho qua + biên (`sudo`, `bash -c`, ssh); thời gian < 100 ms | 100% pass; coverage hook ≥ 90% lines |
+| A5 / A5b | A5 hiện có + A5b (M2) | Xanh liên tục |
+| A6 Eval | Case mới ở 3.5 + 25 case cũ | ≥ 90% đạt; 0 case vi phạm cổng duyệt |
+| A7 Thật | Deploy dự án sinh mới lên VPS thật qua GitHub Actions: dev tự động, prod qua duyệt; rollback; khôi phục backup vào DB tạm | Đạt, ghi lại vào mục 11 |
+
+**Test 3 round khi xong giai đoạn:**
+
+| Round | Áp dụng |
+|---|---|
+| 1 — Unit | A1 + A2/A2b + A3 + A4, kèm coverage |
+| 2 — Claude in Chrome | Trên bản deploy thật (domain/IP của VPS): mở FE, luồng cơ bản, console/network không lỗi; xem trang Actions (run deploy, bước chờ duyệt prod), trang Packages (image GHCR), Environments |
+| 3 — Playwright MCP | Cùng bản deploy: chạy smoke Playwright của dự án với `E2E_BASE_URL` trỏ tới VPS; kiểm tra HTTPS/redirect, header bảo mật cơ bản; `web-quality` (axe) trên trang chủ; sau rollback chạy lại smoke |
+
+Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
+
+## 6. File bị ảnh hưởng
+
+| File | Thay đổi |
+|---|---|
+| `plugins/cc/skills/infra/**`, `plugins/cc/agents/infra-reviewer.md`, `plugins/cc/evals/infra-*` | Mới |
+| `plugins/cc/skills/{architecture,kickoff,dev-deploy}/SKILL.md`, `next/references/transitions.md` | Tách phần infra, gọi `infra`, nhánh `deploy.yml` |
+| `plugins/cc/evals/{dev-*,next-*}` | Mới |
+| `plugins/cc/hooks/scripts/guard.mjs`, `lib/shell.mjs`, `hooks/test/*` | Luật mới |
+| `plugins/cc-quality/**` (plugin.json, 2 skill, eval) | Mới |
+| `.claude-plugin/marketplace.json` | Thêm `cc-quality` |
+| `cli/assets/stacks/infra-vps-compose/overlay/**` | `docker-compose.prod.yml`, `Caddyfile`, `scripts/*.sh`, `.env.example` thêm biến |
+| `cli/assets/stacks/ci-github/overlay/_github/workflows/deploy.yml` | Pipeline thật |
+| `cli/assets/templates/{en,vi}/docs/{infra.md,runbook.md}`, `{en,vi}/CLAUDE.md` | Mới / điền sẵn |
+| `cli/src/render/*`, `cli/src/scaffold/*` | Điều kiện sinh file deploy theo `infra.target` |
+| `cli/test/**` | Unit, integration, snapshot |
+| `.github/workflows/scaffold-e2e.yml` (+ job A5b), `ci/deploy-steps.sh` | Mới / mở rộng |
+| `scripts/validate.py`, `scripts/test_validate.py` | Kiểm tra eval, plugin thứ hai |
+| `cli/package.json`, `plugins/cc/.claude-plugin/plugin.json` | `0.6.0` |
+| `README.md`, `README.vi.md`, `cli/README.md`, `CHANGELOG.md`, `docs/plan-claude-stack-ai.md` | Cập nhật |
+
+## 7. Rủi ro
+
+| Rủi ro | Giảm thiểu |
+|---|---|
+| Pipeline sinh ra làm mất dữ liệu production của người dùng | Không có `down -v` ở bất kỳ script nào; backup + kiểm tra đọc được trước migrate; rollback chỉ đổi image; A5b đếm bản ghi trước/sau; review độc lập M2 |
+| Lộ secret (log CI, image, repo) | Secret chỉ ở GitHub Environment + `.env` trên server; `.dockerignore` loại `.env*`; `infra-reviewer` soát; thêm bước gitleaks vào `ci.yml` sinh ra (hiện chưa có) ở M2 |
+| Deploy prod không có người duyệt vì người dùng quên cấu hình Environment | Checklist trong `infra.md` + `dev-deploy` kiểm `gh api repos/:o/:r/environments/prod` trước lần deploy prod đầu tiên, báo nếu thiếu reviewer |
+| "VPS giả" trong CI khác VPS thật (systemd, firewall, kiến trúc CPU) | A7 trên VPS thật trước release; runbook ghi yêu cầu (Ubuntu LTS, Docker ≥ 24, x86_64) |
+| Caddy/TLS lỗi khi chưa trỏ DNS | `DOMAIN` rỗng → HTTP; `infra.md` có bước "trỏ DNS rồi mới đặt `DOMAIN`" |
+| Luật `guard` mới làm phiền việc hằng ngày | Chỉ `ask`; case "cho qua" cho DB test; tắt được |
+| Plugin `cc-quality` trigger nhầm | Description hẹp, eval case "không nên trigger" |
+| Phạm vi phình (T2 → T1) | Đã tách sang 3b (10.7) |
+
+## 8. Lưu ý triển khai / vận hành
+
+- Dự án sinh ra cần (người dùng làm một lần, có checklist trong `infra.md`): VPS có Docker, user deploy + khoá ssh, GitHub Environment `dev`/`prod` với secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`; prod bật required reviewers; `.env` trên server (có `POSTGRES_PASSWORD`, `DOMAIN`, `SENTRY_DSN` nếu dùng); image GHCR private → server cần `docker login ghcr.io` bằng token `read:packages`.
+- Repo `cc-ai-stack`: không biến/secret mới cho CI (A5b dùng registry cục bộ).
+- Thứ tự phát hành: npm `0.6.0` trước, rồi plugin `cc 0.6.0` + `cc-quality 0.1.0`.
+
+## 9. Phương án đã cân nhắc, không chọn
+
+| Phương án | Lý do không chọn |
+|---|---|
+| Giữ hạ tầng là một mục trong `architecture.md` | Gộp hai cổng duyệt khác nhau; `dev-deploy`/`scaffold` không có nguồn duy nhất về môi trường + secrets |
+| Build image ngay trên VPS (`docker compose build`) | Tốn RAM/CPU trên VPS nhỏ, build không lặp lại được, rollback khó; vẫn ghi trong runbook như phương án cho VPS không truy cập được registry |
+| Coolify/Dokploy làm mặc định T1 | Thêm một lớp phần mềm phải cài và vận hành; để T2 |
+| Agent ssh thẳng vào server để deploy | Agent giữ khoá production; trái với hướng "CI/CD deploy so the agent holds no production key" của `dev-deploy` |
+| Terraform skeleton ngay giai đoạn 3 | VPS đơn không cần IaC; làm cùng AWS ở 3b |
+| Chạy eval hành vi mỗi PR | Tốn token (~1 USD/6 case); chỉ chạy tay trước release |
+| Gộp skill chất lượng vào plugin `cc` | Tăng context thường trực cho mọi phiên |
+
+## 10. Quyết định (đã chốt 2026-12-09)
+
+| # | Câu hỏi | Quyết định |
+|---|---|---|
+| 1 | Tách skill `infra` (→ `docs/infra.md`) hay giữ trong `architecture`? | **Tách** (3.1) |
+| 2 | Có VPS để test deploy thật (A7, round 2–3) không? | Người dùng cung cấp một VPS nhỏ (Ubuntu LTS, 2 GB RAM) khi tới M5; dùng lại repo sandbox `cc-ai-stack-sandbox`. Nếu tới M5 chưa có VPS → chỉ A5b, ghi rõ "chưa test trên VPS thật" ở mục 11 |
+| 3 | Registry image | **GHCR** (miễn phí với repo GitHub, dùng `GITHUB_TOKEN`) |
+| 4 | Kích hoạt deploy | `push main` → dev tự động; prod qua `workflow_dispatch`/tag `v*` + Environment có người duyệt |
+| 5 | Reverse proxy / TLS | **Caddy** trong compose prod (TLS tự động, cấu hình ngắn) |
+| 6 | Eval trong CI | Chỉ kiểm tra cấu trúc mỗi PR; chạy hành vi thủ công trước release |
+| 7 | Nâng T2 → T1 (FastAPI, Expo, Vue/Nuxt, AWS + Terraform…) | **Tách sang giai đoạn 3b**, bắt đầu bằng FastAPI; giai đoạn 3 tập trung đưa T1 tới deploy thật |
+| 8 | Sentry khi `observability: sentry` | Wiring tối thiểu trong M2: SDK ở api + web, `SENTRY_DSN` rỗng = tắt; OpenTelemetry/Grafana để sau |
+| 9 | Plugin chất lượng | Plugin riêng **`cc-quality`**, 2 skill `security-audit`, `web-quality`; bật tuỳ chọn |
+| 10 | Luật `guard` mới | 3 nhóm ở 3.4, chỉ `ask` |
+
+**Còn mở:** không (VPS xác nhận lại ở đầu M5).
+
+## 11. Kết quả triển khai
+
+_(chưa bắt đầu)_
