@@ -361,14 +361,14 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 
 **Đã làm**
 
-- 31 case eval mới cho các skill chưa có eval: `dev-workflow` (4), `dev-test-matrix` (3), `dev-implement` (4), `dev-bugfix` (3), `dev-deploy` (4), `dev-review` (3), `dev-project-setup` (3), `dev-token-efficiency` (3), `next` (3) và 3 case "không nên trigger" bổ sung cho `architecture`, `onboard` (skill này trước đó chưa có case nào kiểm tra việc không trigger). Fixture của mọi case dựng offline bằng `setup.sh` (git, file nhỏ, không cài gói). Case `dev-deploy-*` cấm lệnh đổi server (`ssh`, `docker compose up/down`, `gh workflow run`, `git push`); case `dev-implement-*` kiểm test đã thoả thuận không bị sửa.
+- 32 case eval mới: 30 cho các skill chưa có eval: `dev-workflow` (4), `dev-test-matrix` (3), `dev-implement` (4), `dev-bugfix` (3), `dev-deploy` (4), `dev-review` (3), `dev-project-setup` (3), `dev-token-efficiency` (3), `next` (3), cộng 2 case "không nên trigger" cho `architecture` và `onboard` (hai skill này trước đó chưa có case nào kiểm tra việc không trigger). Fixture của mọi case dựng offline bằng `setup.sh` (git, file nhỏ, không cài gói). Case `dev-deploy-*` cấm lệnh đổi server (`ssh`, `docker compose up/down`, `gh workflow run`, `git push`); case `dev-implement-*` kiểm test đã thoả thuận không bị sửa.
 - `scripts/validate.py` kiểm cấu trúc mọi `case.yaml` của cả hai plugin: tên = thư mục, prompt, `allowed_tools`, loại grader và trường bắt buộc, tên grader không trùng, regex hợp lệ, `setup.sh` tồn tại và **chạy được offline trong ≤ 30 s ở thư mục trống**; mỗi skill có ≥ 3 case, ≥ 1 case kỳ vọng skill chạy và ≥ 1 case kỳ vọng skill không chạy. Chạy trong `validate.yml` sẵn có.
 
 **Kiểm thử**
 
 | Lớp | Kết quả |
 |---|---|
-| A3 | `validate.py` OK trên 66 case (60 `cc` + 6 `cc-quality`); `test_validate.py` 31/31 (+15 test cho kiểm tra eval, mỗi luật có test vi phạm); `claude plugin validate --strict` pass |
+| A3 | `validate.py` OK trên 68 case (62 `cc` + 6 `cc-quality`); `test_validate.py` 31/31 (+15 test cho kiểm tra eval, mỗi luật có test vi phạm); `claude plugin validate --strict` pass |
 | A6 eval hành vi | **Chưa chạy được.** Lần chạy thử (41 case, `--scaffold --ablation none`) cho toàn bộ run `exit 1: You've hit your 5-hour limit` (giới hạn của tài khoản, reset 15:50 giờ VN); điểm 0 do lỗi API, không phải do skill → **không có kết quả hợp lệ**. Ghi nhận chi phí báo cáo ~4 USD, phần lớn là lần chạy `dev-*` đầu. |
 
 **Quyết định còn mở:** có chạy eval hành vi trước release (M5) không, và chạy bao nhiêu case. Lệnh: `claude plugin eval plugins/cc --scaffold --ablation none -j 2 --no-publish --trust-plugin --allow-tools Bash Write Edit --case '<glob>'`; kết quả vào `plugins/*/evals/results/` (đã gitignore).
