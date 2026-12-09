@@ -1,6 +1,6 @@
 # Plan: Claude-stack-AI — bộ skill, workflow, sub-agent cho dự án dùng AI coding agent
 
-- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); giai đoạn 2 đã triển khai xong M1–M4, chờ phát hành 0.5.0 ([`plan-phase-2.md`](plan-phase-2.md))
+- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); giai đoạn 2 đã xong và phát hành 0.5.0 ([`plan-phase-2.md`](plan-phase-2.md))
 - **Ngày tạo:** 2026-12-08
 - **Cập nhật lần cuối:** 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
 

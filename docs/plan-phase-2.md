@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 2 — Quản lý task, template GitHub và hook (`backlog` + `.github/*` + hooks)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai: M1–M3 xong; M4 xong phần kiểm thử và review, còn round 2–3 trên trình duyệt và phát hành
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); **đã xong và phát hành 0.5.0 (npm + plugin) 2026-12-09**; còn việc theo dõi ở cuối mục 11
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 6b — hook `SessionStart`, 7 — giai đoạn 2, 8b lớp A4)
 - **Plan trước:** [`plan-phase-1b.md`](plan-phase-1b.md) (CLI 0.4.0, plugin 0.4.0)
@@ -318,7 +318,7 @@ Bug tìm được → test tái hiện ở A1/A2/A4, sửa, chạy lại.
 
 **Chưa kiểm thử / lưu ý:** hiển thị issue form và PR template trên GitHub thật kiểm ở round 2–3 (M4, repo sandbox); job A5 hằng đêm chưa chạy lại với `concurrency` (workflow chỉ chạy trên CI); preset hiện chưa chọn dependency bot nên `init --preset` không sinh `dependabot.yml`.
 
-### M3 — Backlog (xong 2026-12-09, chưa phát hành npm)
+### M3 — Backlog (xong 2026-12-09, phát hành cùng M4)
 
 **Đã làm:** `cli/src/backlog/{parse,plan,sync,gh}.ts` và `commands/backlog.ts` (lệnh `backlog sync [--apply] [--repo]`, i18n vi/en); skill `backlog` (`SKILL.md` + `references/{format,slicing}.md`); 6 eval `backlog-*`; `kickoff`, `onboard` trỏ thẳng sang `backlog`; `dev-workflow` nhận `#<n>`; `transitions.md` chuyển 3 dòng _planned_ lên bảng chính, thêm "Backlog awaiting approval", "Backlog approved, not synced", "Backlog synced"; `backlog-md` lên T1; CLI `0.5.0`.
 
@@ -334,7 +334,7 @@ Bug tìm được → test tái hiện ở A1/A2/A4, sửa, chạy lại.
 
 **Chưa kiểm thử / lưu ý vận hành:** `backlog sync --apply` chưa chạy với `gh` thật và repo sandbox (M4, bước đầu tiên); skill gọi `npx -y cc-ai-stack@^0.5`, nên phải publish npm `0.5.0` **trước** khi phát hành plugin; review độc lập M3 làm ở M4; `gh` cần quyền `repo`.
 
-### M4 — Kiểm thử thật, review độc lập, phát hành (2026-12-09, chưa phát hành)
+### M4 — Kiểm thử thật, review độc lập, phát hành (xong và phát hành 2026-12-09)
 
 **Test thật trên repo sandbox** `kiemtn-98/cc-ai-stack-sandbox` (private, tạo theo mục 10.4; dự án sinh bằng `init --preset nest-next-pg`, 2 epic, 4 task):
 - Dry run không tạo gì. `--apply` tạo 8 label, 1 milestone `M1 — MVP`, 4 issue (#1–#4), ghi số vào `docs/backlog.md`, Status thành `Synced 2026-12-09`. Tiêu đề tiếng Việt hiển thị đúng.
@@ -365,8 +365,13 @@ Bug tìm được → test tái hiện ở A1/A2/A4, sửa, chạy lại.
 
 - PR template: tạo nhánh thử `tmp/round3-pr-template` (1 commit) trong sandbox, mở trang compare `main...tmp/round3-pr-template?expand=1` → mô tả PR được điền sẵn đủ các mục Summary / `Closes #` / Tests (ngưỡng coverage 80%) / Risk / Deploy notes. Không tạo PR thật; nhánh thử đã xoá.
 
-**Chưa làm:**
-- e2e API và Playwright của dự án sinh ra (cần Postgres/Docker); chưa dùng thử hook 1 tuần; phát hành npm/plugin 0.5.0; dọn sandbox (đóng #1–#4) khi hết cần.
-- Chưa dùng thử hook 1 tuần (mục 7). Job A5 hằng đêm chưa chạy lại với `concurrency`.
-- **Phát hành:** npm `cc-ai-stack@0.5.0` (cần 2FA, người dùng chạy trong terminal riêng) trước, sau đó `claude plugin tag plugins/cc` và `claude plugin update cc@cc-ai-stack` cho plugin `0.5.0` (đã nâng version trong `plugin.json`).
-- Dọn repo sandbox: đóng/xoá issue sau khi xong round 2–3 (mục 10.4).
+**Phát hành (2026-12-09):**
+- npm `cc-ai-stack@0.5.0` (người dùng publish, 2FA); kiểm tra `npx -y cc-ai-stack@0.5.0 --version` → `0.5.0`.
+- Plugin: tag `cc--v0.5.0` (`claude plugin tag plugins/cc --push`), `claude plugin update cc@cc-ai-stack` nâng `0.3.0` → `0.5.0`; cần khởi động lại Claude Code để hook có hiệu lực.
+- Smoke test bản npm: `backlog sync` (dry-run) trên clone sandbox tìm lại đủ 4 issue qua dấu `cc-backlog` (B-001→#1 … B-004→#4), không tạo gì mới.
+- Lưu ý: lần đầu `npm view` chưa thấy `0.5.0` (registry trễ vài phút) nên tag plugin chờ tới khi bản npm lên.
+
+**Còn theo dõi (không chặn phát hành):**
+- e2e API và Playwright của dự án sinh ra (cần Postgres/Docker).
+- Dùng thử hook `guard` khoảng 1 tuần (mục 7); job A5 hằng đêm chưa chạy lại với `concurrency`.
+- Dọn sandbox: đóng issue #1–#4 khi hết cần (mục 10.4). Smoke `claude -p` với plugin đã cài chưa chạy lại sau khi cập nhật.
