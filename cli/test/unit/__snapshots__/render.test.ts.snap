@@ -193,6 +193,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.prod.example
 *.log
 .claude/settings.local.json
 .DS_Store
@@ -496,6 +497,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.prod.example
 *.log
 .claude/settings.local.json
 .DS_Store
@@ -799,6 +801,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.prod.example
 *.log
 .claude/settings.local.json
 .DS_Store
@@ -1102,6 +1105,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.prod.example
 *.log
 .claude/settings.local.json
 .DS_Store

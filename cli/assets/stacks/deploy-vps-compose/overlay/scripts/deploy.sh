@@ -21,7 +21,7 @@ on_error() {
   if [ "$migrated" = 1 ]; then
     echo "Deploy of $tag failed AFTER the database migration." >&2
     echo "The database was not rolled back. To return to the previous image: bash scripts/rollback.sh" >&2
-    echo "A backup was taken just before the migration (see backups/). Restoring it is a manual step: see docs/runbook.md." >&2
+    echo "A backup was taken just before the migration (see backups/). Restoring it is a manual step: see docs/runbook-deploy.md." >&2
   else
     echo "Deploy of $tag failed BEFORE the database migration. Nothing was changed in the database." >&2
   fi
@@ -29,6 +29,9 @@ on_error() {
 trap on_error ERR
 
 current=$(cat .deploy/current 2>/dev/null || true)
+# Remember what is running before touching anything, so rollback.sh also works after a deploy that fails halfway.
+# Re-deploying the same tag keeps the older "previous".
+if [ -n "$current" ] && [ "$current" != "$tag" ]; then echo "$current" > .deploy/previous; fi
 export IMAGE_PREFIX IMAGE_TAG="$tag"
 
 echo "==> $environment: $tag (running: ${current:-none})"
@@ -40,8 +43,7 @@ compose run --rm migrate
 compose up -d --wait --remove-orphans
 health_check
 
-# Only after everything passed. Re-deploying the same tag keeps the older "previous".
-if [ -n "$current" ] && [ "$current" != "$tag" ]; then echo "$current" > .deploy/previous; fi
+# Only after everything passed.
 printf 'IMAGE_PREFIX=%s\nIMAGE_TAG=%s\n' "$IMAGE_PREFIX" "$tag" > .deploy/env
 echo "$tag" > .deploy/current
 echo "==> done: $tag"

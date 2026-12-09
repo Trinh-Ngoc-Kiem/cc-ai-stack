@@ -11,6 +11,8 @@ One deploy path: `scripts/deploy.sh` runs **on the server**. GitHub Actions (`.g
 3. If the images are private: `docker login ghcr.io` on the server with a token that has `read:packages`.
 4. On GitHub, per environment (`dev`, `prod`): secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`), variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, optional `DEPLOY_PORT`. On `prod`, turn on **required reviewers**.
 
+Each environment needs its own server (or at least its own `DEPLOY_PATH` and its own ports): two environments sharing one directory would overwrite each other's files, and both want ports 80/443.
+
 ## Deploy
 
 - Automatic: a push to `main` deploys `dev`; a `v*` tag deploys `prod` after approval.

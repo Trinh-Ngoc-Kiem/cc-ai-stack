@@ -73,6 +73,9 @@ export async function runScaffold(root: string, manifest: Manifest, generate: Ge
       ROOT_PACKAGE: ['api', 'web'].includes(manifest.name) ? `${manifest.name}-root` : manifest.name,
       COVERAGE: String(manifest.workflow.coverage),
       PNPM_VERSION: versions().pnpm!,
+      DEPLOY_ENVIRONMENTS: `[${manifest.infra.envs.join(', ')}]`,
+      DEPLOY_DEFAULT_ENV: manifest.infra.envs[0]!,
+      DEPLOY_ENV_WORDS: manifest.infra.envs.join(' '),
       WEB_CONTAINER_PORT: manifest.frontend.framework === 'react-vite' ? '80' : '3000',
     };
     for (const pack of plan.packs) applyPack(staging, pack, values);

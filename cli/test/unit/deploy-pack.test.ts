@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { writeFiles } from '../../src/fs/writer';
 import { loadPreset } from '../../src/presets';
 import { projectFiles } from '../../src/render/project';
@@ -70,12 +71,28 @@ describe('deploy packs: generated files', () => {
     expect(read(root, 'docker-compose.prod.yml')).toContain(`http://127.0.0.1:${port}/`);
   });
 
+  it.each([
+    [['dev', 'prod'], '[dev, prod]', 'dev'],
+    [['dev', 'staging', 'prod'], '[dev, staging, prod]', 'dev'],
+    [['prod'], '[prod]', 'prod'],
+  ] as const)('offers exactly the declared environments %j', async (envs, list, fallback) => {
+    const { root } = await scaffolded((m) => { m.infra.envs = [...envs]; });
+    const workflow = read(root, '.github/workflows/deploy.yml');
+    expect(workflow).toContain(`options: ${list}`);
+    expect(workflow).toContain(`default: ${fallback}`);
+    expect(workflow).toContain(`declared=" ${envs.join(' ')} "`);
+    // Never redirected: an undeclared environment is skipped.
+    expect(workflow).toContain('environment= ;;');
+    expect(workflow).toContain("if: needs.build.outputs.environment != ''");
+  });
+
   it('replaces the disabled deploy.yml with the real pipeline', async () => {
     const { root } = await scaffolded();
     const workflow = read(root, '.github/workflows/deploy.yml');
     expect(workflow).not.toContain('not configured yet');
     expect(workflow).toContain('environment: ${{ needs.build.outputs.environment }}');
     expect(workflow).toContain('cancel-in-progress: false');
+    expect(() => parseYaml(workflow)).not.toThrow();
     expect(workflow).toContain('packages: write');
   });
 
@@ -174,6 +191,16 @@ describe('deploy packs: safety rules', () => {
     expect(ci).toContain('fetch-depth: 0');
   });
 
+  // Review finding: .env.* is ignored, which swallowed .env.prod.example the runbook tells people to copy.
+  it('does not git-ignore .env.prod.example but still ignores real env files', async () => {
+    const { root } = await scaffolded();
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    const ignored = (path: string) => spawnSync('git', ['check-ignore', '-q', path], { cwd: root }).status === 0;
+    expect(ignored('.env.prod.example')).toBe(false);
+    expect(ignored('.env.example')).toBe(false);
+    for (const secret of ['.env', '.env.prod', '.env.local']) expect(ignored(secret), secret).toBe(true);
+  });
+
   it('keeps .env files out of the images', async () => {
     const { root } = await scaffolded();
     expect(read(root, '.dockerignore')).toMatch(/\*\*\/\.env\.\*/);
@@ -189,7 +216,7 @@ describe('deploy scripts: behaviour with a stand-in docker', () => {
     const log = join(root, 'calls.log');
     // "compose ... exec ... pg_dump" prints a fake dump; failures can be injected with FAIL=<substring>.
     writeFileSync(join(bin, 'docker'), `#!/usr/bin/env bash
-echo "docker $*" >> "${log}"
+echo "docker $* [tag=\${IMAGE_TAG:-}]" >> "${log}"
 if [ -n "\${FAIL:-}" ] && [[ "$*" == *"\${FAIL}"* ]]; then exit 1; fi
 if [[ "$*" == *pg_dump* ]]; then echo "PGDMP fake"; fi
 exit 0
@@ -260,6 +287,28 @@ echo "curl $*" >> "${log}"
     expect(result.stderr).toContain('AFTER the database migration');
     expect(result.stderr).toContain('scripts/rollback.sh');
     expect(state('current')).toBe('aaa'); // not advanced
+  });
+
+  // Review finding: a deploy that fails after "up" must roll back to what was running before it, not two releases back.
+  it('rolls back a failed deploy to the release that was running before it', async () => {
+    const { run, calls, state } = await setup();
+    run('deploy.sh', ['dev', 'aaa'], PREFIX);
+    run('deploy.sh', ['dev', 'bbb']);
+    expect(run('deploy.sh', ['dev', 'ccc'], { FAIL_HEALTH: '1' }).status).not.toBe(0);
+    const before = calls().length;
+    expect(run('rollback.sh', []).status).toBe(0);
+    const added = calls().slice(before);
+    expect(added).toContain('[tag=bbb]');
+    expect(added).not.toContain('[tag=aaa]');
+    expect(state('current')).toBe('bbb');
+  });
+
+  it('can roll back a failed second deploy even with no earlier history', async () => {
+    const { run, state } = await setup();
+    run('deploy.sh', ['dev', 'aaa'], PREFIX);
+    expect(run('deploy.sh', ['dev', 'bbb'], { FAIL_HEALTH: '1' }).status).not.toBe(0);
+    expect(run('rollback.sh', []).status).toBe(0);
+    expect(state('current')).toBe('aaa');
   });
 
   it('rolls back to the previous tag and never touches the database', async () => {

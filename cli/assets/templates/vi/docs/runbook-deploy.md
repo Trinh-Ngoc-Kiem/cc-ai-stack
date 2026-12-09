@@ -11,6 +11,8 @@ Chỉ có một đường deploy: `scripts/deploy.sh` chạy **trên server**. G
 3. Nếu image private: `docker login ghcr.io` trên server bằng token có quyền `read:packages`.
 4. Trên GitHub, cho từng environment (`dev`, `prod`): secret `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`), variable `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, tuỳ chọn `DEPLOY_PORT`. Với `prod`, bật **required reviewers**.
 
+Mỗi môi trường cần server riêng (hoặc ít nhất `DEPLOY_PATH` và cổng riêng): hai môi trường dùng chung một thư mục sẽ ghi đè file của nhau, và cùng cần cổng 80/443.
+
 ## Deploy
 
 - Tự động: push lên `main` deploy `dev`; tag `v*` deploy `prod` sau khi được duyệt.

@@ -305,13 +305,25 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 2. `find -printf` không có trong BusyBox (A5b local bắt được) → đổi sang `ls -1t`; test "keeps the scripts portable".
 3. Test khoá chạy nhầm `docker` thật (không có PATH giả) → sửa test, dùng docker giả; không để lại tài nguyên.
 
+**Review độc lập (`cc:independent-reviewer`, 2026-12-09) và xử lý**
+
+| # | Phát hiện | Xử lý |
+|---|---|---|
+| 1 High | `previous` chỉ ghi khi deploy thành công → rollback sau deploy hỏng về sai bản (hoặc không có bản) | Đúng. `deploy.sh` ghi `previous` ngay đầu, trước khi đổi gì; 2 test tái hiện mới (fail-health → rollback về bản đang chạy trước đó) |
+| 2 Medium | `.gitignore` sinh ra (`.env.*`) nuốt `.env.prod.example` | Đúng. Thêm `!.env.prod.example` vào gitignore của `monorepo-turbo` và `init`; test `git check-ignore`; snapshot đổi đúng 1 dòng × 4 |
+| 3 Medium | `deploy.yml` cố định `[dev, prod]`, bỏ qua `infra.envs` | Đúng. Placeholder theo manifest; môi trường không khai báo thì **bỏ qua**, không chuyển sang môi trường khác (vd. dự án chỉ có `prod` không bị push main tự deploy prod); test 3 bộ `envs` |
+| 4 Low | Thông báo lỗi trỏ `docs/runbook.md` | Đúng, đổi sang `runbook-deploy.md` |
+| 5 Low | Hai môi trường dùng chung host/`DEPLOY_PATH` ghi đè file nhau trước khi lấy khoá | Không đổi code (hai môi trường chung host đã xung đột cổng 80/443); thêm cảnh báo vào `runbook-deploy.md` |
+| 6 Low | A5b: t1/t2 cùng image, `.env` không so nội dung, prune không chạy | Đúng. Build t1/t2 khác label, kiểm image đang chạy sau t1/t2/rollback; so md5 `.env`; `BACKUP_KEEP=2` và kiểm đúng 2 bản |
+| — | Thiếu test: `adopt` không thêm file deploy; shellcheck ở unit | Chưa làm: `adopt` không đi qua `scaffold`; shellcheck chạy trong CI A5b (và đã chạy tay qua docker) |
+
 **Kiểm thử**
 
 | Lớp | Kết quả |
 |---|---|
-| A1/A2 CLI vitest | 523/523 pass (+41 test mới `deploy-pack.test.ts`: chọn pack theo target, nội dung file, luật an toàn, chạy script thật với docker giả — thứ tự backup→migrate→up→health, idempotent, giữ `BACKUP_KEEP`, dump hỏng chặn trước migrate, rollback không đụng DB, khoá song song, tag/env/path độc hại). Coverage 95,85% lines / 90,35% branches (≥ 80%). typecheck + lint sạch. |
+| A1/A2 CLI vitest | 529/529 pass (+47 test mới `deploy-pack.test.ts`: chọn pack theo target, nội dung file, luật an toàn, chạy script thật với docker giả — thứ tự backup→migrate→up→health, idempotent, giữ `BACKUP_KEEP`, dump hỏng chặn trước migrate, rollback không đụng DB, khoá song song, tag/env/path độc hại). Coverage 95,85% lines / 90,35% branches (≥ 80%). typecheck + lint sạch. |
 | A3 | `validate.py` OK, `claude plugin validate --strict` pass, shellcheck (v stable, `-x -P SCRIPTDIR`) sạch cho 5 script sinh ra + `ci/*.sh` |
-| A5b chạy local | **Pass** (2 lần liên tiếp sau khi sửa bug 2): host key sai bị chặn, thiếu `.env` bị chặn, deploy t1 + `/api/health` + trang chủ qua Caddy, deploy t1 lần 2 (số bản ghi không đổi), deploy t2, rollback về t1 (health xanh, bản ghi không đổi), ≥ 3 backup đọc được. Dọn sạch container/network/volume `cc-e2e-*`. |
+| A5b chạy local | **Pass** (lần cuối sau review, có kiểm image đang chạy t1/t2/rollback, md5 `.env`, prune): host key sai bị chặn, thiếu `.env` bị chặn, deploy t1 + `/api/health` + trang chủ qua Caddy, deploy t1 lần 2 (số bản ghi không đổi), deploy t2, rollback về t1 (health xanh, bản ghi không đổi), ≥ 3 backup đọc được. Dọn sạch container/network/volume `cc-e2e-*`. |
 | Round 2, 3 (browser) | Chưa: chạy trên bản deploy thật ở M5 theo mục 5 |
 
 **Chưa làm / chưa kiểm**
@@ -319,6 +331,6 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 - **Sentry (10.8) chưa làm**: cần pack có điều kiện cho 3 điểm (api, Next, Vite) với dependency mới, phải build thật mới tin được; để đợt riêng sau khi M2 được merge. Compose prod đã truyền `SENTRY_DSN` (rỗng = tắt). `later` vẫn báo `infra.observability: sentry`.
 - A5b mới chạy **local**, chưa chạy trên GitHub Actions (job sẽ chạy trên PR này vì đã sửa `cli/assets/stacks/**`).
 - Không kiểm được trong CI: GHCR thật, Environment có người duyệt, TLS/domain thật → M5. `rollback.sh` toggle `previous` (chạy lần hai quay lại bản vừa rollback) — ghi trong comment, chưa có test riêng.
-- Review độc lập (`cc:dev-review`) cho M2 theo plan làm ở M5; đề xuất làm trước khi merge vì M2 là mốc rủi ro cao.
+- `rollback.sh` toggle `previous` khi chạy lần hai: ghi trong comment, chưa có test riêng. Review độc lập đã chạy cho M2 (bảng trên); M5 chỉ cần review lại phần đổi thêm.
 
 **Lưu ý vận hành**: script gọi bằng `bash scripts/...` (writer không giữ bit thực thi). `docs/runbook-deploy.md` liệt kê thiết lập một lần (user deploy, `.env`, secrets/variables GitHub, required reviewers prod, `docker login ghcr.io`). Chạy A5b local cần Docker, `jq`, node ≥ 24.15 (generator) và cổng 2222/5000/8080 trống.

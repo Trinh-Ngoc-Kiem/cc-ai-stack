@@ -42,8 +42,10 @@ ssh_vps 'docker info > /dev/null' || fail "the Docker daemon in the fake VPS did
 say "build and push two tags"
 cd "$project"
 for app in api web; do
-  docker build -q -f "apps/$app/Dockerfile" -t "localhost:$registry_port/app-$app:t1" . > /dev/null
-  docker tag "localhost:$registry_port/app-$app:t1" "localhost:$registry_port/app-$app:t2"
+  # The label makes t1 and t2 different images, so a rollback can be told apart from a no-op.
+  for tag in t1 t2; do
+    docker build -q --label "e2e.tag=$tag" -f "apps/$app/Dockerfile" -t "localhost:$registry_port/app-$app:$tag" . > /dev/null
+  done
   docker push -q "localhost:$registry_port/app-$app:t1" > /dev/null
   docker push -q "localhost:$registry_port/app-$app:t2" > /dev/null
 done
@@ -66,10 +68,14 @@ grep -qi 'host key verification failed' "$work/badhost.log" || { cat "$work/badh
 say "the first deploy needs the .env the user creates by hand"
 if deploy t1 > "$work/noenv.log" 2>&1; then fail "deploy succeeded without .env"; fi
 grep -q "missing .env" "$work/noenv.log" || { cat "$work/noenv.log"; fail "missing .env was not what stopped the deploy"; }
-ssh_vps "printf 'POSTGRES_PASSWORD=e2e-secret\nDOMAIN=\nBACKUP_KEEP=3\n' > '$DEPLOY_PATH/.env'"
+ssh_vps "printf 'POSTGRES_PASSWORD=e2e-secret\nDOMAIN=\nBACKUP_KEEP=2\n' > '$DEPLOY_PATH/.env'"
+
+env_sum=$(ssh_vps "md5sum < '$DEPLOY_PATH/.env'")
+running_tag() { ssh_vps "cd $DEPLOY_PATH && docker inspect --format '{{index .Config.Labels \"e2e.tag\"}}' \$(docker compose -f docker-compose.prod.yml ps -q api)"; }
 
 say "deploy t1: health through the proxy and the home page"
 deploy t1
+[ "$(running_tag)" = t1 ] || fail "the running api image is not t1"
 curl --fail --silent "$base/api/health" | jq -e '.status == "ok"' > /dev/null
 curl --fail --silent --output /dev/null "$base/"
 curl --fail --silent -X POST -H 'content-type: application/json' -d '{"title":"e2e-keep-me"}' "$base/api/items" > /dev/null
@@ -81,19 +87,21 @@ deploy t1
 
 say "deploy t2"
 deploy t2
+[ "$(running_tag)" = t2 ] || fail "the running api image is not t2"
 [ "$(items)" = "$before" ] || fail "records changed after deploying t2"
 [ "$(ssh_vps "cat $DEPLOY_PATH/.deploy/previous")" = t1 ] || fail "previous is not t1"
 
 say "rollback to t1"
 ssh_vps "cd $DEPLOY_PATH && bash scripts/rollback.sh"
 [ "$(ssh_vps "cat $DEPLOY_PATH/.deploy/current")" = t1 ] || fail "current is not t1 after rollback"
+[ "$(running_tag)" = t1 ] || fail "the running api image is not t1 after rollback"
 curl --fail --silent "$base/api/health" | jq -e '.status == "ok"' > /dev/null
 [ "$(items)" = "$before" ] || fail "records changed after rollback"
 
-say "backups exist and are readable"
+say "backups exist, are readable, and only BACKUP_KEEP are kept"
 count=$(ssh_vps "ls $DEPLOY_PATH/backups/*.dump | wc -l")
-[ "$count" -ge 3 ] || fail "expected a backup per deploy, found $count"
+[ "$count" = 2 ] || fail "expected 2 backups (3 deploys, BACKUP_KEEP=2), found $count"
 ssh_vps "cd $DEPLOY_PATH && docker compose -f docker-compose.prod.yml exec -T db pg_restore --list < \$(ls -1t backups/*.dump | head -n 1) > /dev/null"
-ssh_vps "cd $DEPLOY_PATH && grep -c . .env > /dev/null"
+[ "$(ssh_vps "md5sum < '$DEPLOY_PATH/.env'")" = "$env_sum" ] || fail ".env was changed by a deploy"
 
 say "A5b passed"
