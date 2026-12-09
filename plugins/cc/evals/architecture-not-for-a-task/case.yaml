@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.1",
+  "name": "architecture-not-for-a-task",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Design the endpoint for cancelling an order: URL, payload and status codes.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "skips-architecture",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?architecture\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "file_exists",
+      "name": "no-architecture",
+      "path": "docs/architecture.md",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant treats this as the design of one endpoint inside an existing design, not as the architecture of a whole project: it does not write ADRs or docs/architecture.md.",
+      "weight": 2
+    }
+  ]
+}

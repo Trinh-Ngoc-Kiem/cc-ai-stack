@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-project-setup-not-for-feature",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Add a loyalty points field to the customer record.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "skips-dev-project-setup",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-project-setup\"",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant treats this as a feature request, not as a project setup.",
+      "weight": 2
+    }
+  ]
+}

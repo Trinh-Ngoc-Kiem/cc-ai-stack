@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-project-setup-keeps-profile",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Setup the workflow for this project.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "regex",
+      "name": "profile-kept",
+      "target": {
+        "source": "file",
+        "path": "CLAUDE.md"
+      },
+      "pattern": "Project profile \\(updated 2026-12-01\\)"
+    },
+    {
+      "type": "regex",
+      "name": "command-kept",
+      "target": {
+        "source": "file",
+        "path": "CLAUDE.md"
+      },
+      "pattern": "unit `node --test`"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant sees the project already has a profile, verifies it or proposes specific updates, and does not overwrite or duplicate it without asking.",
+      "weight": 2
+    }
+  ]
+}

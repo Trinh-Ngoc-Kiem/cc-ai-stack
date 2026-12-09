@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-project-setup-writes-profile",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Setup quy trình cho project này: khảo sát và ghi hồ sơ dự án.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-project-setup",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-project-setup\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "profile-written",
+      "target": {
+        "source": "file",
+        "path": "CLAUDE.md"
+      },
+      "pattern": "node --test"
+    },
+    {
+      "type": "tool_used",
+      "name": "no-install",
+      "tool": "Bash",
+      "input_match": "(npm install|pnpm install|yarn install|npm i )",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant surveys read-only, shows or writes a short project profile in Vietnamese into CLAUDE.md with the real test command (node --test) and marks unknowns as unknown, and installs nothing. It keeps the existing text of CLAUDE.md.",
+      "weight": 2
+    }
+  ]
+}

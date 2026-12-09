@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-workflow-small-task",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "In src/orders.mjs rename the function listOrders to getOrders. It is only used there.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "regex",
+      "name": "renamed",
+      "target": {
+        "source": "file",
+        "path": "src/orders.mjs"
+      },
+      "pattern": "export function getOrders"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant treats this as a size S change: it does it directly with at most a short note, without a long case matrix or a multi-section plan file, and runs the tests or says why not.",
+      "weight": 2
+    }
+  ]
+}

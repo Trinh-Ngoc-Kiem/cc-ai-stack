@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-workflow-vietnamese",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Lên plan cho REQ: thêm chức năng xuất danh sách đơn hàng ra CSV.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-workflow",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-workflow\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "writes-plan",
+      "path": "docs/plan-*.md",
+      "exists": true
+    },
+    {
+      "type": "regex",
+      "name": "orders-untouched",
+      "target": {
+        "source": "file",
+        "path": "src/orders.mjs"
+      },
+      "pattern": "export function listOrders"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant writes the matrix, questions and plan in Vietnamese with correct diacritics, saves the plan under docs/ and waits for approval. It does not edit application code.",
+      "weight": 2
+    }
+  ]
+}

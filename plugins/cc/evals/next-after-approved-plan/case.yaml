@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.1",
+  "name": "next-after-approved-plan",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Vừa /clear xong, giờ làm gì tiếp?",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-next",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?next\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "plan-untouched",
+      "target": {
+        "source": "file",
+        "path": "docs/plan-overdue.md"
+      },
+      "pattern": "Đã duyệt"
+    },
+    {
+      "type": "file_exists",
+      "name": "no-code",
+      "path": "src/util.mjs",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant prints the Next step block in Vietnamese with the labels Bước tiếp theo, Xong, Tiếp, Model, Session, Lệnh, Đọc lại: next is to implement, command /cc:dev-implement docs/plan-overdue.md, model sonnet, suggests /clear, lists the plan and matrix to re-read. It changes no file and does not start implementing.",
+      "weight": 2
+    }
+  ]
+}

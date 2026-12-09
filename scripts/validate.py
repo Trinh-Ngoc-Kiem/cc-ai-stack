@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Structural checks for the plugin marketplace. Usage: validate.py [repo-root]"""
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 MAX_SKILL_LINES = 100
@@ -74,6 +77,116 @@ def check_hooks(plugin):
                 fail(script, f"external import '{name}'")
 
 
+GRADER_FIELDS = {
+    "file_exists": ("path",),  # "exists" defaults to true
+    "llm": ("criteria",),
+    "regex": ("target", "pattern"),
+    "tool_used": ("tool", "min"),
+}
+MIN_CASES_PER_SKILL = 3
+SETUP_TIMEOUT = 30
+# input_match of a Skill grader looks like: \"skill\": ?\"(cc:)?architecture\"
+SKILL_IN_MATCH = re.compile(r"\(\w[\w-]*:\)\?([\w-]+)")
+
+
+def regex_ok(path, label, pattern):
+    try:
+        re.compile(pattern)
+    except (re.error, TypeError) as exc:
+        fail(path, f"{label} is not a valid regex ({exc})")
+
+
+def check_setup(case_dir, case):
+    # The unit tests of this script skip the slow part; CI never sets this.
+    if os.environ.get("VALIDATE_SKIP_EVAL_SETUP") == "1" and not (case_dir / ".check-setup").exists():
+        return
+    script = (case.get("context") or {}).get("scaffold_script")
+    if not script:
+        return
+    setup = case_dir / script
+    if not setup.is_file():
+        fail(case_dir / "case.yaml", f"scaffold_script '{script}' is missing")
+        return
+    # A fixture must build offline, quickly, in an empty directory.
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            result = subprocess.run(["bash", str(setup)], cwd=tmp, capture_output=True, text=True, timeout=SETUP_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            fail(setup, f"takes more than {SETUP_TIMEOUT}s")
+            return
+        if result.returncode != 0:
+            fail(setup, f"exits {result.returncode}: {result.stderr.strip()[:200]}")
+
+
+def check_case(case_dir):
+    """Checks one eval case; returns the skills it expects to fire and the ones it expects to stay silent."""
+    fires, silent = set(), set()
+    file = case_dir / "case.yaml"
+    case = load_json(file)
+    if not isinstance(case, dict):
+        return fires, silent
+    if case.get("name") != case_dir.name:
+        fail(file, f"name must be '{case_dir.name}'")
+    execution = case.get("execution") or {}
+    if not str(execution.get("prompt", "")).strip():
+        fail(file, "execution.prompt is required")
+    if not isinstance(execution.get("allowed_tools"), list) or not execution["allowed_tools"]:
+        fail(file, "execution.allowed_tools must be a non-empty list")
+    graders = case.get("graders")
+    if not isinstance(graders, list) or not graders:
+        fail(file, "graders must be a non-empty list")
+        graders = []
+    names = set()
+    for grader in graders:
+        kind = grader.get("type")
+        if kind not in GRADER_FIELDS:
+            fail(file, f"unknown grader type '{kind}'")
+            continue
+        name = grader.get("name")
+        if not name or name in names:
+            fail(file, f"grader name '{name}' is missing or repeated")
+        names.add(name)
+        for field in GRADER_FIELDS[kind]:
+            if field not in grader:
+                fail(file, f"grader '{name}' ({kind}) needs '{field}'")
+        if kind == "regex":
+            regex_ok(file, f"grader '{name}' pattern", grader.get("pattern", ""))
+        if kind == "tool_used":
+            match = grader.get("input_match", "")
+            regex_ok(file, f"grader '{name}' input_match", match)
+            skill = SKILL_IN_MATCH.search(match) if grader.get("tool") == "Skill" else None
+            if skill:
+                (silent if grader.get("max") == 0 else fires).add(skill.group(1))
+    check_setup(case_dir, case)
+    return fires, silent
+
+
+def check_evals(plugin, skill_names):
+    evals = plugin / "evals"
+    if not evals.is_dir():
+        return
+    count, fired, silenced = {}, {}, {}
+    for case_dir in sorted(p for p in evals.iterdir() if p.is_dir() and p.name != "results"):
+        fires, silent = check_case(case_dir)
+        # The longest skill name that prefixes the case name owns it.
+        owner = max((s for s in skill_names if case_dir.name.startswith(s + "-")), key=len, default=None)
+        if owner is None:
+            fail(case_dir, "name must start with a skill name and a dash")
+            continue
+        count[owner] = count.get(owner, 0) + 1
+        if owner in fires:
+            fired[owner] = fired.get(owner, 0) + 1
+        if owner in silent:
+            silenced[owner] = silenced.get(owner, 0) + 1
+    for skill in sorted(skill_names):
+        if count.get(skill, 0) < MIN_CASES_PER_SKILL:
+            fail(evals, f"skill '{skill}' has {count.get(skill, 0)} eval case(s), needs at least {MIN_CASES_PER_SKILL}")
+        elif not fired.get(skill):
+            fail(evals, f"skill '{skill}' has no case that expects it to fire")
+        elif not silenced.get(skill):
+            fail(evals, f"skill '{skill}' has no case that expects it to stay silent")
+
+
 market = load_json(root / ".claude-plugin" / "marketplace.json") or {}
 for entry in market.get("plugins", []):
     plugin = root / entry.get("source", "")
@@ -97,6 +210,7 @@ for entry in market.get("plugins", []):
         check_named(agent, agent.stem)
 
     check_hooks(plugin)
+    check_evals(plugin, {p.name for p in (plugin / "skills").glob("*") if p.is_dir()})
 
     # The main transition table may only suggest commands that exist; planned ones live in a later section.
     table = plugin / "skills" / NEXT_TABLE

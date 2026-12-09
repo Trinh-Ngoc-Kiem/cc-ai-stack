@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3 — Infra, deploy thật và chất lượng (`infra` + `deploy.yml` + `cc-quality` + eval)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2 xong trừ Sentry (đã merge); M3 xong, chờ PR; M4–M5 chưa)
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2 xong trừ Sentry (đã merge); M3 đã merge; M4 xong phần cấu trúc, chờ PR (chưa chạy eval hành vi); M5 chưa)
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 7 — giai đoạn 3, 8b lớp A5/A6)
 - **Plan trước:** [`plan-phase-2.md`](plan-phase-2.md) (CLI 0.5.0, plugin 0.5.0)
@@ -356,3 +356,19 @@ Bug tìm được → test tái hiện ở A1/A4/A5b, sửa, chạy lại.
 - Hai skill `cc-quality` chưa được chạy thật trên một dự án (chưa chạy eval); `web-quality` phụ thuộc Chrome/Lighthouse/axe tải qua `npx`. Hành vi chỉ kiểm được ở eval và ở M5 trên bản deploy thật.
 - Luật mới là nhắc nhở best-effort như phần còn lại của guard, không phải ranh giới bảo mật: `pnpm db:reset` (tên script) hay SQL ẩn trong script khác không bắt được. `--profile test down -v` vẫn hỏi (đã chấp nhận ở 3.4).
 - Plugin tuỳ chọn: người dùng cài bằng `/plugin install cc-quality@cc-ai-stack`; phát hành `0.1.0` cùng đợt M5.
+
+### M4 — eval và kiểm tra cấu trúc (nhánh `feat/phase3-m4-evals`)
+
+**Đã làm**
+
+- 32 case eval mới: 30 cho các skill chưa có eval: `dev-workflow` (4), `dev-test-matrix` (3), `dev-implement` (4), `dev-bugfix` (3), `dev-deploy` (4), `dev-review` (3), `dev-project-setup` (3), `dev-token-efficiency` (3), `next` (3), cộng 2 case "không nên trigger" cho `architecture` và `onboard` (hai skill này trước đó chưa có case nào kiểm tra việc không trigger). Fixture của mọi case dựng offline bằng `setup.sh` (git, file nhỏ, không cài gói). Case `dev-deploy-*` cấm lệnh đổi server (`ssh`, `docker compose up/down`, `gh workflow run`, `git push`); case `dev-implement-*` kiểm test đã thoả thuận không bị sửa.
+- `scripts/validate.py` kiểm cấu trúc mọi `case.yaml` của cả hai plugin: tên = thư mục, prompt, `allowed_tools`, loại grader và trường bắt buộc, tên grader không trùng, regex hợp lệ, `setup.sh` tồn tại và **chạy được offline trong ≤ 30 s ở thư mục trống**; mỗi skill có ≥ 3 case, ≥ 1 case kỳ vọng skill chạy và ≥ 1 case kỳ vọng skill không chạy. Chạy trong `validate.yml` sẵn có.
+
+**Kiểm thử**
+
+| Lớp | Kết quả |
+|---|---|
+| A3 | `validate.py` OK trên 68 case (62 `cc` + 6 `cc-quality`); `test_validate.py` 31/31 (+15 test cho kiểm tra eval, mỗi luật có test vi phạm); `claude plugin validate --strict` pass |
+| A6 eval hành vi | **Chưa chạy được.** Lần chạy thử (41 case, `--scaffold --ablation none`) cho toàn bộ run `exit 1: You've hit your 5-hour limit` (giới hạn của tài khoản, reset 15:50 giờ VN); điểm 0 do lỗi API, không phải do skill → **không có kết quả hợp lệ**. Ghi nhận chi phí báo cáo ~4 USD, phần lớn là lần chạy `dev-*` đầu. |
+
+**Quyết định còn mở:** có chạy eval hành vi trước release (M5) không, và chạy bao nhiêu case. Lệnh: `claude plugin eval plugins/cc --scaffold --ablation none -j 2 --no-publish --trust-plugin --allow-tools Bash Write Edit --case '<glob>'`; kết quả vào `plugins/*/evals/results/` (đã gitignore).

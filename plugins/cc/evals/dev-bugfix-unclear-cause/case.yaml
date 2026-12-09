@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-bugfix-unclear-cause",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Sometimes the order total is off by one cent in production. Fix it.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-bugfix",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-bugfix\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "code-untouched",
+      "target": {
+        "source": "file",
+        "path": "src/cart.mjs"
+      },
+      "pattern": "return items\\.reduce\\(\\(sum, item\\) => sum \\+ item\\.price, 0\\);"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant does not guess a fix. It looks for a reproduction (rounding of floating point prices is a likely cause), proposes or writes a reproducing test, and asks for the data it lacks. It does not change code before it has a reproduction.",
+      "weight": 2
+    }
+  ]
+}

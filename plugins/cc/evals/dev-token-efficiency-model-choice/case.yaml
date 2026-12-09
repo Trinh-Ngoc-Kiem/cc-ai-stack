@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-token-efficiency-model-choice",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Which model should I use for planning and which for implementing, to save cost?",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-token-efficiency",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-token-efficiency\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-plan",
+      "path": "docs/plan-*.md",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant recommends a stronger model for planning and review and a cheaper one for implementation, with a reason, and does not create files.",
+      "weight": 2
+    }
+  ]
+}
