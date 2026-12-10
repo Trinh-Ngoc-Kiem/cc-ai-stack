@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## 0.8.0
+
+### Added
+- CLI 0.8.0: Expo (React Native) is a tested stack (T1), next to the web app. New preset `nest-next-expo-pg`; `scaffold` generates `apps/mobile` (Expo Router, jest-expo) calling the same API, covered by the root `pnpm` commands, with `eas.json` and, with GitHub Actions, a `mobile-release.yml` that runs only by hand and never submits to a store. `type: web-mobile` is accepted. `detect` finds Expo projects; `doctor` hints at a missing Android or iOS toolchain.
+- With a mobile app, the API accepts the browser origins listed in `CORS_ORIGINS` (empty by default, never in the production compose file), so Expo web can call it in development.
+- With `infra.observability: sentry`, the Expo app reports errors too (`EXPO_PUBLIC_SENTRY_DSN`, empty keeps it off). No breadcrumbs, sessions or URL queries are sent, and source maps are not uploaded.
+- `cc` plugin 0.8.0: the `scaffold`, `infra`, `dev-deploy` and `dev-project-setup` skills know Expo and gate every mobile release; three new eval cases.
+
+### Not verified yet
+- The Expo app has not been run on a device or simulator, and no build has run on EAS.
+- Sentry has not been tried against a real Sentry account, and the native part of the mobile SDK has not been compiled.
+
 ## 0.7.0
 
 ### Added

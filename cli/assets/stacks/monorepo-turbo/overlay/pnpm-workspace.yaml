@@ -7,4 +7,4 @@ allowBuilds:
   # Ships prebuilt binaries.
   '@parcel/watcher': false
   # Install-time telemetry.
-  '@scarf/scarf': false
+  '@scarf/scarf': false__ALLOW_BUILDS__

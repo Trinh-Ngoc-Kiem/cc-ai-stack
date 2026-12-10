@@ -7,10 +7,10 @@ name: task-app
 type: fullstack
 layout: { kind: monorepo, tool: turborepo, packageManager: pnpm }
 language: python
-backend: { framework: fastapi, api: [rest] }
+backend: { framework: django, api: [rest] }
 frontend: { framework: nextjs, ui: [tailwind], state: [tanstack-query] }
 mobile: none
-data: { db: postgres, orm: sqlalchemy, cache: none, queue: none, search: none, storage: none }
+data: { db: postgres, orm: django, cache: none, queue: none, search: none, storage: none }
 auth: self-jwt
 aiFeatures: none
 infra: { target: vps-compose, iac: none, envs: [dev, prod], observability: none }
@@ -74,5 +74,13 @@ cat > docs/architecture.md <<'FIXTURE'
 
 - **Status:** Approved
 
-Next.js web, FastAPI service, PostgreSQL.
+Next.js web, Django service, PostgreSQL.
+FIXTURE
+cat > 'docs/infra.md' <<'FIXTURE'
+# Infrastructure: task-app
+
+- **Status:** Approved
+- **Updated:** 2026-12-03
+
+One VPS with Docker Compose, environments dev and prod, daily backup.
 FIXTURE

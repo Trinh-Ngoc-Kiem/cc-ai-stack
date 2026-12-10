@@ -1,0 +1,8 @@
+{
+  "target": "apps/mobile",
+  "package": {
+    "dependencies": {
+      "@sentry/react-native": "~8.28.1"
+    }
+  }
+}

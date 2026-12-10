@@ -3,3 +3,4 @@
 # Android emulator: http://10.0.2.2:3001
 # Physical device (Expo Go): http://<LAN IP of your computer>:3001
 EXPO_PUBLIC_API_URL=
+__MOBILE_ENV_SENTRY__

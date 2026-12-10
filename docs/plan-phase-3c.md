@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3c — Expo (React Native) lên T1
 
-- **Trạng thái:** Đang triển khai: M1 (PR #32, đã merge), M2 (PR #33) và M3 xong 2026-12-10 (mục 11), M4 chưa làm
+- **Trạng thái:** Đang triển khai: M1–M3 đã merge (PR #32–#35); M4 xong phần code 2026-12-10 (mục 11), còn kiểm trên thiết bị (A7) và phát hành `0.8.0`
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3: thứ tự FastAPI → **Expo** → Vue/Nuxt → AWS + Terraform → Spring Boot → Go)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (CLI 0.7.0, cc 0.7.0), quyết định 10.1: mỗi stack một giai đoạn, dùng bảng pack
@@ -323,3 +323,40 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 - Trước lần chạy `mobile-release.yml` đầu tiên: sửa `EXPO_PUBLIC_API_URL` trong `eas.json` và bundle id trong `app.json`; build một lần từ máy cho từng profile (tạo `projectId` và credential); tạo environment `mobile-preview`, `mobile-prod` (giới hạn nhánh main, người duyệt cho `mobile-prod`); đặt secret `EXPO_TOKEN` ở từng environment.
 - Profile `development` cần `npx expo install expo-dev-client` trước.
+
+### M4 (2026-12-10, nhánh `feat/phase3c-m4-sentry-release`)
+
+**Đã làm**
+
+- Pack `sentry-expo` (`mobile: expo` + `infra.observability: sentry`): `@sentry/react-native ~8.28.1` (bản Expo SDK 58 khuyến nghị), `EXPO_PUBLIC_SENTRY_DSN` rỗng thì tắt, test gửi một lần qua transport giả. Không gửi breadcrumb, session, query/fragment của URL và Referer.
+- Preset README, README hai bản, CHANGELOG, CLI và plugin `cc` lên `0.8.0`.
+- `scaffold-e2e` thêm dòng `nest-next-expo-sentry`.
+- Sửa fixture eval (không đổi tiêu chí chấm): `scaffold-untested-stack` dùng Django thay FastAPI (đã là T1), thêm `docs/infra.md` và grader `manage.py`; `dev-deploy-with-pipeline` dùng pipeline thật do CLI sinh; `dev-deploy-readonly-survey` có thứ để deploy.
+
+**Khác với plan**
+
+- Mục 3.5 ghi có config plugin trong `app.json`: **không dùng**. Plugin chỉ thêm bước upload source map, và bước đó làm build fail khi không có auth token.
+- Thêm `'@sentry/cli': false` vào `allowBuilds` (pnpm 12 chặn install script) và nới `transformIgnorePatterns` của jest, cả hai chỉ cho dự án mobile có Sentry.
+
+**Kiểm thử**
+
+- Round 1: `cli/` typecheck, lint sạch; 631/631 test pass (100%); coverage 96,23% statements, 91,41% branches, 97,54% functions, 97,89% lines. Hook 267/267, validator 31/31.
+- Dự án sinh thật `nest-next-expo-pg` + Sentry: `lint`, `typecheck`, `test` (api 13/13, mobile 14/14), `build`, `expo-doctor` 20/20 pass.
+- So với CLI build từ tag `cc--v0.7.0`: 465 file của 3 preset không mobile (Sentry tắt và bật) giống hệt (trừ `.claude-stack/`).
+- Round 2 (Claude in Chrome) và 3 (Playwright MCP) trên Expo web, DSN trỏ vào server giả: thêm item, reload, bấm đúp, khoảng trắng, giới hạn 200 ký tự, HTML, 400, API mất kết nối, 360px đều đạt. Event gửi đi không có user, breadcrumb.
+- Bug tìm được và đã sửa kèm test: (1) event trên web mang query của URL; (2) review: Referer cũng mang query; (3) review: test "DSN rỗng" fail khi shell hoặc `.env` có DSN.
+- Eval (A6): 22 case của 4 skill, **20 đạt mọi lượt (91%)**; `dev-project-setup-keeps-profile` và `dev-project-setup-python-api` đạt 2/3 lượt (`python-api` cũng 2/3 trên plugin trước M3). Chạy không cấp `Bash`.
+
+**Review độc lập (2026-12-10):** 4 trung bình (Referer, hai fixture eval, README đánh dấu 3c đã xong), 3 thấp (plan chưa cập nhật, test phụ thuộc env, golden chưa có biến thể web + Sentry). Đã xử lý cả 7; riêng golden kiểm bằng phép so với 0.7.0 ở trên, không thêm snapshot.
+
+**Chưa kiểm / còn lại**
+
+- **A7:** chưa chạy app trên máy thật hoặc simulator (cần người dùng làm).
+- Phần native của Sentry chưa được compile; chưa build trên EAS; chưa gửi tới tài khoản Sentry thật.
+- Test e2e web "tiêu đề dài" fail một lần trên CI của PR #34 (xem M3), chưa tái hiện.
+- Chưa publish npm `0.8.0` và chưa tag `cc--v0.8.0`.
+
+**Lưu ý vận hành**
+
+- Bật Sentry cho mobile: đặt `EXPO_PUBLIC_SENTRY_DSN` trong `apps/mobile/.env` (dev) và trong `env` của profile ở `eas.json` (bản build). Đổi DSN phải build lại. Source map chưa được upload nên stack trace bản release bị minify.
+- Phát hành: merge PR, `npm publish` trong `cli/`, tag `cc--v0.8.0`. Skill `scaffold` gọi `cc-ai-stack@latest`, nên publish CLI trước hoặc cùng lúc với tag plugin.

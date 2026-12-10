@@ -37,6 +37,7 @@ jobs:
           - { name: nest-next-sentry, preset: nest-next-pg, observability: sentry }
           - { name: fastapi-vite-sentry, preset: fastapi-next-pg, observability: sentry, web: react-vite }
           - { name: nest-next-expo-pg, preset: nest-next-expo-pg }
+          - { name: nest-next-expo-sentry, preset: nest-next-expo-pg, observability: sentry }
           # Not a preset: the Python backend and the Vite web app next to Expo.
           - { name: fastapi-vite-expo, preset: fastapi-next-pg, web: react-vite, mobile: expo }
     steps:
