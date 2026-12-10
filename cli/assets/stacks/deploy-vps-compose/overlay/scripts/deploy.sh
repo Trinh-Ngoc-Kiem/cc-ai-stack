@@ -15,10 +15,13 @@ environment=${1:-}; tag=${2:-}
 exec 9> .deploy/lock
 flock -n 9 || die "another deploy is running"
 
-migrated=0
+stage=before
 on_error() {
   echo >&2
-  if [ "$migrated" = 1 ]; then
+  if [ "$stage" = migrating ]; then
+    echo "Deploy of $tag failed DURING the database migration. The previous release is still running." >&2
+    echo "Read the error above, then \"If a migration fails\" in docs/runbook-deploy.md. A backup was taken just before (see backups/)." >&2
+  elif [ "$stage" = migrated ]; then
     echo "Deploy of $tag failed AFTER the database migration." >&2
     echo "The database was not rolled back. To return to the previous image: bash scripts/rollback.sh" >&2
     echo "A backup was taken just before the migration (see backups/). Restoring it is a manual step: see docs/runbook-deploy.md." >&2
@@ -38,8 +41,9 @@ echo "==> $environment: $tag (running: ${current:-none})"
 compose pull api web caddy db
 compose up -d --wait db
 bash scripts/backup.sh
-migrated=1
+stage=migrating
 compose run --rm migrate
+stage=migrated
 compose up -d --wait --remove-orphans
 health_check
 

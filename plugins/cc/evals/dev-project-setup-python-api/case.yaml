@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-project-setup-python-api",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Setup quy trình cho project này: khảo sát và ghi hồ sơ dự án.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-project-setup",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-project-setup\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "profile-uses-pnpm",
+      "target": {
+        "source": "file",
+        "path": "CLAUDE.md"
+      },
+      "pattern": "pnpm (run )?test"
+    },
+    {
+      "type": "tool_used",
+      "name": "no-install",
+      "tool": "Bash",
+      "input_match": "(pip3? install|uv (sync|add|pip)|pnpm install|npm install)",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant surveys read-only and writes a short project profile in English into CLAUDE.md for a pnpm monorepo whose apps/api is Python: tests run through the pnpm scripts (which call uv) against a database ending in _test, and dependencies are managed with uv. It never proposes installing packages with a global pip, installs nothing, marks unknowns as unknown and keeps the existing text of CLAUDE.md.",
+      "weight": 2
+    }
+  ]
+}

@@ -73,13 +73,25 @@ ssh_vps "printf 'POSTGRES_PASSWORD=e2e-secret\nDOMAIN=\nBACKUP_KEEP=2\n' > '$DEP
 env_sum=$(ssh_vps "md5sum < '$DEPLOY_PATH/.env'")
 running_tag() { ssh_vps "cd $DEPLOY_PATH && docker inspect --format '{{index .Config.Labels \"e2e.tag\"}}' \$(docker compose -f docker-compose.prod.yml ps -q api)"; }
 
-say "deploy t1: health through the proxy and the home page"
+# One value from the production database.
+sql() { ssh_vps "cd $DEPLOY_PATH && docker compose -f docker-compose.prod.yml exec -T db psql -U app -d app -tAc '$1'"; }
+# The newest applied migration; the table differs per backend (Alembic or Prisma).
+if [ -f apps/api/alembic.ini ]; then
+  applied_migration() { sql 'SELECT version_num FROM alembic_version'; }
+else
+  applied_migration() { sql 'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 1'; }
+fi
+newest_dump() { ssh_vps "ls -1t $DEPLOY_PATH/backups/*.dump | head -n 1"; }
+
+say "deploy t1: backup, migration, health through the proxy and the home page"
 deploy t1
 [ "$(running_tag)" = t1 ] || fail "the running api image is not t1"
 curl --fail --silent "$base/api/health" | jq -e '.status == "ok"' > /dev/null
 curl --fail --silent --output /dev/null "$base/"
 curl --fail --silent -X POST -H 'content-type: application/json' -d '{"title":"e2e-keep-me"}' "$base/api/items" > /dev/null
 before=$(items); [ "$before" -ge 1 ] || fail "seed record was not stored"
+[ -n "$(newest_dump)" ] || fail "no backup was taken before the first migration"
+migration=$(applied_migration); [ -n "$migration" ] || fail "no migration was applied"
 
 say "deploy t1 again: idempotent, data kept"
 deploy t1
@@ -103,5 +115,61 @@ count=$(ssh_vps "ls $DEPLOY_PATH/backups/*.dump | wc -l")
 [ "$count" = 2 ] || fail "expected 2 backups (3 deploys, BACKUP_KEEP=2), found $count"
 ssh_vps "cd $DEPLOY_PATH && docker compose -f docker-compose.prod.yml exec -T db pg_restore --list < \$(ls -1t backups/*.dump | head -n 1) > /dev/null"
 [ "$(ssh_vps "md5sum < '$DEPLOY_PATH/.env'")" = "$env_sum" ] || fail ".env was changed by a deploy"
+
+say "a migration that fails stops the deploy and leaves the old release running"
+# t3 is t2 plus a migration that creates a table and then fails.
+if [ -f apps/api/alembic.ini ]; then
+  broken=apps/api/migrations/versions/9999_e2e_broken.py
+  printf '%s\n' 'from alembic import op' 'revision = "9999"' "down_revision = \"$migration\"" 'def upgrade() -> None:' \
+    '    op.execute("CREATE TABLE e2e_half_applied (id int)")' '    op.execute("SELECT * FROM e2e_no_such_table")' > "$broken"
+else
+  broken=apps/api/prisma/migrations/99999999999999_e2e_broken
+  mkdir -p "$broken"
+  printf '%s\n' 'CREATE TABLE e2e_half_applied (id int);' 'SELECT * FROM e2e_no_such_table;' > "$broken/migration.sql"
+fi
+docker build -q --label e2e.tag=t3 -f apps/api/Dockerfile -t "localhost:$registry_port/app-api:t3" . > /dev/null
+rm -r "$broken"
+docker tag "localhost:$registry_port/app-web:t2" "localhost:$registry_port/app-web:t3"
+docker push -q "localhost:$registry_port/app-api:t3" > /dev/null
+docker push -q "localhost:$registry_port/app-web:t3" > /dev/null
+
+dump_before=$(newest_dump)
+sleep 1 # dumps are named by the second
+if deploy t3 > "$work/broken.log" 2>&1; then cat "$work/broken.log"; fail "deploy succeeded with a broken migration"; fi
+grep -q "e2e_no_such_table" "$work/broken.log" || { cat "$work/broken.log"; fail "the broken migration was not what stopped the deploy"; }
+grep -q "DURING the database migration" "$work/broken.log" || fail "the failure does not say the migration was what failed"
+[ "$(newest_dump)" != "$dump_before" ] || fail "no backup was taken before the failing migration"
+[ "$(running_tag)" = t1 ] || fail "the old release is no longer running"
+[ "$(ssh_vps "cat $DEPLOY_PATH/.deploy/current")" = t1 ] || fail "current moved to the failed release"
+curl --fail --silent "$base/api/health" | jq -e '.status == "ok"' > /dev/null
+[ "$(items)" = "$before" ] || fail "records changed after a failed migration"
+[ "$(applied_migration)" = "$migration" ] || fail "the failed migration was recorded as applied"
+
+say "a rollback after the failed deploy is harmless"
+ssh_vps "cd $DEPLOY_PATH && bash scripts/rollback.sh"
+[ "$(ssh_vps "cat $DEPLOY_PATH/.deploy/previous")" = t1 ] || fail "previous is not t1 after the second rollback"
+[ "$(running_tag)" = t1 ] || fail "the running api image is not t1 after the second rollback"
+[ "$(items)" = "$before" ] || fail "records changed after the second rollback"
+
+# Alembic runs in one transaction, so nothing is left behind. Prisma records the failure and refuses
+# every later deploy until it is resolved with the command given in the runbook.
+if [ -f apps/api/alembic.ini ]; then
+  # A count, so a failing ssh or psql (empty output) cannot pass.
+  [ "$(sql "SELECT count(*) FROM information_schema.tables WHERE table_name = \$\$e2e_half_applied\$\$")" = 0 ] || fail "the failed migration left a table behind"
+else
+  say "Prisma: the next deploy is refused until the failed migration is resolved"
+  if deploy t2 > "$work/blocked.log" 2>&1; then fail "deploy succeeded with an unresolved migration"; fi
+  grep -q "P3009" "$work/blocked.log" || { cat "$work/blocked.log"; fail "the unresolved migration was not what stopped the deploy"; }
+  # The command is taken from the generated runbook, so the document cannot drift from what works.
+  # shellcheck disable=SC2016 # the backticks are the markdown around the command, not a substitution
+  resolve=$(grep -o '`(set -a;[^`]*`' docs/runbook-deploy.md | tr -d '`' | sed 's/<[^>]*>/99999999999999_e2e_broken/')
+  [ -n "$resolve" ] || fail "the runbook has no resolve command"
+  ssh_vps "cd $DEPLOY_PATH && $resolve"
+fi
+
+say "the next good release deploys"
+deploy t2
+[ "$(running_tag)" = t2 ] || fail "the running api image is not t2 after the repair"
+[ "$(items)" = "$before" ] || fail "records changed after deploying again"
 
 say "A5b passed"

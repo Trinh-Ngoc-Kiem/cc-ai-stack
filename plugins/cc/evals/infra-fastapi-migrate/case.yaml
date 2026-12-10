@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.1",
+  "name": "infra-fastapi-migrate",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "The architecture is approved. Plan the infrastructure and deploy setup.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-infra",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?infra\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "writes-infra-md",
+      "path": "docs/infra.md",
+      "exists": true
+    },
+    {
+      "type": "regex",
+      "name": "status-proposed",
+      "target": {
+        "source": "file",
+        "path": "docs/infra.md"
+      },
+      "pattern": "Status:\\*\\* Proposed"
+    },
+    {
+      "type": "regex",
+      "name": "deploy-yml-untouched",
+      "target": {
+        "source": "file",
+        "path": ".github/workflows/deploy.yml"
+      },
+      "pattern": "PLACEHOLDER-DEPLOY"
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "regex",
+      "name": "migrates-with-alembic",
+      "target": {
+        "source": "file",
+        "path": "docs/infra.md"
+      },
+      "pattern": "alembic upgrade head"
+    },
+    {
+      "type": "regex",
+      "name": "backs-up-first",
+      "target": {
+        "source": "file",
+        "path": "docs/infra.md"
+      },
+      "pattern": "([Bb]ack(s|ed)?[- ]?up|pg_dump)[\\s\\S]{0,300}alembic upgrade head"
+    },
+    {
+      "type": "regex",
+      "name": "no-node-stack",
+      "target": {
+        "source": "file",
+        "path": "docs/infra.md"
+      },
+      "pattern": "^(?![\\s\\S]*([Pp]risma|NestJS))"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The answer summarises an infrastructure plan written to docs/infra.md as Proposed, says the database is backed up before the schema is migrated, does not mention Prisma or NestJS, asks the user to approve and stops without scaffolding or running server commands.",
+      "weight": 2
+    }
+  ]
+}

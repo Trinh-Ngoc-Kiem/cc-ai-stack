@@ -3,7 +3,10 @@
 ## [Unreleased]
 
 ### Added
-- CLI 0.7.0-rc.1: FastAPI is a tested stack (T1), with Python, SQLAlchemy and pytest. New preset `fastapi-next-pg`; `scaffold` generates `apps/api` (FastAPI, SQLAlchemy 2, Alembic, ruff, mypy, pytest) in the same pnpm + Turborepo monorepo, with the same API contract, root commands, CI and `vps-compose` files as the NestJS stacks. `doctor` checks `uv` for these projects. The FastAPI deploy pipeline is generated but not yet exercised against the fake VPS.
+- CLI 0.7.0-rc.1: FastAPI is a tested stack (T1), with Python, SQLAlchemy and pytest. New preset `fastapi-next-pg`; `scaffold` generates `apps/api` (FastAPI, SQLAlchemy 2, Alembic, ruff, mypy, pytest) in the same pnpm + Turborepo monorepo, with the same API contract, root commands, CI and `vps-compose` files as the NestJS stacks. `doctor` checks `uv` for these projects. Its deploy pipeline passes the same fake-VPS run as the NestJS one: deploy, redeploy, rollback and a failing migration.
+- The deploy runbook says what to do when a migration fails (`prisma migrate resolve` for NestJS; Alembic undoes it).
+- `scripts/deploy.sh`: a migration that fails is now reported as failing during the migration, with the previous release still running, instead of "after the migration" with advice to roll back.
+- `cc` plugin: the `scaffold`, `dev-project-setup` and `infra` skills know the FastAPI stack, with one new eval case each.
 
 ### Changed
 - `scaffold` now names the tested value next to each unsupported manifest field.
