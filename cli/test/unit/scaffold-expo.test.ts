@@ -82,6 +82,11 @@ describe('[C-PL-04] [C-PL-05] type web-mobile', () => {
     expect(plan.unsupported).toEqual(['mobile = none (tested: expo, or set type: fullstack)']);
   });
 
+  it('does not suggest fullstack when the mobile stack itself has no pack', () => {
+    const plan = planScaffold(manifest((m) => { m.type = 'web-mobile'; m.mobile = 'flutter'; }));
+    expect(plan.unsupported).toEqual(['mobile = flutter (tested: expo)']);
+  });
+
   it('gives the same result as fullstack when mobile is expo', () => {
     const { packs, steps, unsupported } = planScaffold(manifest((m) => { m.type = 'web-mobile'; }));
     const fullstack = planScaffold(manifest());
@@ -113,6 +118,15 @@ describe('scaffold run with Expo', () => {
     expect(read(root, 'apps/mobile/jest.config.js')).toContain('lines: 80');
     expect(read(root, 'CLAUDE.md')).toContain('jest-expo (mobile)');
     expect(result.later).toEqual(['auth: self-jwt']);
+  });
+
+  // The .env file is git-ignored, so without this a changed API address would replay a cached bundle.
+  it('rebuilds the mobile app when its .env changes', async () => {
+    const { root } = await scaffold(manifest());
+    expect(JSON.parse(read(root, 'apps/mobile/turbo.json'))).toEqual({
+      extends: ['//'],
+      tasks: { build: { inputs: ['$TURBO_DEFAULT$', '.env*'] } },
+    });
   });
 
   it('names the root package so it does not collide with an app', async () => {

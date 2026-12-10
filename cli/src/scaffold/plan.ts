@@ -67,7 +67,7 @@ export function planScaffold(manifest: Manifest): Plan {
   const unsupported = required
     .filter(([, value, allowed]) => !allowed.includes(String(value)))
     .map(([field, value, allowed]) => {
-      const hint = field === 'mobile' && webMobile ? ', or set type: fullstack' : '';
+      const hint = field === 'mobile' && webMobile && value === 'none' ? ', or set type: fullstack' : '';
       return `${field} = ${String(value) || '(empty)'} (tested: ${allowed.join(', ')}${hint})`;
     });
 

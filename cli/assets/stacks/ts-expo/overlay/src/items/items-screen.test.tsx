@@ -5,8 +5,8 @@ import { ItemsScreen } from './items-screen';
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body });
 
 // A tiny in-memory API behind fetch.
-function stubApi(options: { listFails?: boolean; createFails?: boolean; offline?: boolean } = {}) {
-  const items: { id: number; title: string }[] = [];
+function stubApi(options: { listFails?: boolean; createFails?: boolean; offline?: boolean; seed?: string[] } = {}) {
+  const items = (options.seed ?? []).map((title, index) => ({ id: index + 1, title }));
   const fetch = jest.fn(async (_url: string, init?: RequestInit) => {
     if (init?.method === 'POST') {
       if (options.offline) throw new TypeError('Network request failed');
@@ -33,6 +33,14 @@ afterAll(() => {
 });
 
 describe('ItemsScreen', () => {
+  it('lists the items the API already has', async () => {
+    stubApi({ seed: ['bread', 'milk'] });
+    await render(<ItemsScreen />);
+    expect(await screen.findByText('bread')).toBeTruthy();
+    expect(screen.getByText('milk')).toBeTruthy();
+    expect(screen.queryByText('No items yet.')).toBeNull();
+  });
+
   it('shows the items of the API after adding one', async () => {
     const fetch = stubApi();
     await render(<ItemsScreen />);

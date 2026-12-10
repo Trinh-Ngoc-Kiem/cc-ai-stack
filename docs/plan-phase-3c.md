@@ -224,19 +224,28 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - `eslint` của `apps/mobile` pin **9.39.5**: `eslint-plugin-react` (trong `eslint-config-expo`) lỗi với ESLint 10. api/web giữ nguyên.
 - `tsconfig.json` của mobile khai `types: ["jest"]` (TypeScript 6 không tự nạp).
 - `slug` đổi `.` và `_` thành `-`; tên bắt đầu bằng số hoặc là từ khoá Java được thêm tiền tố `app` trong bundle id và scheme.
+- Placeholder tên là `__APP_SCHEME__` và `__APP_SLUG__` (mục 3.2 ghi `__EXPO_SCHEME__`).
+- Thêm `apps/mobile/turbo.json` (xem mục review bên dưới).
 
 **Kiểm thử**
 
-- `cli/`: typecheck, lint sạch; 600/600 test pass (100%); coverage 96,21% statements, 91,27% branches, 97,53% functions, 97,87% lines.
+- `cli/`: typecheck, lint sạch; 602/602 test pass (100%); coverage 96,21% statements, 91,28% branches, 97,53% functions, 97,87% lines.
 - Golden: 3 snapshot NestJS cũ không đổi; thêm snapshot `fastapi-next-pg` chụp trước khi sửa code (C-PL-01).
 - Case: C-PL-01..07, C-MOB-01..04 pass. C-E2E-04 pass (build lần 2 trúng cache cho mobile).
-- Dự án sinh thật, hai biến thể NestJS + Next.js + Expo và FastAPI + Vite + Expo: `install`, `lint`, `typecheck`, `test` (mobile 10/10, coverage 100%), `build`, `expo-doctor`, `docker compose build` đều pass. Đã thử bỏ guard chống gửi hai lần: test tương ứng fail đúng.
-- **Chưa kiểm:** `pnpm test:e2e`, `pnpm e2e`, `compose up` trên dự án có mobile (đưa vào `scaffold-e2e` ở M2); chạy app trên thiết bị/simulator (A7, M4); round 2–3 trên Expo web (cần CORS của M2); chưa có review độc lập.
+- Dự án sinh thật, hai biến thể NestJS + Next.js + Expo và FastAPI + Vite + Expo: `install`, `lint`, `typecheck`, `test` (mobile 11/11 ở biến thể NestJS sau review, 10/10 ở biến thể FastAPI chạy trước review; coverage 100%), `build`, `expo-doctor`, `docker compose build` đều pass. Đã thử bỏ guard chống gửi hai lần: test tương ứng fail đúng.
+- **Chưa kiểm:** `pnpm test:e2e`, `pnpm e2e`, `compose up` trên dự án có mobile (đưa vào `scaffold-e2e` ở M2); chạy app trên thiết bị/simulator (A7, M4); round 2–3 trên Expo web (cần CORS của M2).
+
+**Review độc lập (2026-12-10):** không có lỗi chặn merge; 4 điểm mức thấp, đã xử lý cả 4:
+
+- `type: web-mobile` + `mobile: flutter` gợi ý sai "set type: fullstack" → chỉ gợi ý khi `mobile: none` (có test).
+- Đổi `EXPO_PUBLIC_API_URL` trong `apps/mobile/.env` rồi `pnpm build` vẫn trúng cache turbo, bundle giữ URL cũ → `apps/mobile/turbo.json` thêm `.env*` vào `inputs` (có test; đã đo trên dự án thật: cache miss và URL mới có trong bundle).
+- Tên placeholder khác plan → ghi ở trên.
+- C-MOB-01 thiếu trường hợp API đã có item lúc tải đầu → thêm test jest-expo.
 
 **Lưu ý vận hành**
 
 - Dự án sinh ra: `apps/mobile/.env` với `EXPO_PUBLIC_API_URL` (xem `.env.example` trong đó); sửa bundle id trong `app.json` trước lần phát hành đầu.
-- Chạy generator trong `/tmp` dạng tmpfs có thể hết inode khi cài; dùng `TMPDIR` trên ổ đĩa.
+- `/tmp` dạng tmpfs có thể hết inode (cài dependency của dự án mobile, hoặc chạy bộ test `cli/` nhiều lần vì `tempDir()` không dọn thư mục tạm); khi đó đặt `TMPDIR` lên ổ đĩa.
 
 **Phát hiện ngoài phạm vi**
 
