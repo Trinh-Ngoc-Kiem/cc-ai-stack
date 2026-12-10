@@ -86,21 +86,32 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [nest-next-pg, fastapi-next-pg]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # Keep in step with "uv" in cli/assets/stacks/versions.json.
+      - if: startsWith(matrix.preset, 'fastapi')
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.13'
       - name: Build the CLI
         run: pnpm install --frozen-lockfile && pnpm build
       - name: Generate the project
+        env:
+          PRESET: ${{ matrix.preset }}
         run: |
           set -euo pipefail
           git config --global user.name ci
           git config --global user.email ci@example.invalid
           cd "$RUNNER_TEMP"
-          node "$GITHUB_WORKSPACE/cli/dist/index.js" init app --preset nest-next-pg --yes --lang en
+          node "$GITHUB_WORKSPACE/cli/dist/index.js" init app --preset "$PRESET" --yes --lang en
           cd app
           node "$GITHUB_WORKSPACE/cli/dist/index.js" scaffold
           # The Dockerfiles install with --frozen-lockfile, so the lockfile has to exist.
@@ -114,7 +125,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: deploy-e2e
+          name: deploy-e2e-${{ matrix.preset }}
           path: ${{ runner.temp }}/scaffold.log
           if-no-files-found: ignore
 

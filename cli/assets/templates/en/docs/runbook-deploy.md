@@ -32,6 +32,15 @@ The script locks against parallel runs, pulls the images, takes and checks a dat
 
 `bash scripts/rollback.sh` returns to the image in `.deploy/previous`. **It never touches the database.** If the last migration is not compatible with the old image, restore the data too (next section) and decide with the team first.
 
+## If a migration fails
+
+The deploy stops before the new containers start, so the old release keeps running. Read the error in the deploy log.
+
+- Prisma (NestJS): every later deploy is refused (error `P3009`) until the failure is resolved. Undo by hand anything the migration changed, then run this in the deploy directory on the server (`.deploy/env` names the running image):
+  `(set -a; . .deploy/env; docker compose -f docker-compose.prod.yml run --rm migrate node_modules/.bin/prisma migrate resolve --rolled-back <migration-name>)`
+  If the very first deploy failed here, `.deploy/env` does not exist yet: run `export IMAGE_PREFIX=ghcr.io/<owner>/<repo> IMAGE_TAG=<tag>` first and leave out `. .deploy/env;`.
+- Alembic (FastAPI): the migration runs in a transaction and is undone. Fix it and deploy again. Statements that cannot run in a transaction (such as `CREATE INDEX CONCURRENTLY`) are the exception: check them by hand.
+
 ## Backup and restore
 
 - Each deploy dumps the database to `backups/<timestamp>.dump` (the last `BACKUP_KEEP` are kept) and checks the dump can be read. Run `bash scripts/backup.sh` any time. Set `BACKUP_REMOTE` in `.env` to copy dumps off the server, and schedule `backup.sh` with cron.

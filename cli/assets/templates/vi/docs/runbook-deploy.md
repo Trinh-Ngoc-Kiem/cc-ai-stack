@@ -32,6 +32,15 @@ Script khoá chống chạy song song, pull image, tạo và kiểm tra bản du
 
 `bash scripts/rollback.sh` quay về image trong `.deploy/previous`. **Script không đụng tới database.** Nếu migration gần nhất không tương thích với image cũ thì phải khôi phục cả dữ liệu (mục sau), và cần bàn với nhóm trước.
 
+## Khi migration lỗi
+
+Deploy dừng trước khi container mới được chạy, nên bản cũ vẫn phục vụ. Đọc lỗi trong log deploy.
+
+- Prisma (NestJS): mọi lần deploy sau đều bị từ chối (lỗi `P3009`) cho tới khi xử lý. Hoàn tác bằng tay những gì migration đã đổi, rồi chạy lệnh này trong thư mục deploy trên server (`.deploy/env` cho biết image đang chạy):
+  `(set -a; . .deploy/env; docker compose -f docker-compose.prod.yml run --rm migrate node_modules/.bin/prisma migrate resolve --rolled-back <tên-migration>)`
+  Nếu lỗi ở ngay lần deploy đầu tiên thì chưa có `.deploy/env`: chạy `export IMAGE_PREFIX=ghcr.io/<owner>/<repo> IMAGE_TAG=<tag>` trước và bỏ `. .deploy/env;`.
+- Alembic (FastAPI): migration chạy trong một transaction nên được hoàn tác. Sửa rồi deploy lại. Ngoại lệ là câu lệnh không chạy được trong transaction (ví dụ `CREATE INDEX CONCURRENTLY`): phải kiểm bằng tay.
+
 ## Backup và khôi phục
 
 - Mỗi lần deploy tạo `backups/<timestamp>.dump` (giữ `BACKUP_KEEP` bản gần nhất) và kiểm tra bản dump đọc được. Chạy `bash scripts/backup.sh` bất cứ lúc nào. Đặt `BACKUP_REMOTE` trong `.env` để chép dump ra ngoài server, và hẹn giờ `backup.sh` bằng cron.

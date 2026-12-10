@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3b — FastAPI lên T1, Sentry, deploy VPS thật
 
-- **Trạng thái:** Đang triển khai: M1, M2 xong 2026-12-10, tiếp theo là M3
+- **Trạng thái:** Đang triển khai: M1, M2, M3 xong 2026-12-10, tiếp theo là M4
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3)
 - **Plan trước:** [`plan-phase-3.md`](plan-phase-3.md) (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0), quyết định 10.7 và 10.8
@@ -291,7 +291,7 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - `cli/`: 561/561 test pass (100%, 29 file). Coverage lines 97,86%, branches 91,12%. `typecheck`, `lint` sạch; `validate.sh` structure OK (bỏ qua `claude`, `gitleaks`).
 - Dự án sinh thật (`fastapi-next-pg`): lint, typecheck, test (pytest 16/16 ở thư mục unit và 4/4 ở e2e, coverage api 100%; Vitest 5/5), build, `test:e2e`, Playwright 3/3 (local và qua Docker Compose). Turbo cache chạy lần hai: FULL TURBO.
 - Round 2 (Claude in Chrome): thêm item có ký tự đặc biệt không bị render thành HTML, dữ liệu sai → 400. Round 3 (Playwright MCP): bàn phím, reload, màn 360px không tràn, dữ liệu sai → 400, `/api/docs`, console không lỗi; DB tắt → `/api/health` 503 rồi hồi phục.
-- C-PL-02..05, C-CAT-01/02, C-DOC-01, C-DET-01, C-API-01..05: **pass**. C-E2E-01: pass ở local, chờ CI.
+- C-PL-02..05, C-CAT-01/02, C-DOC-01, C-DET-01, C-API-01..05: **pass**. C-E2E-01: pass ở local, và pass trên CI của PR #26 (cùng A5b NestJS).
 
 **Review độc lập:** 5 phát hiện, đã sửa hết: model `title` là VARCHAR trong khi migration là TEXT (thêm e2e so model với migration); `scaffold` nay từ chối `uv` cũ hơn bản ghim; `.dockerignore` của FastAPI loại cache Python; test `uv` không còn rò trạng thái; `scaffold-e2e` chạy khi đổi `doctor.ts`.
 
@@ -308,3 +308,38 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 - M3: skill `scaffold`, `dev-project-setup`, `infra`, template Hồ sơ dự án vẫn chỉ nói về TypeScript.
 - Cần kiểm: pack NestJS có thể cũng trả 500 với title chứa NUL (chưa thử).
+
+### M3 — deploy FastAPI (2026-12-10, nhánh `feat/phase3b-m3-fastapi-deploy`)
+
+**Đã làm:**
+
+- `ci/deploy-e2e.sh` chạy cho cả hai backend: kiểm backup và migration đã áp dụng ở lần deploy đầu; thêm bản `t3` có migration lỗi (bản cũ vẫn chạy, có backup mới, dữ liệu và `.deploy/current` không đổi), rollback sau lỗi, rồi deploy lại được (Prisma phải `migrate resolve`, Alembic không cần).
+- Job `deploy` trong `scaffold-e2e` thành matrix `nest-next-pg`, `fastapi-next-pg`.
+- Runbook (vi/en) thêm mục "Khi migration lỗi"; A5b chạy đúng câu lệnh trích từ runbook tiếng Anh.
+- `deploy.sh` báo riêng khi lỗi ở chính bước migrate.
+- Skill `scaffold` (và troubleshooting), `dev-project-setup/references/stacks.md`, `infra/references/vps-compose.md` có FastAPI. 3 eval mới.
+
+**Lệch so với plan:**
+
+- Template Hồ sơ dự án (`CLAUDE.md`/`AGENTS.md`) không cần sửa: không phụ thuộc stack, dòng lệnh do `scaffold` điền (đã ghi `pytest` từ M2).
+- Eval `scaffold-fastapi-preset` không chấm "lệnh `pnpm` trong Hồ sơ dự án": eval không chạy được lệnh nên Hồ sơ chưa được điền; phần đó đã có unit test ở M2.
+- Sửa `deploy.sh` và runbook (ảnh hưởng cả NestJS): do case C-DEP-03 và review phát hiện.
+
+**Kiểm thử:**
+
+- `cli/`: 562/562 test pass (100%). Coverage lines 97,86%, branches 91,12%. `typecheck`, `lint` sạch; `validate.py` OK, `test_validate.py` 31/31 (`claude`, `gitleaks` bị `validate.sh` bỏ qua).
+- C-DEP-01..05: **pass** ở local trên VPS giả, cả hai backend.
+- C-EVAL-01..03: **pass** (judge `haiku`). `scaffold-fastapi-preset` 3/3 run; `dev-project-setup-python-api` và `infra-fastapi-migrate` 1 run. Lần chạy đầu 2 case fail do eval viết sai (fixture architecture còn ghi NestJS; tiêu chí đòi nội dung file mà judge không thấy), đã sửa eval, không sửa skill.
+- Không chạy round 2/3 trên trình duyệt: M3 không đổi UI.
+
+**Lỗi tìm được:** runbook không nói gì khi migration lỗi, trong khi Prisma chặn mọi lần deploy sau (`P3009`); câu lệnh `compose run migrate` gọi trực tiếp thiếu tên image (nằm trong `.deploy/env`).
+
+**Review độc lập:** 8 phát hiện. Đã sửa 1–6 (thông báo lỗi migration, 3 assertion A5b không thể fail, trường hợp lần deploy đầu trong runbook, regex eval). Số 7 ghi ở "Lệch so với plan". Số 8 để lại cho M5.
+
+**Chưa kiểm:** VPS thật, TLS, GHCR, `deploy.yml` trên GitHub Actions (M5); câu lệnh cho lần deploy đầu bị lỗi migration trong runbook; `shellcheck` (không có trên máy, chạy ở CI); runbook tiếng Việt không được A5b chạy.
+
+**Vận hành:**
+
+- Không có biến `.env` mới.
+- Dự án đã sinh trước đó không tự nhận `deploy.sh` và runbook mới.
+- M5: skill `scaffold` gọi `npx cc-ai-stack@latest`, nên đường FastAPI chỉ chạy khi `0.7.0` đã publish (hoặc dùng `@next` sau khi publish bản rc); phát hành CLI trước hoặc cùng lúc với plugin `cc` 0.7.0.

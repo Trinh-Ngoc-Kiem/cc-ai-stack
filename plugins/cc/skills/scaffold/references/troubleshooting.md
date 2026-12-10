@@ -7,5 +7,7 @@
 | `DATABASE_URL_TEST must point to a database whose name ends with "_test"` | A safety check; point it at `db-test`, never at the development database |
 | `Cannot find module '../generated/prisma/client'` | Run `pnpm --filter api exec prisma generate` |
 | CI fails on `--frozen-lockfile` | `pnpm-lock.yaml` was not committed |
+| `uv` missing or too old (FastAPI) | `npx cc-ai-stack doctor` names the version; install or `uv self update` |
+| `uv sync --locked` fails (FastAPI) | `apps/api/uv.lock` is missing or does not match `pyproject.toml`; run `uv lock` in `apps/api` and commit it |
 | Docker build cannot find the lockfile | Run `pnpm install` before `docker compose build` |
 | Generator refuses the Node version | Use Node 22.22.3+, 24.15+ or 26+ |

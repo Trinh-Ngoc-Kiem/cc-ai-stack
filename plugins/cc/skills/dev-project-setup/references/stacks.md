@@ -5,6 +5,7 @@ Only a starting point. Tools the project already uses win, and check the current
 | Stack | Unit | Integration | E2E | Typecheck, contract |
 |---|---|---|---|---|
 | Python, FastAPI | pytest | pytest + httpx + real test DB | Playwright | mypy or pyright; TS types from OpenAPI |
+| Python API in a pnpm monorepo (`apps/api/pyproject.toml` + `package.json`) | pytest through the package scripts (`pnpm test`), `uv` for dependencies, never a global `pip install` | `pnpm test:e2e` against the `_test` database | Playwright | `pnpm typecheck` (mypy), `pnpm lint` (ruff) |
 | Python, Django | pytest-django | Django test client | Playwright | mypy |
 | Node, NestJS | Jest | Jest + Supertest + real test DB | Playwright | `tsc --noEmit`; types from Swagger |
 | Node, Express | Vitest or Jest | Supertest | Playwright | `tsc --noEmit` |

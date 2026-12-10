@@ -289,6 +289,18 @@ echo "curl $*" >> "${log}"
     expect(state('current')).toBe('aaa'); // not advanced
   });
 
+  // The old containers still run at this point, so advice to roll back would be wrong.
+  it('says a failing migration left the old release running and points to the runbook', async () => {
+    const { run, state } = await setup();
+    run('deploy.sh', ['dev', 'aaa'], PREFIX);
+    const result = run('deploy.sh', ['dev', 'bbb'], { FAIL: 'run --rm migrate' });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('DURING the database migration');
+    expect(result.stderr).toContain('"If a migration fails" in docs/runbook-deploy.md');
+    expect(result.stderr).not.toContain('rollback.sh');
+    expect(state('current')).toBe('aaa');
+  });
+
   // Review finding: a deploy that fails after "up" must roll back to what was running before it, not two releases back.
   it('rolls back a failed deploy to the release that was running before it', async () => {
     const { run, calls, state } = await setup();

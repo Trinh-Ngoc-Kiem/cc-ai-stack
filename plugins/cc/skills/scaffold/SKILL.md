@@ -5,7 +5,14 @@ description: Generate the base code of a new project from its manifest and prove
 
 # Scaffold the base code
 
-Tested stack packs cover only a fullstack TypeScript monorepo (pnpm + Turborepo) with NestJS (REST), Next.js or React + Vite, PostgreSQL with Prisma, Jest, Playwright and ESLint + Prettier. Anything else is step 2b.
+Tested stack packs cover only a fullstack monorepo (pnpm + Turborepo) with PostgreSQL, a REST API, Playwright, and Next.js or React + Vite (TypeScript, ESLint + Prettier) in front of one of these backends. Anything else is step 2b.
+
+| Backend | `language` | `data.orm` | `workflow.unit` | Needs |
+|---|---|---|---|---|
+| NestJS | typescript | prisma | jest | |
+| FastAPI | python | sqlalchemy | pytest | `uv` (it downloads Python itself); CLI 0.7.0 or later |
+
+The root commands are the same for both: the Python API is a package of the pnpm workspace whose scripts call `uv`. Do not install anything with `pip`.
 
 ## Step 1: Check
 
