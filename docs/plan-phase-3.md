@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3 — Infra, deploy thật và chất lượng (`infra` + `deploy.yml` + `cc-quality` + eval)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2 xong trừ Sentry (đã merge); Đã phát hành (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0); deploy VPS thật chưa kiểm)
+- **Trạng thái:** Đã phát hành 2026-12-10 (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0). Còn mở: deploy VPS thật, Sentry và thêm stack (phase 3b).
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 7 — giai đoạn 3, 8b lớp A5/A6)
 - **Plan trước:** [`plan-phase-2.md`](plan-phase-2.md) (CLI 0.5.0, plugin 0.5.0)
