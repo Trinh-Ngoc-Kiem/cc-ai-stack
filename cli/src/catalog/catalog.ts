@@ -94,7 +94,7 @@ export const QUESTIONS: Question[] = [
         'internal-tool': ['Internal tool', 'Tool nội bộ'],
         'cli-library': 'CLI / library',
       },
-      { t1: ['fullstack', 'api', 'frontend'] },
+      { t1: ['fullstack', 'api', 'frontend', 'web-mobile'] },
     ),
   },
   {
@@ -248,7 +248,7 @@ export const QUESTIONS: Question[] = [
     options: options(
       IDS.mobile,
       { expo: 'Expo (React Native)', flutter: 'Flutter', native: 'Swift / Kotlin', kmp: 'Kotlin Multiplatform' },
-      { t2: ['expo'] },
+      { t1: ['expo'] },
     ),
   },
   {

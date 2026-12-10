@@ -35,8 +35,9 @@ export async function runDoctor(options: {
   runner?: Runner;
   manifest?: Manifest;
   nodeVersion?: string;
+  platform?: NodeJS.Platform;
 }): Promise<{ ok: boolean; checks: Check[] }> {
-  const { runner = execRunner, manifest, nodeVersion = process.versions.node } = options;
+  const { runner = execRunner, manifest, nodeVersion = process.versions.node, platform = process.platform } = options;
 
   const probe = async (name: string, line: string, required: boolean, hint: string, showVersion = true) => {
     const [command, ...args] = line.split(' ') as [string, ...string[]];
@@ -84,6 +85,15 @@ export async function runDoctor(options: {
         ? { ...uv, ok: false, required: false, hint: `uv ${uv.detail} is older than ${minimum}: uv self update` }
         : uv,
     );
+  }
+
+  // Only to run the app on this computer: a phone with Expo Go needs neither.
+  if (manifest?.mobile === 'expo') {
+    const phone = 'or open the app with Expo Go on a phone';
+    checks.push(await probe('adb', 'adb --version', false, `Android emulator: https://developer.android.com/studio, ${phone}`));
+    if (platform === 'darwin') {
+      checks.push(await probe('xcodebuild', 'xcodebuild -version', false, `iOS simulator: install Xcode from the App Store, ${phone}`));
+    }
   }
 
   checks.push(

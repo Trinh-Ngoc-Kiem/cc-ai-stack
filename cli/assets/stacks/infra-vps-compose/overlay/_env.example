@@ -1,7 +1,7 @@
 # Copy to .env. Never commit .env.
 DATABASE_URL=postgresql://app:app@localhost:5432/app
 # Used by e2e tests, which delete data. The database name must end with "_test".
-DATABASE_URL_TEST=postgresql://app:app@localhost:5433/app_test
+DATABASE_URL_TEST=postgresql://app:app@localhost:5433/app_test__ENV_CORS__
 
 # Change these if the ports are taken (update the URLs above to match).
 DB_PORT=5432

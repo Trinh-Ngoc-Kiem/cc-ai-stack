@@ -41,6 +41,15 @@ function sentryValues(enabled: boolean, variable: string): Record<string, string
   return enabled ? wiring : Object.fromEntries(Object.keys(wiring).map((key) => [key, '']));
 }
 
+/** Wiring of CORS_ORIGINS into the local stack. The production compose file never receives it. */
+function corsValues(enabled: boolean): { ENV_CORS: string; API_COMPOSE_ENV: string } {
+  if (!enabled) return { ENV_CORS: '', API_COMPOSE_ENV: '' };
+  return {
+    ENV_CORS: '\n\n# Browser origins allowed to call the API directly, comma separated. Only Expo web in development needs it\n# (http://localhost:8081); a native app does not use CORS. Empty disables it.\nCORS_ORIGINS=',
+    API_COMPOSE_ENV: '\n      CORS_ORIGINS: ${CORS_ORIGINS:-}',
+  };
+}
+
 export function planScaffold(manifest: Manifest): Plan {
   const { layout, backend, frontend, data, workflow } = manifest;
   // An untested framework still gets the other fields checked, against NestJS and Next.js.
@@ -98,6 +107,8 @@ export function planScaffold(manifest: Manifest): Plan {
   });
 
   const pinned = versions();
+  const sentryWiring = sentryValues(sentry, web.sentry.dsnVariable);
+  const cors = corsValues(Boolean(mobile));
   const npx = (app: Step['app'], { name, args }: Generator): Step => ({
     app,
     command: 'npx',
@@ -115,7 +126,9 @@ export function planScaffold(manifest: Manifest): Plan {
       UV_VERSION: pinned.uv!,
       TEST_RUNNER: api.testRunner,
       WEB_CONTAINER_PORT: web.port,
-      ...sentryValues(sentry, web.sentry.dsnVariable),
+      ...sentryWiring,
+      ENV_CORS: cors.ENV_CORS,
+      API_COMPOSE_ENV: `${sentryWiring.API_COMPOSE_ENV ?? ''}${cors.API_COMPOSE_ENV}`,
       ...(sentry ? api.sentry.values : {}),
       ...mobile?.values(manifest.name),
     },
@@ -123,6 +136,7 @@ export function planScaffold(manifest: Manifest): Plan {
     packs: [
       'monorepo-turbo',
       ...api.packs,
+      ...(mobile ? [api.cors] : []),
       web.pack,
       'web-common',
       ...(mobile ? [mobile.pack] : []),

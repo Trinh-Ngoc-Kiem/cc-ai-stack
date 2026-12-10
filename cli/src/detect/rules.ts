@@ -65,7 +65,11 @@ export const RULES: Rule[] = [
   { field: 'frontend.framework', id: 'react-vite', all: ['react', 'vite'] },
   { field: 'frontend.framework', id: 'vue-vite', all: ['vue', 'vite'] },
 
-  dep('mobile', 'expo', 'expo'),
+  dep('mobile', 'expo', 'expo', 'expo-router'),
+  file('mobile', 'expo', named('eas\\.json'), { confidence: 'medium' }),
+  // "app.json" alone is not enough: other platforms use that name too.
+  text('mobile', 'expo', named('app\\.json'), /"expo"\s{0,10}:/, { confidence: 'medium' }),
+  text('mobile', 'expo', named('app\\.config\\.(js|ts)'), /ExpoConfig|['"]expo\/config['"]/, { confidence: 'medium' }),
   text('mobile', 'flutter', named('pubspec\\.yaml'), /sdk:\s*flutter/),
 
   dep('backend.api', 'graphql', 'graphql', '@nestjs/graphql', 'strawberry-graphql'),

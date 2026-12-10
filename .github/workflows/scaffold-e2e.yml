@@ -36,6 +36,9 @@ jobs:
           # Not presets: together they build every Sentry pack.
           - { name: nest-next-sentry, preset: nest-next-pg, observability: sentry }
           - { name: fastapi-vite-sentry, preset: fastapi-next-pg, observability: sentry, web: react-vite }
+          - { name: nest-next-expo-pg, preset: nest-next-expo-pg }
+          # Not a preset: the Python backend and the Vite web app next to Expo.
+          - { name: fastapi-vite-expo, preset: fastapi-next-pg, web: react-vite, mobile: expo }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -54,6 +57,7 @@ jobs:
           PRESET: ${{ matrix.preset }}
           OBSERVABILITY: ${{ matrix.observability }}
           WEB: ${{ matrix.web }}
+          MOBILE: ${{ matrix.mobile }}
         run: |
           set -euo pipefail
           cli="$PWD/cli/dist/index.js"
@@ -72,6 +76,10 @@ jobs:
               sed -i "s/framework: nextjs/framework: $WEB/" "$manifest"
               grep -q "framework: $WEB" "$manifest"
             fi
+            if [ -n "$MOBILE" ]; then
+              sed -i "s/^mobile: none/mobile: $MOBILE/" "$manifest"
+              grep -q "^mobile: $MOBILE" "$manifest"
+            fi
             node "$cli" scaffold
             cp .env.example .env
             pnpm install --no-frozen-lockfile
@@ -79,6 +87,13 @@ jobs:
             pnpm typecheck
             pnpm test
             pnpm build
+            if [ -d apps/mobile ]; then
+              # The second build has to come from the turbo cache.
+              pnpm build | tee build2.log
+              grep -q 'mobile:build: cache hit' build2.log
+              rm build2.log
+              pnpm --filter mobile run doctor
+            fi
             pnpm db:up
             pnpm test:e2e
             pnpm --filter web exec playwright install --with-deps chromium

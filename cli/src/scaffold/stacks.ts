@@ -17,6 +17,8 @@ export type BackendPack = {
   postSteps: { command: string; args: string[] }[];
   /** Applied in this order, each over what the earlier ones wrote. */
   packs: string[];
+  /** Added with a mobile app: lets the Expo web build call the API from another origin in development. */
+  cors: string;
   /** Added when the project reports errors to Sentry; "values" fills the placeholders that pack relies on. */
   sentry: { pack: string; values: Record<string, string> };
   /** Placeholders that shared packs leave to the backend. */
@@ -84,6 +86,7 @@ export const BACKENDS: Record<string, BackendPack> = {
     testRunner: 'Jest',
     postSteps: [],
     packs: ['ts-nestjs', 'pg-prisma'],
+    cors: 'cors-nestjs',
     sentry: { pack: 'sentry-nestjs', values: {} },
     values: {
       MIGRATE_COMMAND: "['node_modules/.bin/prisma', 'migrate', 'deploy']",
@@ -103,6 +106,7 @@ export const BACKENDS: Record<string, BackendPack> = {
     testRunner: 'pytest',
     postSteps: [{ command: 'uv', args: ['lock', '--directory', 'api'] }],
     packs: ['py-fastapi', 'pg-sqlalchemy'],
+    cors: 'cors-fastapi',
     sentry: { pack: 'sentry-fastapi', values: { PY_SENTRY_DEPENDENCY: '\n  "sentry-sdk[fastapi]==3.0.2",' } },
     values: {
       PY_SENTRY_DEPENDENCY: '',

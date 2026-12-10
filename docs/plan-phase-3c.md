@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3c — Expo (React Native) lên T1
 
-- **Trạng thái:** Đang triển khai: M1 xong 2026-12-10 (mục 11), M2–M4 chưa làm
+- **Trạng thái:** Đang triển khai: M1 (PR #32, đã merge) và M2 xong 2026-12-10 (mục 11), M3–M4 chưa làm
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3: thứ tự FastAPI → **Expo** → Vue/Nuxt → AWS + Terraform → Spring Boot → Go)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (CLI 0.7.0, cc 0.7.0), quyết định 10.1: mỗi stack một giai đoạn, dùng bảng pack
@@ -250,3 +250,33 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 **Phát hiện ngoài phạm vi**
 
 - Lỗi có sẵn từ 0.7.0: `py-fastapi` sinh `apps/api/src/app/._init__.py` thay vì `__init__.py` (quy ước dotfile đổi nhầm). Chưa sửa vì làm đổi golden FastAPI; nên sửa bằng PR riêng.
+
+### M2 (2026-12-10, nhánh `feat/phase3c-m2-catalog-e2e`)
+
+**Đã làm**
+
+- Catalog: `expo` và `web-mobile` lên T1; preset `nest-next-expo-pg` (`type: web-mobile`).
+- `detect`: thêm bằng chứng `expo-router`, `eas.json`, `app.json` có khoá `expo`, `app.config.{js,ts}`. `doctor`: dự án Expo có cảnh báo (không lỗi) khi thiếu `adb`, và `xcodebuild` trên macOS.
+- CORS dev: pack `cors-nestjs`, `cors-fastapi`, biến `CORS_ORIGINS` (rỗng = tắt, `*` bị bỏ qua), chỉ có trong `docker-compose.yml`, không có trong compose production.
+- `scaffold-e2e`: thêm `nest-next-expo-pg` và `fastapi-vite-expo`; dự án có mobile chạy thêm kiểm turbo cache (C-E2E-04) và `expo-doctor`.
+- `apps/mobile/README.md`: địa chỉ API theo từng nơi chạy app.
+
+**Khác với plan**
+
+- Quyết định 10.4 (CORS trong `ts-nestjs`, `py-fastapi`) mâu thuẫn mục tiêu 4 (preset không mobile giống hệt 0.7.0). Giữ mục tiêu 4: CORS nằm ở **pack riêng chỉ áp khi `mobile: expo`**. Pack này ghi đè cả file, có test bắt lệch với file gốc.
+- Với FastAPI, script `dev` chỉ nghe `127.0.0.1` nên điện thoại thật không gọi được. Không tự mở ra LAN; README hướng dẫn thêm `--host 0.0.0.0` (NestJS không bị).
+- **Chưa phát hành `0.8.0-rc.1`** (chờ người dùng đồng ý).
+
+**Kiểm thử**
+
+- `cli/`: typecheck, lint sạch; 616/616 test pass (100%); coverage 96,22% statements, 91,34% branches, 97,89% lines. Golden preset cũ không đổi. Test C-CAT-01 cũ bỏ dòng `expo` là T2 (đổi theo plan).
+- Round 1 trên dự án sinh thật: chạy đúng script của `scaffold-e2e` cho hai dòng mới trên máy (khác CI: Playwright cài không `--with-deps`, DB test cổng 5443): `lint`, `typecheck`, `test`, `build` (lần 2 trúng cache), `expo-doctor`, `test:e2e`, `e2e`, `compose up` đều pass. Case: C-CAT-01, C-DET-01, C-DOC-01, C-CORS-01, C-E2E-01, C-E2E-02, C-E2E-04 pass.
+- Round 2 (Claude in Chrome) trên Expo web: tải danh sách rỗng, thêm bằng Enter, reload còn dữ liệu, console không lỗi.
+- Round 3 (Playwright MCP): bấm đúp gửi một lần; khoảng trắng không gửi; giới hạn 200 ký tự; HTML hiện dạng chữ; API trả 400 và API mất kết nối đều báo lỗi rồi hồi phục; không tràn ngang ở 360px; không có lỗi JS, không lỗi CORS. Không phát hiện bug.
+- **Chưa kiểm:** workflow trên GitHub Actions (chạy khi mở PR); app trên thiết bị/simulator (A7, M4); review độc lập cho M2.
+
+**Lưu ý vận hành**
+
+- Dev bằng Expo web: đặt `CORS_ORIGINS=http://localhost:8081` trong `.env` gốc.
+- Thời gian `scaffold-e2e` tăng do thêm 2 dòng matrix.
+
