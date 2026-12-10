@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3b — FastAPI lên T1, Sentry, deploy VPS thật
 
-- **Trạng thái:** Đang triển khai: M1–M4 xong 2026-12-10, tiếp theo là M5
+- **Trạng thái:** Đang triển khai: M1–M4 xong 2026-12-10; M5 xong phần chuẩn bị, chờ merge và phát hành 0.7.0; chưa test trên VPS thật
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3)
 - **Plan trước:** [`plan-phase-3.md`](plan-phase-3.md) (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0), quyết định 10.7 và 10.8
@@ -386,4 +386,29 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - Biến mới khi bật Sentry: `SENTRY_DSN` (`.env` local và server), `NEXT_PUBLIC_SENTRY_DSN` hoặc `VITE_SENTRY_DSN` (`.env` cho compose; repository variable trên GitHub). Để trống là tắt.
 - `pnpm build` ở local không đọc `.env` ở gốc: muốn nhúng DSN web thì `export` trong shell.
 - Dự án đã sinh trước đó không tự nhận thay đổi.
+
+### M5 — chuẩn bị phát hành (2026-12-10, nhánh `feat/phase3b-m5-release`)
+
+**Đã làm:**
+
+- Review độc lập (M4 và mức sẵn sàng của M5): không có lỗi chặn ở M4; 8 phát hiện về deploy và tài liệu.
+- Đã sửa: runbook vi/en (mở cổng 80/443; `ssh-keyscan -p`; một server một stack, tên project Compose theo thư mục cuối của `DEPLOY_PATH`); `ci-deploy.sh` chép `.env.prod.example` lên server (A5b có assertion mới); skill `dev-deploy` (repository variable, `main` → dev, `v*` → prod).
+- Sửa nghi vấn từ M2: NestJS trả 500 với `title` chứa NUL. Đã tái hiện bằng e2e trên dự án sinh thật (500), sửa bằng `@NotContains('\0')`, case lưu trong `test/app.e2e-spec.ts` của overlay.
+- README hai bản (bảng mức hỗ trợ, Sentry, lộ trình), CHANGELOG, trạng thái plan tổng. Phiên bản CLI và plugin `cc` lên `0.7.0` (**chưa publish, chưa tag**).
+
+**Không đổi có chủ đích:** không thêm `name:` vào `docker-compose.prod.yml`: server đã deploy bằng 0.6.0 mà nhận file mới sẽ đổi tên volume và chạy trên database rỗng.
+
+**Kiểm thử:**
+
+- `cli/`: 579/579 pass (100%, 30 file). Coverage lines 97,86%, branches 91,16%. `typecheck`, `lint` sạch; hook 267/267; `test_validate.py` 31/31; `validate.sh` OK (bỏ qua `gitleaks`). Snapshot đổi có chủ đích (DTO, e2e, runbook, `ci-deploy.sh`).
+- Dự án `nest-next-pg` sinh thật: `test:e2e` 8/8, lint, typecheck, test, build pass.
+- A5b ở local: pass cả `nest-next-pg` và `fastapi-next-pg`.
+
+**Chưa làm / còn mở:**
+
+- **Chưa test trên VPS thật** (2026-12-10: chưa có VPS, theo quyết định dự phòng ở mục 7): C-VPS-01, GHCR, DNS/TLS, `deploy.yml` trên GitHub Actions, round 2–3 trên bản deploy thật. M5 cũng không chạy round 2–3 ở local; UI không đổi.
+- `deploy.yml`: `concurrency` chỉ ở job `deploy`, nên hai lần push liên tiếp có thể deploy bản cũ sau cùng nếu bản mới build xong trước (có từ 0.6.0).
+- `global-error.tsx` chưa có test.
+
+**Vận hành:** chạy deploy thật cho hai backend trên một VPS thì phải lần lượt (`docker compose down` **không** `-v`) và dùng `DEPLOY_PATH` có thư mục cuối khác nhau.
 

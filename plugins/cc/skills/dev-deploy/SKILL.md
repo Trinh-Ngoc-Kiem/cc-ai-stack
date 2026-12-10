@@ -49,7 +49,8 @@ Editing server config: back up the file, edit, validate syntax, reload only if v
 
 If the project has `.github/workflows/deploy.yml` plus `scripts/deploy.sh` (generated for `infra.target: vps-compose`), there is one deploy path and it already includes the backup, the migration and the health check. Do not ssh in and run compose yourself.
 
-- Read `docs/infra.md` first. Check the one-time setup is done: environments, secrets and variables by name (`gh secret list --env <env>`, `gh variable list --env <env>`), and that `prod` has required reviewers (`gh api repos/{owner}/{repo}/environments/prod`). Report anything missing and stop; do not create secrets.
+- Read `docs/infra.md` first. Check the one-time setup is done: environments, secrets and variables by name (`gh secret list --env <env>`, `gh variable list --env <env>`, plus `gh variable list` for repository variables such as the browser Sentry DSN), and that `prod` has required reviewers (`gh api repos/{owner}/{repo}/environments/prod`). Report anything missing and stop; do not create secrets.
+- This pipeline's environments are `dev` (push to `main`) and `prod` (a `v*` tag), not the branch defaults above.
 - Deploy through the workflow: after the gate, `gh workflow run deploy.yml -f environment=<env>` (add `-f ref=<ref>`), then follow the run with `gh run watch`. A `prod` run waits for a human reviewer on GitHub; tell the user and do not try to approve it.
 - Step 2 (backup) is done by `scripts/deploy.sh` before the migration; check the run log says `backup:` and read the dump size, not the data. Step 4 checks and the gates stay as above.
 - Rollback is `bash scripts/rollback.sh` on the server (image only, never the database). It needs its own gate. Restoring a dump is a separate gate with the exact `pg_restore` command and impact stated.

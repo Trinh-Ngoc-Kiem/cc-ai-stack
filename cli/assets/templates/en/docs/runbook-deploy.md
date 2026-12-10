@@ -2,16 +2,16 @@
 
 Generated for `infra.target: vps-compose`. The environments, secrets and approvals of this project are in `docs/infra.md`; the general parts of `docs/runbook.md` still apply.
 
-One deploy path: `scripts/deploy.sh` runs **on the server**. GitHub Actions (`.github/workflows/deploy.yml`) calls it over ssh; by hand you run the same script. Requirements on the server: Ubuntu LTS, Docker >= 24 with the compose plugin, `curl`, `flock`, x86_64.
+One deploy path: `scripts/deploy.sh` runs **on the server**. GitHub Actions (`.github/workflows/deploy.yml`) calls it over ssh; by hand you run the same script. Requirements on the server: Ubuntu LTS, Docker >= 24 with the compose plugin, `curl`, `flock`, x86_64. Ports 80 and 443 (TCP, and 443 UDP) open in the host and cloud firewall; with a `DOMAIN`, the certificate cannot be issued otherwise.
 
 ## First time (once per server)
 
 1. Create a deploy user, add it to the `docker` group (this is close to root: use a key only for this server) and add the ssh public key.
 2. Create the directory (`DEPLOY_PATH`) and `.env` from `.env.prod.example`. Set `POSTGRES_PASSWORD`. Leave `DOMAIN` empty until DNS points at the server, then set it.
 3. If the images are private: `docker login ghcr.io` on the server with a token that has `read:packages`.
-4. On GitHub, per environment (`dev`, `prod`): secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`), variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, optional `DEPLOY_PORT`. On `prod`, turn on **required reviewers**.
+4. On GitHub, per environment (`dev`, `prod`): secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`; add `-p <port>` when ssh is not on port 22), variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, optional `DEPLOY_PORT`. On `prod`, turn on **required reviewers**.
 
-Each environment needs its own server (or at least its own `DEPLOY_PATH` and its own ports): two environments sharing one directory would overwrite each other's files, and both want ports 80/443.
+Each environment needs its own server: the proxy takes ports 80/443, so a server runs one stack. Docker Compose names the project, its containers and its database volume after the **last directory** of `DEPLOY_PATH`. Two apps or environments that ever share a server must differ there (`/srv/app-dev` and `/srv/app-prod`, not `/srv/dev/app` and `/srv/prod/app`), or they would share one database. Do not rename the directory later: the app would start on an empty database.
 
 ## Deploy
 

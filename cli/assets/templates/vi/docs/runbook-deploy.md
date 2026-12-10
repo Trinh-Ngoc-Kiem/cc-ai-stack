@@ -2,16 +2,16 @@
 
 Sinh cho `infra.target: vps-compose`. Môi trường, secret và người duyệt của dự án nằm ở `docs/infra.md`; phần chung trong `docs/runbook.md` vẫn áp dụng.
 
-Chỉ có một đường deploy: `scripts/deploy.sh` chạy **trên server**. GitHub Actions (`.github/workflows/deploy.yml`) gọi nó qua ssh; làm tay thì chạy cùng script đó. Yêu cầu trên server: Ubuntu LTS, Docker >= 24 có compose plugin, `curl`, `flock`, x86_64.
+Chỉ có một đường deploy: `scripts/deploy.sh` chạy **trên server**. GitHub Actions (`.github/workflows/deploy.yml`) gọi nó qua ssh; làm tay thì chạy cùng script đó. Yêu cầu trên server: Ubuntu LTS, Docker >= 24 có compose plugin, `curl`, `flock`, x86_64. Mở cổng 80 và 443 (TCP, và 443 UDP) trên firewall của máy và của nhà cung cấp cloud; nếu không, khi có `DOMAIN` sẽ không cấp được chứng chỉ.
 
 ## Lần đầu (một lần cho mỗi server)
 
 1. Tạo user deploy, thêm vào nhóm `docker` (gần như quyền root: chỉ dùng khoá riêng cho server này) và thêm public key ssh.
 2. Tạo thư mục (`DEPLOY_PATH`) và `.env` từ `.env.prod.example`. Đặt `POSTGRES_PASSWORD`. Để `DOMAIN` trống tới khi DNS đã trỏ về server, rồi mới điền.
 3. Nếu image private: `docker login ghcr.io` trên server bằng token có quyền `read:packages`.
-4. Trên GitHub, cho từng environment (`dev`, `prod`): secret `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`), variable `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, tuỳ chọn `DEPLOY_PORT`. Với `prod`, bật **required reviewers**.
+4. Trên GitHub, cho từng environment (`dev`, `prod`): secret `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`; thêm `-p <cổng>` khi ssh không dùng cổng 22), variable `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, tuỳ chọn `DEPLOY_PORT`. Với `prod`, bật **required reviewers**.
 
-Mỗi môi trường cần server riêng (hoặc ít nhất `DEPLOY_PATH` và cổng riêng): hai môi trường dùng chung một thư mục sẽ ghi đè file của nhau, và cùng cần cổng 80/443.
+Mỗi môi trường cần server riêng: reverse proxy chiếm cổng 80/443 nên một server chỉ chạy một stack. Docker Compose đặt tên project, container và volume database theo **thư mục cuối** của `DEPLOY_PATH`. Hai app hoặc môi trường từng dùng chung server phải khác nhau ở thư mục đó (`/srv/app-dev` và `/srv/app-prod`, không phải `/srv/dev/app` và `/srv/prod/app`), nếu không sẽ dùng chung một database. Đừng đổi tên thư mục về sau: app sẽ khởi động với database rỗng.
 
 ## Deploy
 

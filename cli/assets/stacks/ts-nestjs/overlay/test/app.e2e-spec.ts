@@ -29,7 +29,7 @@ describe('API (e2e, test database)', () => {
     expect(response.body).toEqual([expect.objectContaining({ title: 'first' })]);
   });
 
-  it.each([{}, { title: '' }, { title: '   ' }, { title: 'x'.repeat(201) }, { title: 'ok', extra: 1 }])(
+  it.each([{}, { title: '' }, { title: '   ' }, { title: 'x'.repeat(201) }, { title: 'ok', extra: 1 }, { title: 'a\u0000b' }])(
     'rejects %j',
     (body) => request(app.getHttpServer()).post('/api/items').send(body).expect(400),
   );
