@@ -88,9 +88,10 @@ jobs:
             pnpm test
             pnpm build
             if [ -d apps/mobile ]; then
-              # The second build has to come from the turbo cache.
-              pnpm build | tee build2.log
-              grep -q 'mobile:build: cache hit' build2.log
+              # The second build has to come from the turbo cache. On GitHub Actions turbo groups the
+              # logs without a task prefix, so only its summary line can be relied on.
+              pnpm turbo run build --filter=mobile | tee build2.log
+              grep -q 'FULL TURBO' build2.log
               rm build2.log
               pnpm --filter mobile run doctor
             fi

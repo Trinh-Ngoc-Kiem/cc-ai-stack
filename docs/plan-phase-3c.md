@@ -275,7 +275,9 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - Round 3 (Playwright MCP): bấm đúp gửi một lần; khoảng trắng không gửi; giới hạn 200 ký tự; HTML hiện dạng chữ; API trả 400 và API mất kết nối đều báo lỗi rồi hồi phục; không tràn ngang ở 360px; không có lỗi JS, không lỗi CORS. Không phát hiện bug.
 - **Chưa kiểm:** workflow trên GitHub Actions (chạy khi mở PR); app trên thiết bị/simulator (A7, M4).
 
-**Review độc lập (2026-12-10):** không có lỗi chặn merge. Đã bổ sung: test compose có cả `SENTRY_DSN` và `CORS_ORIGINS` khi bật Sentry cùng Expo; test "agree" của pack CORS kiểm cả thứ tự dòng; test preflight cho CORS của NestJS (dự án sinh thật: api 11/11). Giữ nguyên: README của `apps/mobile` nhắc cả hai backend; README preset cập nhật ở M4 (nhớ làm trước khi phát hành `0.8.0-rc.1`).
+**Review độc lập (2026-12-10):** không có lỗi chặn merge. Đã bổ sung: test compose có cả `SENTRY_DSN` và `CORS_ORIGINS` khi bật Sentry cùng Expo; test "agree" của pack CORS kiểm cả thứ tự dòng; test preflight cho CORS của NestJS (dự án sinh thật: api 11/11).
+
+**CI của PR #33:** lần chạy đầu, hai dòng Expo fail ở bước kiểm turbo cache (GitHub Actions gom log theo nhóm, không có tiền tố `mobile:build:`; chạy trên máy không lộ ra). Đổi sang kiểm dòng `FULL TURBO` của riêng `mobile`. Giữ nguyên: README của `apps/mobile` nhắc cả hai backend; README preset cập nhật ở M4 (nhớ làm trước khi phát hành `0.8.0-rc.1`).
 
 **Lưu ý vận hành**
 
