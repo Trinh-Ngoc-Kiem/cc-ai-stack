@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3b — FastAPI lên T1, Sentry, deploy VPS thật
 
-- **Trạng thái:** Đang triển khai: M1 xong 2026-12-10, tiếp theo là M2
+- **Trạng thái:** Đang triển khai: M1, M2 xong 2026-12-10, tiếp theo là M3
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3)
 - **Plan trước:** [`plan-phase-3.md`](plan-phase-3.md) (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0), quyết định 10.7 và 10.8
@@ -253,6 +253,7 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - C-PL-01: golden test `test/unit/scaffold-golden.test.ts` chụp snapshot **trên code trước refactor** (preset `nest-next-pg`, `nest-react-pg`, và `nest-next-pg` không có deploy target), sau refactor khớp: cùng pack, bước và hash từng file. **Pass.**
 - C-PL-06: thiếu `MIGRATE_COMMAND` hoặc `CI_BACKEND_SETUP` → `Unknown placeholder`, không ghi file nào. **Pass.**
 - C-PL-02..05 thuộc M2 (cần FastAPI).
+- Sau merge (PR #25): CI xanh, gồm `scaffold-e2e` 2 preset NestJS (C-E2E-02) và A5b (C-DEP-05).
 
 **Chưa kiểm:**
 
@@ -264,3 +265,46 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 **Review độc lập:** không có lỗi chặn merge. Một ghi chú cho M2: giá trị `CI_BACKEND_SETUP` phải bắt đầu bằng `\n      - ` (đúng thụt lề của `steps`), và cần test parse `ci.yml` sinh ra thành YAML.
 
 **Ghi chú cho M3:** `docker-compose.prod.yml` còn `command: ['node', 'dist/main']` và healthcheck dùng `wget` (image Python slim không có sẵn) — phải xử lý khi thêm FastAPI.
+
+### M2 — FastAPI (2026-12-10, nhánh `feat/phase3b-m2-fastapi`)
+
+**Đã làm:**
+
+- Pack `py-fastapi` + `pg-sqlalchemy`, preset `fastapi-next-pg`, bảng `BACKENDS` thêm `fastapi`.
+- Bước hậu xử lý `postSteps` (`uv lock`) chạy sau khi chép overlay; `scaffold` báo lỗi trước khi chạy generator nếu thiếu `uv`.
+- `doctor` kiểm `uv` (thiếu: lỗi; cũ: cảnh báo). Catalog T1: Python, FastAPI, SQLAlchemy, pytest.
+- Placeholder mới `API_COMMAND` (lệnh chạy api trong compose prod), `PRETTIER_IGNORES`. `versions.json` thêm `uv` 0.13.13.
+- Thông báo `unsupported` ghi kèm giá trị đã kiểm thử. `scaffold-e2e` thêm preset FastAPI. README hai bản, CHANGELOG, phiên bản `0.7.0-rc.1` (**chưa publish**).
+
+**Lệch so với plan:**
+
+- Nâng cả `language: python` lên T1 (nếu giữ T3, bản tóm tắt báo preset FastAPI là chưa hỗ trợ).
+- Dockerfile FastAPI làm ở M2 (C-E2E-01 cần `compose up`); image `python:3.13-alpine` nên healthcheck `wget` dùng lại được.
+- `dev` dùng `uvicorn --reload` thay cho `fastapi dev`; `start:prod` là `src/serve.py` (đọc `PORT`).
+- Test viết sau phần code, không theo thứ tự test trước; lỗi tìm khi thử dự án thật thì có test đỏ trước khi sửa (trừ hai lỗi lint/mypy và lỗi migration do chính các lệnh đó phát hiện).
+- Sửa 3 test cũ có chủ đích: ví dụ "stack chưa hỗ trợ" đổi `fastapi` → `fastify`, danh sách preset thêm `fastapi-next-pg`, regex `--version` nhận pre-release.
+
+**Lỗi tìm được khi chạy dự án thật và đã sửa:** ruff (dòng quá dài, format), mypy (một module hai tên), migration (`TIMESTAMP(precision=)` phải dùng kiểu của dialect Postgres), `createdAt` thiếu múi giờ, OpenAPI ghi 422 thay vì 400, title chứa NUL trả 500.
+
+**Kiểm thử:**
+
+- `cli/`: 561/561 test pass (100%, 29 file). Coverage lines 97,86%, branches 91,12%. `typecheck`, `lint` sạch; `validate.sh` structure OK (bỏ qua `claude`, `gitleaks`).
+- Dự án sinh thật (`fastapi-next-pg`): lint, typecheck, test (pytest 16/16 ở thư mục unit và 4/4 ở e2e, coverage api 100%; Vitest 5/5), build, `test:e2e`, Playwright 3/3 (local và qua Docker Compose). Turbo cache chạy lần hai: FULL TURBO.
+- Round 2 (Claude in Chrome): thêm item có ký tự đặc biệt không bị render thành HTML, dữ liệu sai → 400. Round 3 (Playwright MCP): bàn phím, reload, màn 360px không tràn, dữ liệu sai → 400, `/api/docs`, console không lỗi; DB tắt → `/api/health` 503 rồi hồi phục.
+- C-PL-02..05, C-CAT-01/02, C-DOC-01, C-DET-01, C-API-01..05: **pass**. C-E2E-01: pass ở local, chờ CI.
+
+**Review độc lập:** 5 phát hiện, đã sửa hết: model `title` là VARCHAR trong khi migration là TEXT (thêm e2e so model với migration); `scaffold` nay từ chối `uv` cũ hơn bản ghim; `.dockerignore` của FastAPI loại cache Python; test `uv` không còn rò trạng thái; `scaffold-e2e` chạy khi đổi `doctor.ts`.
+
+**Chưa kiểm:** `docker-compose.prod.yml`, `deploy.yml`, A5b của FastAPI (M3); `ci.yml` sinh ra chưa chạy trên GitHub Actions; tổ hợp FastAPI + Vite chỉ kiểm ở unit test; Windows/macOS.
+
+**Vận hành:**
+
+- Dự án FastAPI cần `uv` ≥ 0.13.13; `.env` không có biến mới.
+- Publish bản rc phải dùng `npm publish --tag next` để `latest` vẫn là 0.6.0.
+- Đổi phiên bản `uv`: sửa cả `versions.json` và `scaffold-e2e.yml`.
+- Docker Compose cũ (2.3.3 trên máy dev) không tự tạo lại container sau `--build`; cần `--force-recreate`.
+
+**Còn lại:**
+
+- M3: skill `scaffold`, `dev-project-setup`, `infra`, template Hồ sơ dự án vẫn chỉ nói về TypeScript.
+- Cần kiểm: pack NestJS có thể cũng trả 500 với title chứa NUL (chưa thử).

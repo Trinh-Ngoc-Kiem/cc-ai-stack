@@ -1,0 +1,16 @@
+{
+  "target": "apps/api",
+  "package": {
+    "name": "api",
+    "private": true,
+    "scripts": {
+      "dev": "uv run uvicorn app.main:app --app-dir src --reload --reload-dir src --port 3001",
+      "start:prod": "uv run python src/serve.py",
+      "lint": "uv run ruff check . && uv run ruff format --check .",
+      "typecheck": "uv run mypy",
+      "test": "uv run pytest tests/unit --cov",
+      "test:e2e": "uv run pytest tests/e2e",
+      "build": "uv sync --locked"
+    }
+  }
+}

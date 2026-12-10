@@ -38,7 +38,7 @@ describe('[C-PL-01] NestJS output is unchanged', () => {
 });
 
 describe('[C-PL-06] a backend that does not provide a placeholder value', () => {
-  it.each(['MIGRATE_COMMAND', 'CI_BACKEND_SETUP'])('fails on %s and writes nothing', async (key) => {
+  it.each(['MIGRATE_COMMAND', 'API_COMMAND', 'CI_BACKEND_SETUP', 'PRETTIER_IGNORES', 'DOCKER_IGNORES'])('fails on %s and writes nothing', async (key) => {
     const values = BACKENDS.nestjs!.values as Record<string, string>;
     const saved = values[key]!;
     delete values[key];

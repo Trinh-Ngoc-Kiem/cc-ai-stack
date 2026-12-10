@@ -1,0 +1,9 @@
+{
+  "target": "apps/api",
+  "package": {
+    "scripts": {
+      "db:migrate": "uv run alembic upgrade head",
+      "db:deploy": "uv run alembic upgrade head"
+    }
+  }
+}

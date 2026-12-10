@@ -30,7 +30,7 @@ services:
     image: ${IMAGE_PREFIX:-unset}-api:${IMAGE_TAG:-unset}
     restart: unless-stopped
     # Migrations run in the "migrate" step, not at start-up.
-    command: ['node', 'dist/main']
+    command: __API_COMMAND__
     environment:
       DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/app
       PORT: 3001

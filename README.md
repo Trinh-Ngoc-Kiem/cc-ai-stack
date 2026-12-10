@@ -28,6 +28,7 @@ Discovery → Architecture & infra → Scaffold → Backlog → Plan → Code �
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) | AI steps (`/cc:*` commands) |
 | GitHub CLI `gh` (logged in) | creating repos, issues, PRs |
 | Docker + Docker Compose | local DB, tests, deploy (T1 stack) |
+| [uv](https://docs.astral.sh/uv/) 0.13.13+ | FastAPI projects only; it downloads Python itself |
 
 Run `npx cc-ai-stack doctor` to check them.
 
@@ -89,7 +90,7 @@ It needs a git repository with a clean working tree, commits on its own branch a
 | `update` _(planned)_ | Update templates/plugin; shows a diff and never overwrites your edits |
 | `remove` | Remove everything cc-ai-stack added (asks about files you changed) |
 
-Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma).
+Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy).
 
 ## Claude Code commands (`/cc:*`)
 
@@ -177,7 +178,7 @@ Only T1 has a tested overlay today. The T2 reference docs are _(planned)_; T2 an
 
 | Tier | Meaning | Examples |
 |---|---|---|
-| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), GitHub Actions |
+| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), GitHub Actions |
 | **T2** (beta) | Reference docs for skills; overlay planned | FastAPI, Go, Spring Boot, Fastify/Hono, Vue/Nuxt, Expo, Drizzle, AWS, Terraform |
 | **T3** (AI-guided) | Selectable; scaffolded with the official generator | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 

@@ -9,6 +9,8 @@ export type Plan = {
   /** Fields whose value has no tested pack; scaffolding refuses when this is not empty. */
   unsupported: string[];
   steps: Step[];
+  /** Run after the packs, in the same directory as the generators. */
+  postSteps: Step[];
   packs: string[];
   /** Placeholder values that depend on the chosen stacks. */
   values: Record<string, string>;
@@ -48,7 +50,7 @@ export function planScaffold(manifest: Manifest): Plan {
   ];
   const unsupported = required
     .filter(([, value, allowed]) => !allowed.includes(String(value)))
-    .map(([field, value]) => `${field} = ${String(value) || '(empty)'}`);
+    .map(([field, value, allowed]) => `${field} = ${String(value) || '(empty)'} (tested: ${allowed.join(', ')})`);
 
   const github = workflow.git === 'github' && workflow.ci === 'github-actions';
   // The deploy pipeline is only tested for one target; others keep the local compose file and the disabled deploy.yml.
@@ -87,7 +89,14 @@ export function planScaffold(manifest: Manifest): Plan {
     unsupported,
     later,
     steps: [...api.generators.map((g) => npx('api', g)), npx('web', web.generator)],
-    values: { ...api.values, WEB_CONTAINER_PORT: web.port },
+    postSteps: api.postSteps.map((step) => ({ app: 'api', ...step })),
+    values: {
+      // Backend values may themselves name the pinned uv version.
+      ...Object.fromEntries(Object.entries(api.values).map(([key, value]) => [key, value.replaceAll('__UV_VERSION__', pinned.uv!)])),
+      UV_VERSION: pinned.uv!,
+      TEST_RUNNER: api.testRunner,
+      WEB_CONTAINER_PORT: web.port,
+    },
     // Order matters: later packs add to what earlier ones wrote.
     packs: [
       'monorepo-turbo',

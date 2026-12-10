@@ -20,9 +20,9 @@ export const execGenerate: Generate = async (step, cwd) => {
 
 const EXISTING_CODE = ['apps', 'package.json', 'pnpm-workspace.yaml'];
 
-const COMMANDS = [
+const commands = (testRunner: string): string => [
   'install `pnpm install`', 'db `pnpm db:up`', 'dev `pnpm dev`', 'lint `pnpm lint`', 'typecheck `pnpm typecheck`',
-  'unit + coverage, Jest (api), Vitest (web) `pnpm test`', 'api e2e `pnpm test:e2e`', 'browser e2e `pnpm e2e`', 'build `pnpm build`',
+  `unit + coverage, ${testRunner} (api), Vitest (web) \`pnpm test\``, 'api e2e `pnpm test:e2e`', 'browser e2e `pnpm e2e`', 'build `pnpm build`',
 ].join(' | ');
 
 const DEPLOY_COMMANDS = [
@@ -39,12 +39,12 @@ const sha = (content: Buffer): string => createHash('sha256').update(content).di
 const isPristine = (root: string, managed: Record<string, string>, path: string): boolean =>
   existsSync(join(root, path)) && managed[path] === sha(readFileSync(join(root, path)));
 
-function recordCommands(root: string, manifest: Manifest): boolean {
+function recordCommands(root: string, manifest: Manifest, testRunner: string): boolean {
   const file = join(root, 'CLAUDE.md');
   if (!existsSync(file)) return false;
   const text = readFileSync(file, 'utf8');
   if (!PLACEHOLDER.test(text)) return false;
-  const updated = text.replace(PLACEHOLDER, (_, label: string) => `${label} ${COMMANDS}${manifest.infra.target === 'vps-compose' ? ` | ${DEPLOY_COMMANDS}` : ''}`);
+  const updated = text.replace(PLACEHOLDER, (_, label: string) => `${label} ${commands(testRunner)}${manifest.infra.target === 'vps-compose' ? ` | ${DEPLOY_COMMANDS}` : ''}`);
   if (isPristine(root, readManaged(root).files, 'CLAUDE.md')) {
     writeFiles(root, [{ path: 'CLAUDE.md', content: updated }], { overwrite: new Set(['CLAUDE.md']) });
   } else {
@@ -79,6 +79,7 @@ export async function runScaffold(root: string, manifest: Manifest, generate: Ge
       ...plan.values,
     };
     for (const pack of plan.packs) applyPack(staging, pack, values);
+    for (const step of plan.postSteps) await generate(step, join(staging, 'apps'));
     if (manifest.infra.target === 'vps-compose') {
       // Next to the generic runbook, which the user may already have edited.
       mkdirSync(join(staging, 'docs'), { recursive: true });
@@ -89,7 +90,7 @@ export async function runScaffold(root: string, manifest: Manifest, generate: Ge
     const files = listFiles(staging).map((path) => ({ path, content: readFileSync(join(staging, path)) }));
     const overwrite = new Set(files.map((f) => f.path).filter((path) => isPristine(root, managed, path)));
     const { written, skipped } = writeFiles(root, files, { overwrite });
-    return { written, kept: skipped, later: plan.later, commandsRecorded: recordCommands(root, manifest) };
+    return { written, kept: skipped, later: plan.later, commandsRecorded: recordCommands(root, manifest, plan.values.TEST_RUNNER!) };
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }

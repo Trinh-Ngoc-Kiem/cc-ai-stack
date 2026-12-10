@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- CLI 0.7.0-rc.1: FastAPI is a tested stack (T1), with Python, SQLAlchemy and pytest. New preset `fastapi-next-pg`; `scaffold` generates `apps/api` (FastAPI, SQLAlchemy 2, Alembic, ruff, mypy, pytest) in the same pnpm + Turborepo monorepo, with the same API contract, root commands, CI and `vps-compose` files as the NestJS stacks. `doctor` checks `uv` for these projects. The FastAPI deploy pipeline is generated but not yet exercised against the fake VPS.
+
+### Changed
+- `scaffold` now names the tested value next to each unsupported manifest field.
+
 ## cc plugin 0.6.1
 
 ### Fixed
