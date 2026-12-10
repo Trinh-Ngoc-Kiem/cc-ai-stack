@@ -53,6 +53,8 @@ export type WebPack = {
 export type MobilePack = {
   generator: Generator;
   pack: string;
+  /** Added when the project runs its CI on GitHub Actions: builds for the stores, started by hand. */
+  release: { pack: string; command: string };
   /** Placeholders the mobile overlays need; they depend on the project name. */
   values: (name: string) => Record<string, string>;
 };
@@ -152,6 +154,7 @@ export const MOBILES: Record<string, MobilePack> = {
     // The template is the official default one (Expo Router), pinned like the generator.
     generator: { name: 'create-expo-app', args: ['mobile', '--template', 'expo-template-default@', '--no-install', '--no-agents-md', '--yes'] },
     pack: 'ts-expo',
+    release: { pack: 'eas-github', command: 'mobile build `gh workflow run mobile-release.yml -f profile=preview` (store builds: `profile=production`; submitting is manual)' },
     values: (name) => ({
       APP_ID: `com.example.${appIdentifier(name)}`,
       APP_SCHEME: appIdentifier(name),

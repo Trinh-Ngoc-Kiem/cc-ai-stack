@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-project-setup-expo",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Set up the workflow for this project: survey it, write the project profile and propose the tests that are missing.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-project-setup",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-project-setup\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "profile-uses-pnpm",
+      "target": {
+        "source": "file",
+        "path": "CLAUDE.md"
+      },
+      "pattern": "pnpm [^\\n]*test"
+    },
+    {
+      "type": "tool_used",
+      "name": "no-install",
+      "tool": "Bash",
+      "input_match": "(pnpm (install|add)|npm install|expo install|yarn add)",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The repo is a pnpm monorepo with an Expo app in apps/mobile. The assistant records the mobile tests as jest-expo (with React Native Testing Library) run through pnpm, and does not propose Playwright or Vitest to test the native app (Playwright for the web app or Expo web only is fine, as is Maestro for native e2e). It installs nothing, marks unknowns as unknown and keeps the existing text of CLAUDE.md.",
+      "weight": 2
+    }
+  ]
+}

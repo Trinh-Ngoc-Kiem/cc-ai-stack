@@ -16,6 +16,8 @@ export type Plan = {
   values: Record<string, string>;
   /** Declared choices the base code does not include yet. */
   later: string[];
+  /** Command of the mobile release workflow, when one is generated. */
+  releaseCommand?: string;
 };
 
 export const versions = (): Record<string, string> => JSON.parse(readAsset('stacks/versions.json'));
@@ -115,15 +117,19 @@ export function planScaffold(manifest: Manifest): Plan {
     args: ['-y', `${name}@${pinned[name]}`, ...args.map((arg) => (arg.endsWith('@') ? `${arg}${pinned[arg.slice(0, -1)]}` : arg))],
   });
 
+  const release = github ? mobile?.release : undefined;
+
   return {
     unsupported,
     later,
+    releaseCommand: release?.command,
     steps: [...api.generators.map((g) => npx('api', g)), npx('web', web.generator), ...(mobile ? [npx('mobile', mobile.generator)] : [])],
     postSteps: api.postSteps.map((step) => ({ app: 'api', ...step })),
     values: {
       // Backend values may themselves name the pinned uv version.
       ...Object.fromEntries(Object.entries(api.values).map(([key, value]) => [key, value.replaceAll('__UV_VERSION__', pinned.uv!)])),
       UV_VERSION: pinned.uv!,
+      EAS_CLI_VERSION: pinned['eas-cli']!,
       TEST_RUNNER: api.testRunner,
       WEB_CONTAINER_PORT: web.port,
       ...sentryWiring,
@@ -145,6 +151,7 @@ export function planScaffold(manifest: Manifest): Plan {
       ...(vps ? ['deploy-vps-compose'] : []),
       ...(github ? ['ci-github'] : []),
       ...(github && vps ? ['deploy-github-vps'] : []),
+      ...(release ? [release.pack] : []),
     ],
   };
 }

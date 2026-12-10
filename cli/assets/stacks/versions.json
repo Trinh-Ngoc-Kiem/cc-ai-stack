@@ -3,6 +3,7 @@
   "create-expo-app": "5.0.0",
   "create-next-app": "16.5.1",
   "create-vite": "9.4.0",
+  "eas-cli": "28.2.0",
   "expo-template-default": "58.0.38",
   "pnpm": "12.23.0",
   "uv": "0.13.13"
