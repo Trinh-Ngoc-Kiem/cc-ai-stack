@@ -28,8 +28,8 @@ export function mergeJson(base: Json, patch: Json): Json {
 }
 
 // npm drops dotfiles such as .gitignore from packages, so assets use a leading "_" instead.
-// Expo Router's "_layout" is the exception: there the underscore is part of the name.
-const toTargetPath = (path: string): string => path.split(sep).map((part) => part.replace(/^_(?!layout\.)/, '.')).join('/');
+// Expo Router's "_layout" and Python's "__init__" are the exceptions: there the underscore is part of the name.
+const toTargetPath = (path: string): string => path.split(sep).map((part) => part.replace(/^_(?!_|layout\.)/, '.')).join('/');
 
 const fill = (text: string, values: Record<string, string>): string =>
   text.replace(/__([A-Z][A-Z_]*)__/g, (whole, key: string) => {

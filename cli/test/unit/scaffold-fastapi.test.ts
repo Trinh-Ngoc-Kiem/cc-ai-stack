@@ -88,6 +88,12 @@ describe('FastAPI generated project', () => {
     expect(read(root, 'CLAUDE.md')).toContain('pytest (api), Vitest (web)');
   });
 
+  it('names the Python package marker __init__.py, not as a dotfile', async () => {
+    const { root } = await scaffolded();
+    expect(existsSync(join(root, 'apps/api/src/app/__init__.py'))).toBe(true);
+    expect(existsSync(join(root, 'apps/api/src/app/._init__.py'))).toBe(false);
+  });
+
   it('keeps local Python caches out of the Docker build context', async () => {
     const { root } = await scaffolded();
     for (const name of ['.venv', '__pycache__', '.mypy_cache', '.ruff_cache', '.pytest_cache']) {

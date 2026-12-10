@@ -249,7 +249,7 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 **Phát hiện ngoài phạm vi**
 
-- Lỗi có sẵn từ 0.7.0: `py-fastapi` sinh `apps/api/src/app/._init__.py` thay vì `__init__.py` (quy ước dotfile đổi nhầm). Chưa sửa vì làm đổi golden FastAPI; nên sửa bằng PR riêng.
+- Lỗi có sẵn từ 0.7.0: `py-fastapi` sinh `apps/api/src/app/._init__.py` thay vì `__init__.py` (quy ước dotfile đổi nhầm). Chưa sửa vì làm đổi golden FastAPI; nên sửa bằng PR riêng. **Đã sửa sau `0.8.0`** (nhánh `fix/fastapi-init-py`): quy ước dotfile loại trừ tên bắt đầu bằng `__`; có test; golden FastAPI đổi đúng một dòng. Chưa phát hành.
 
 ### M2 (2026-12-10, nhánh `feat/phase3c-m2-catalog-e2e`)
 
