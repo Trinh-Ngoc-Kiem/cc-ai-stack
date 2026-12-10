@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3b — FastAPI lên T1, Sentry, deploy VPS thật
 
-- **Trạng thái:** Đang triển khai: M1–M4 xong 2026-12-10; M5 xong phần chuẩn bị, chờ merge và phát hành 0.7.0; chưa test trên VPS thật
+- **Trạng thái:** Đã phát hành 2026-12-10 (CLI 0.7.0, cc 0.7.0). Còn mở: deploy trên VPS thật
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3)
 - **Plan trước:** [`plan-phase-3.md`](plan-phase-3.md) (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0), quyết định 10.7 và 10.8
@@ -412,3 +412,10 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 **Vận hành:** chạy deploy thật cho hai backend trên một VPS thì phải lần lượt (`docker compose down` **không** `-v`) và dùng `DEPLOY_PATH` có thư mục cuối khác nhau.
 
+### Phát hành (2026-12-10)
+
+- PR #29 merge vào `main`. npm `cc-ai-stack@0.7.0` (tag `latest`); tag `cc--v0.7.0`. Bản `0.7.0-rc.1` không publish.
+- Kiểm bản trên npm trong thư mục tạm: `init` rồi `scaffold` cho `nest-next-pg` (69 file) và `fastapi-next-pg` (67 file), có đủ file deploy; bản NestJS có sửa lỗi NUL, bản FastAPI có `uv.lock`. Không chạy `pnpm install`/build ở bước này.
+- Trước khi publish, test trên `main` pass 579/579. Lần chạy đầu fail 246 case vì `/tmp` hết inode (`node_modules` của các dự án test trong scratchpad); xoá rồi chạy lại thì pass.
+- Publish cần xác thực hai lớp nên người dùng tự xác nhận trong terminal.
+- Còn mở (không chặn phát hành): deploy trên VPS thật (C-VPS-01, GHCR, DNS/TLS), tài khoản Sentry thật, `concurrency` của `deploy.yml`, test cho `global-error.tsx`.
