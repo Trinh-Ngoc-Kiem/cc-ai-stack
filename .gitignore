@@ -11,3 +11,4 @@ evals/results/
 *.tgz
 __pycache__/
 **/evals/results/
+.playwright-mcp/
