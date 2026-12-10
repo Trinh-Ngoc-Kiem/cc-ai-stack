@@ -64,7 +64,11 @@ def check_hooks(plugin):
         for hook in (h for group in groups for h in group.get("hooks", [])):
             if hook.get("type") != "command":
                 fail(config, "hook type must be 'command'")
-            for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", hook.get("command", "")):
+            command = hook.get("command", "")
+            refs = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", command)
+            # The launcher takes the script name as its argument.
+            refs += [f"hooks/scripts/{name}" for name in re.findall(r'run\.sh"? ([\w.-]+\.mjs)', command)]
+            for ref in refs:
                 if not (plugin / ref).is_file():
                     fail(config, f"missing script '{ref}'")
     # Hooks are installed without node_modules, so only built-in and relative imports can work.

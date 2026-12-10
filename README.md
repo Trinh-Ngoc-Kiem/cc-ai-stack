@@ -160,7 +160,7 @@ docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-
 
 ## Hooks
 
-The `cc` plugin ships three hooks (Node ≥ 20 on `PATH`; without it they do nothing but report a non-blocking error).
+The `cc` plugin ships three hooks (Node ≥ 20). They use `node` from `PATH`, and otherwise look for nvm, fnm, Volta, asdf, mise, `/usr/local/bin` and Homebrew, because an IDE or desktop launcher often starts Claude Code without your shell's `PATH`. If none is found they do nothing but report a non-blocking error, **the guard included**.
 
 | Hook | Where it runs | What it does |
 |---|---|---|

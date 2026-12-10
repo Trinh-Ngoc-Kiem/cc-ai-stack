@@ -454,3 +454,11 @@ Phân tích 15 case fail:
 - `dev-workflow-medium-task`: judge pass; ma trận được gộp vào `docs/plan-*.md` thay vì file `docs/test-matrix-*.md` riêng.
 
 Môi trường chạy eval trên Ubuntu 26.04: cần tạm gỡ profile AppArmor `bwrap-userns-restrict`, đặt `kernel.apparmor_restrict_unprivileged_userns=0` và đưa Node (nvm) vào `PATH`; khôi phục cả hai sau khi chạy.
+
+### Bug sau phát hành: hook exit 127 khi `node` không có trong `PATH` (nhánh `fix/hooks-node-not-on-path`)
+
+- Nguyên nhân: `hooks.json` gọi thẳng `node`. IDE mở từ desktop không có `PATH` của nvm, nên cả ba hook lỗi 127 và **guard không chạy**.
+- Sửa: `hooks/scripts/run.sh` tìm Node (PATH, nvm, fnm, Volta, asdf, mise, `/usr/local/bin`, Homebrew); không thấy thì báo rõ, exit 1 (không chặn). Plugin lên `0.6.1`.
+- Test: `hooks/test/launcher.test.mjs` (10 case, 9 case fail trước khi sửa).
+- Bài học: test hook trước đây gọi script bằng Node đang chạy test, không chạy đúng câu lệnh trong `hooks.json` với môi trường thiếu `PATH`.
+- Chưa kiểm: Windows (cần `sh` từ Git Bash) và macOS thật.

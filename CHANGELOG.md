@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## cc plugin 0.6.1
+
+### Fixed
+- Hooks failed with exit 127 when `node` was not on the `PATH` of the app that started Claude Code (nvm and similar with an IDE or desktop launcher), which silently left the guard off. A small `sh` launcher now finds Node, or says that the guard did not run.
+
 ## 0.6.0
 
 ### Added

@@ -160,7 +160,7 @@ docs/                          # prd.md, adr/, architecture.md, plan-*.md, test-
 
 ## Hook
 
-Plugin `cc` có ba hook (cần Node ≥ 20 trong `PATH`; thiếu Node thì chỉ báo lỗi không chặn).
+Plugin `cc` có ba hook (cần Node ≥ 20). Hook dùng `node` trong `PATH`, nếu không có thì tìm trong nvm, fnm, Volta, asdf, mise, `/usr/local/bin` và Homebrew, vì IDE hay launcher trên desktop thường mở Claude Code mà không có `PATH` của shell. Không tìm thấy thì hook chỉ báo lỗi không chặn, **kể cả guard**.
 
 | Hook | Chạy ở đâu | Làm gì |
 |---|---|---|
