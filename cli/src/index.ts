@@ -17,7 +17,7 @@ const HELP = `Usage: cc-ai-stack <command> [options]
 
 Commands:
   init [dir]              Set up a project by answering questions
-    --preset <name>         nest-next-pg | nest-react-pg | fastapi-next-pg
+    --preset <name>         nest-next-pg | nest-react-pg | fastapi-next-pg | nest-next-expo-pg
     --config <file>         Use an existing project.yaml
     --yes                   Do not ask anything
     --force                 Add missing files to a non-empty directory
