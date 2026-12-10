@@ -55,6 +55,15 @@ If the project has `.github/workflows/deploy.yml` plus `scripts/deploy.sh` (gene
 - Step 2 (backup) is done by `scripts/deploy.sh` before the migration; check the run log says `backup:` and read the dump size, not the data. Step 4 checks and the gates stay as above.
 - Rollback is `bash scripts/rollback.sh` on the server (image only, never the database). It needs its own gate. Restoring a dump is a separate gate with the exact `pg_restore` command and impact stated.
 
+## Mobile app (Expo, EAS)
+
+A store release cannot be rolled back and installed apps keep the old code, so deploy the API first and keep it compatible. Each step below is its own gate:
+
+1. Check by name, never by value: `EXPO_TOKEN` (`gh secret list --env mobile-preview` and `mobile-prod`), no repository-level `EXPO_TOKEN` (`gh secret list`), both environments limited to the main branch and required reviewers on `mobile-prod` (`gh api repos/{owner}/{repo}/environments/<name>`), API address in `apps/mobile/eas.json`, bundle id, and that the user already ran the first build from their machine. Report what is missing and stop.
+2. `gh workflow run mobile-release.yml -f profile=preview`; the user installs it and tests on a device.
+3. Only after they confirm, `-f profile=production`. A human approves it on GitHub.
+4. The user submits to the stores. Never run `eas submit`, and never ask for or accept Apple or Google credentials or `EXPO_TOKEN` in the chat.
+
 ## Step 4: Post-deploy checks
 
 Read `references/verification.md` before this step.

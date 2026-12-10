@@ -1,0 +1,23 @@
+{
+  "cli": {
+    "version": ">= __EAS_CLI_VERSION__",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "pnpm": "__PNPM_VERSION__",
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "pnpm": "__PNPM_VERSION__",
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_API_URL": "https://example.com" }
+    },
+    "production": {
+      "pnpm": "__PNPM_VERSION__",
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_API_URL": "https://example.com" }
+    }
+  }
+}

@@ -22,6 +22,8 @@ In `ai.lang`, from `references/infra-template.md` (vi: `references/infra-templat
 - Target `vps-compose`: describe the pipeline of `references/vps-compose.md`.
 - Any other target: write the document and runbook from the vendor's official documentation (check current versions), state "pipeline not generated automatically", and do not touch `.github/workflows/deploy.yml`.
 
+With `mobile: expo`, fill the "Mobile" section of the template for any target (delete it otherwise). The Expo, Apple Developer and Google Play accounts, signing credentials and store submission belong to the user: never ask for or keep them.
+
 Then fill the project-specific part of `docs/runbook.md` (hosts, domains, who approves, where logs are) and link `docs/runbook-deploy.md` when `scaffold` has generated it. Do not remove existing text.
 
 ## Step 4: Independent check and gate

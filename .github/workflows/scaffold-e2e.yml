@@ -94,6 +94,7 @@ jobs:
               grep -q 'FULL TURBO' build2.log
               rm build2.log
               pnpm --filter mobile run doctor
+              docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color=false
             fi
             pnpm db:up
             pnpm test:e2e

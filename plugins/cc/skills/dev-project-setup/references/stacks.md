@@ -15,6 +15,7 @@ Only a starting point. Tools the project already uses win, and check the current
 | Java, Spring | JUnit 5 | Spring Boot Test + Testcontainers | Playwright | Compiler |
 | PHP, Laravel | PHPUnit or Pest | Laravel HTTP tests | Playwright or Dusk | PHPStan |
 | Ruby, Rails | RSpec or Minitest | Request specs | Playwright or Capybara | Sorbet if in use |
+| Expo, React Native (`apps/mobile/app.json`) | jest-expo + React Native Testing Library, not Vitest | Mock `fetch` in the screen tests; `expo export` proves the app bundles | Maestro on a simulator or device if needed; Playwright covers Expo web only, never the native app | `tsc --noEmit`, `expo-doctor` |
 | Flutter, mobile | `flutter test` | Integration test | Patrol or Maestro | `flutter analyze` |
 
 ## E2E with SSO login

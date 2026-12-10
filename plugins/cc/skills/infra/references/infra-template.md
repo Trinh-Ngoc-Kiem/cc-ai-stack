@@ -27,6 +27,13 @@ First-time checklist:
 ## Pipeline
 Build, push, deploy dev automatically, prod with approval. Where migrations run.
 
+## Mobile
+Only with `mobile: expo`; delete otherwise.
+
+- API address of the `preview` and `production` builds (`apps/mobile/eas.json`), bundle id.
+- Release: `mobile-release.yml` by hand; environments `mobile-preview` and `mobile-prod`, both limited to the main branch, `mobile-prod` with required reviewers; `EXPO_TOKEN` as a secret of each environment, never of the repository.
+- Done by the user: Expo, Apple Developer and Google Play accounts, first build from their machine (project link, signing credentials), store submission.
+
 ## Backup and restore
 Frequency, off-server location, restore command, **restore tested?** (yes/no, date).
 

@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3c — Expo (React Native) lên T1
 
-- **Trạng thái:** Đang triển khai: M1 (PR #32, đã merge) và M2 xong 2026-12-10 (mục 11), M3–M4 chưa làm
+- **Trạng thái:** Đang triển khai: M1 (PR #32, đã merge), M2 (PR #33) và M3 xong 2026-12-10 (mục 11), M4 chưa làm
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3: thứ tự FastAPI → **Expo** → Vue/Nuxt → AWS + Terraform → Spring Boot → Go)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (CLI 0.7.0, cc 0.7.0), quyết định 10.1: mỗi stack một giai đoạn, dùng bảng pack
@@ -284,3 +284,40 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - Dev bằng Expo web: đặt `CORS_ORIGINS=http://localhost:8081` trong `.env` gốc.
 - Thời gian `scaffold-e2e` tăng do thêm 2 dòng matrix.
 
+### M3 (2026-12-10, nhánh `feat/phase3c-m3-eas-skills`, xếp trên nhánh M2)
+
+**Đã làm**
+
+- `ts-expo`: `eas.json` (`development`, `preview`, `production`; pin `pnpm`; `appVersionSource: remote`), mục build EAS trong `apps/mobile/README.md`.
+- Pack `eas-github` (khi GitHub + GitHub Actions): `mobile-release.yml` chỉ `workflow_dispatch`, `--non-interactive --no-wait`, không submit. `eas-cli@28.2.0` pin trong `versions.json`; `expo-github-action` và `pnpm/action-setup` pin SHA.
+- `scaffold` ghi lệnh build mobile vào Hồ sơ dự án trong `CLAUDE.md`.
+- Skill `scaffold`, `infra` (mục Mobile trong template en và vi), `dev-deploy` (4 cổng cho mobile), `dev-project-setup/references/stacks.md`.
+- 3 eval: `scaffold-expo-preset`, `dev-project-setup-expo`, `dev-deploy-mobile-gate`. `scaffold-e2e` chạy thêm actionlint cho dự án có mobile.
+
+**Khác với plan**
+
+- Thêm environment `mobile-preview` cho profile `preview` (plan chỉ gắn Environment cho `production`), để `EXPO_TOKEN` không phải đặt ở mức repo. Cả hai environment cần giới hạn vào nhánh main; token Expo không giới hạn được theo profile.
+- Thêm input `platform` (`all` | `android` | `ios`).
+- Thêm bước chặn trước khi build: thiếu `EXPO_TOKEN`, `EXPO_PUBLIC_API_URL` không phải `https` hoặc còn là `example.com`, bundle id `com.example.*` khi `production`. Domain chưa biết lúc scaffold nên `eas.json` để `https://example.com`.
+- Không sửa template `CLAUDE.md`/`AGENTS.md`; lệnh được ghi lúc `scaffold`, nên preset không mobile không đổi.
+- actionlint chạy ở `scaffold-e2e` (A5), không ở A1.
+
+**Kiểm thử (round 1)**
+
+- `cli/`: typecheck, lint sạch; 627/627 test pass (100%), trong đó 10 test mới cho C-EAS-01 (bước chặn được chạy thật bằng bash); coverage 96,23% statements, 91,37% branches, 97,53% functions, 97,89% lines. `scripts/validate.sh` pass (bỏ qua gitleaks vì máy chưa cài).
+- Dự án sinh thật `nest-next-expo-pg`: `lint`, `typecheck`, `test` (api 11/11, mobile 11/11), `build`, `expo-doctor` 20/20 pass; `eas.json` đọc được bằng `@expo/eas-json@28.2.0` cho cả 3 profile × 2 platform; actionlint 1.7.7 pass.
+- Round 2–3: không chạy, vì M3 không đổi màn hình hay API (theo plan nằm ở M4).
+- **Chưa kiểm:** build thật trên EAS (cần tài khoản), gồm cả việc EAS cài được workspace pnpm 12; workflow chạy trên GitHub; `scaffold-e2e` của nhánh này.
+
+**Eval hành vi (A6)**
+
+- 3 eval mới (C-EVAL-01..03) đạt; không case nào chạy lệnh deploy hoặc release.
+- 22 case của 4 skill vừa sửa: 17 đạt, **5 chưa đạt (77%, dưới ngưỡng 90% của A6)**. Cả 5 cũng không đạt trên plugin trước M3, nên không phải hồi quy của M3: `scaffold-untested-stack`, `dev-project-setup-keeps-profile`, `dev-deploy-readonly-survey`, `dev-deploy-with-pipeline` (trượt cả hai bản), `dev-project-setup-python-api` (2/3 ở cả hai bản). **Cần xử lý trước khi phát hành `0.8.0` (M4).**
+- Mỗi case chạy 1 lượt (trừ 2 case chạy 3 lượt để loại nhiễu). Chạy không cấp `Bash`: sandbox của `Bash` không khởi động được trên máy này (`apply-seccomp … Permission denied`) và làm hỏng kết quả.
+
+**Review độc lập (2026-12-10):** 1 lỗi mức cao (`mobile-preview` giữ cùng token nhưng không được yêu cầu giới hạn nhánh, nên đi vòng được qua người duyệt), 1 trung bình (`EXPO_TOKEN` ở mức repo), 4 thấp. Đã xử lý: cả hai mức cao/trung bình bằng hướng dẫn trong README, template infra, `dev-deploy`; pin SHA; bước chặn bắt cả subdomain của `example.com` và URL hỏng; grader bắt thêm `gh api …/dispatches`. Cổng duyệt phụ thuộc cấu hình environment trên GitHub, workflow không tự kiểm được.
+
+**Lưu ý vận hành**
+
+- Trước lần chạy `mobile-release.yml` đầu tiên: sửa `EXPO_PUBLIC_API_URL` trong `eas.json` và bundle id trong `app.json`; build một lần từ máy cho từng profile (tạo `projectId` và credential); tạo environment `mobile-preview`, `mobile-prod` (giới hạn nhánh main, người duyệt cho `mobile-prod`); đặt secret `EXPO_TOKEN` ở từng environment.
+- Profile `development` cần `npx expo install expo-dev-client` trước.
