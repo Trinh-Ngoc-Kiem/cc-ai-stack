@@ -8,12 +8,22 @@ export type BackendPack = {
   orm: string;
   unit: string;
   generators: Generator[];
+  /** Name of the test runner, for the commands recorded in CLAUDE.md. */
+  testRunner: string;
+  /** Run after the packs are applied, from the "apps" directory: they need files the packs wrote. */
+  postSteps: { command: string; args: string[] }[];
   /** Applied in this order, each over what the earlier ones wrote. */
   packs: string[];
   /** Placeholders that shared packs leave to the backend. */
   values: {
     /** Command of the one-off "migrate" service in docker-compose.prod.yml, as a YAML list. */
     MIGRATE_COMMAND: string;
+    /** Command of the "api" service in docker-compose.prod.yml, as a YAML list. */
+    API_COMMAND: string;
+    /** Extra lines of the root .prettierignore; each starts with a newline. */
+    PRETTIER_IGNORES: string;
+    /** Extra lines of the root .dockerignore; each starts with a newline. */
+    DOCKER_IGNORES: string;
     /** Extra steps of the generated CI after the Node setup; each starts with a newline. */
     CI_BACKEND_SETUP: string;
   };
@@ -40,10 +50,39 @@ export const BACKENDS: Record<string, BackendPack> = {
         ],
       },
     ],
+    testRunner: 'Jest',
+    postSteps: [],
     packs: ['ts-nestjs', 'pg-prisma'],
     values: {
       MIGRATE_COMMAND: "['node_modules/.bin/prisma', 'migrate', 'deploy']",
+      API_COMMAND: "['node', 'dist/main']",
+      PRETTIER_IGNORES: '',
+      DOCKER_IGNORES: '',
       CI_BACKEND_SETUP: '',
+    },
+  },
+  fastapi: {
+    language: 'python',
+    orm: 'sqlalchemy',
+    unit: 'pytest',
+    // There is no official generator: the overlays write every file of apps/api.
+    generators: [],
+    testRunner: 'pytest',
+    postSteps: [{ command: 'uv', args: ['lock', '--directory', 'api'] }],
+    packs: ['py-fastapi', 'pg-sqlalchemy'],
+    values: {
+      MIGRATE_COMMAND: "['alembic', 'upgrade', 'head']",
+      API_COMMAND: "['python', 'src/serve.py']",
+      PRETTIER_IGNORES: '\napps/api',
+      DOCKER_IGNORES: '\n**/.venv\n**/__pycache__\n**/.mypy_cache\n**/.ruff_cache\n**/.pytest_cache',
+      CI_BACKEND_SETUP: [
+        '',
+        // setup-uv publishes no major tag, so the release is pinned by commit.
+        '      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2',
+        '        with:',
+        "          version: '__UV_VERSION__'",
+        '          enable-cache: true',
+      ].join('\n'),
     },
   },
 };

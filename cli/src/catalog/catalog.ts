@@ -138,7 +138,7 @@ export const QUESTIONS: Question[] = [
         rust: ['Rust', 'Rust', { implies: { 'data.orm': 'none', 'workflow.unit': 'cargo-test' } }],
         ruby: ['Ruby', 'Ruby', { implies: { 'data.orm': 'none', 'workflow.unit': 'rspec' } }],
       },
-      { t1: ['typescript'] },
+      { t1: ['typescript', 'python'] },
     ),
   },
   {
@@ -168,7 +168,7 @@ export const QUESTIONS: Question[] = [
         rails: ['Ruby on Rails', 'Ruby on Rails', lang('ruby')],
         elysia: ['Elysia (Bun)', 'Elysia (Bun)', { ...lang('typescript'), implies: { 'workflow.unit': 'bun-test' } }],
       },
-      { t1: ['nestjs'], t2: ['fastify', 'hono', 'express', 'fastapi', 'gin', 'echo', 'chi', 'spring-boot'] },
+      { t1: ['nestjs', 'fastapi'], t2: ['fastify', 'hono', 'express', 'gin', 'echo', 'chi', 'spring-boot'] },
     ),
   },
   {
@@ -330,7 +330,7 @@ export const QUESTIONS: Question[] = [
         'ef-core': ['EF Core', 'EF Core', lang('csharp')],
         eloquent: ['Eloquent', 'Eloquent', lang('php')],
       },
-      { t1: ['prisma'], t2: ['drizzle'] },
+      { t1: ['prisma', 'sqlalchemy'], t2: ['drizzle'] },
     ),
   },
   {
@@ -535,7 +535,7 @@ export const QUESTIONS: Question[] = [
         rspec: ['RSpec', 'RSpec', lang('ruby')],
         'bun-test': ['bun test', 'bun test', lang('typescript')],
       },
-      { t1: ['jest', 'vitest'] },
+      { t1: ['jest', 'vitest', 'pytest'] },
     ),
   },
   {

@@ -175,7 +175,7 @@ describe('scaffold run', () => {
 
   it('refuses an unsupported stack', async () => {
     const { root, manifest } = initialized();
-    manifest.backend.framework = 'fastapi';
+    manifest.backend.framework = 'fastify';
     await expect(runScaffold(root, manifest, fakeGenerate)).rejects.toThrow('backend.framework');
   });
 });

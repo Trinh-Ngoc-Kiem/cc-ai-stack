@@ -10,6 +10,7 @@ on:
       - 'cli/assets/presets/**'
       - 'cli/src/scaffold/**'
       - 'cli/src/commands/scaffold.ts'
+      - 'cli/src/commands/doctor.ts'
       - 'cli/src/fs/writer.ts'
       - 'cli/src/catalog/**'
       - 'ci/**'
@@ -27,13 +28,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [nest-next-pg, nest-react-pg]
+        preset: [nest-next-pg, nest-react-pg, fastapi-next-pg]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # Keep in step with "uv" in cli/assets/stacks/versions.json.
+      - if: startsWith(matrix.preset, 'fastapi')
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.13'
       - name: Build the CLI
         run: pnpm install --frozen-lockfile && pnpm build
       - name: Generate and exercise the project

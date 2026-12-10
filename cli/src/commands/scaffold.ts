@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { detectLang, translate } from '../i18n/i18n';
+import { atLeast, execRunner, UV_HINT, versionOf } from './doctor';
 import { loadManifest, MANIFEST_PATH } from '../manifest/io';
-import { nodeSatisfies, planScaffold } from '../scaffold/plan';
+import { nodeSatisfies, planScaffold, versions } from '../scaffold/plan';
 import { runScaffold } from '../scaffold/run';
 
 export async function scaffold(options: { dir?: string; dryRun?: boolean; lang?: string }): Promise<number> {
@@ -21,7 +22,7 @@ export async function scaffold(options: { dir?: string; dryRun?: boolean; lang?:
     if (plan.unsupported.length) console.log(`${t('scaffold.unsupported')}:\n  ${plan.unsupported.join('\n  ')}`);
     else {
       console.log(`${t('scaffold.steps')}:`);
-      for (const step of plan.steps) console.log(`  ${step.command} ${step.args.join(' ')}`);
+      for (const step of [...plan.steps, ...plan.postSteps]) console.log(`  ${step.command} ${step.args.join(' ')}`);
       console.log(`${t('scaffold.packs')}: ${plan.packs.join(', ')}`);
     }
     later();
@@ -30,6 +31,15 @@ export async function scaffold(options: { dir?: string; dryRun?: boolean; lang?:
 
   if (!nodeSatisfies(process.versions.node)) {
     throw new Error(t('scaffold.node', { version: process.versions.node }));
+  }
+  // Checked before the generators run, which take minutes.
+  // The lockfile is later read by the pinned uv in the Dockerfile and CI, so an older one is refused.
+  if (plan.postSteps.some((step) => step.command === 'uv')) {
+    const uv = await execRunner('uv', ['--version']);
+    const minimum = versions().uv!;
+    if (!uv.ok || !atLeast(versionOf(uv.output), minimum)) {
+      throw new Error(t('scaffold.uv', { version: minimum, url: UV_HINT }));
+    }
   }
   const result = await runScaffold(root, manifest);
   console.log(`\n${t('done', { count: String(result.written.length), dir: root })}`);

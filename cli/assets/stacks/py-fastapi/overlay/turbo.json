@@ -1,0 +1,10 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": { "cache": false, "passThroughEnv": ["UV_*"] },
+    "lint": { "passThroughEnv": ["UV_*"] },
+    "typecheck": { "passThroughEnv": ["UV_*"] },
+    "test": { "outputs": ["coverage/**"], "passThroughEnv": ["UV_*"] },
+    "dev": { "cache": false, "persistent": true, "passThroughEnv": ["UV_*", "DATABASE_URL"] }
+  }
+}

@@ -7,6 +7,11 @@ import { runScaffold } from '../../src/scaffold/run';
 import { tempDir } from './helpers';
 
 vi.mock('../../src/scaffold/run', () => ({ runScaffold: vi.fn() }));
+let uv = { ok: true, output: 'uv 0.13.13' };
+vi.mock('../../src/commands/doctor', async (original) => ({
+  ...(await original<typeof import('../../src/commands/doctor')>()),
+  execRunner: vi.fn(async () => uv),
+}));
 
 let output: string[] = [];
 const node = process.versions.node;
@@ -17,6 +22,7 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation((line: string) => void output.push(line));
   vi.mocked(runScaffold).mockResolvedValue({ written: ['a'], kept: [], later: [], commandsRecorded: true });
   setNode('24.15.0');
+  uv = { ok: true, output: 'uv 0.13.13' };
 });
 afterEach(() => setNode(node));
 
@@ -34,6 +40,29 @@ describe('scaffold command', () => {
     expect(await scaffold({ dir, dryRun: true, lang: 'en' })).toBe(1);
     expect(output.join('\n')).toContain('backend.framework = fastify');
     expect(runScaffold).not.toHaveBeenCalled();
+  });
+
+  it('stops before the generators when a FastAPI project has no uv', async () => {
+    const dir = project((m) => Object.assign(m, loadPreset('fastapi-next-pg', { name: 'demo', lang: 'en' })));
+    uv = { ok: false, output: '' };
+    await expect(scaffold({ dir, lang: 'en' })).rejects.toThrow('needs uv 0.13.13');
+    expect(runScaffold).not.toHaveBeenCalled();
+    uv = { ok: true, output: 'uv 0.13.13' };
+    expect(await scaffold({ dir, lang: 'en' })).toBe(0);
+  });
+
+  // The Dockerfile and CI install from the lockfile with the pinned uv.
+  it('refuses a uv older than the pinned one', async () => {
+    const dir = project((m) => Object.assign(m, loadPreset('fastapi-next-pg', { name: 'demo', lang: 'en' })));
+    uv = { ok: true, output: 'uv 0.9.30' };
+    await expect(scaffold({ dir, lang: 'en' })).rejects.toThrow('0.13.13');
+    expect(runScaffold).not.toHaveBeenCalled();
+  });
+
+  it('lists the uv step in --dry-run', async () => {
+    const dir = project((m) => Object.assign(m, loadPreset('fastapi-next-pg', { name: 'demo', lang: 'en' })));
+    expect(await scaffold({ dir, dryRun: true, lang: 'en' })).toBe(0);
+    expect(output.join('\n')).toContain('uv lock --directory api');
   });
 
   it('refuses a Node version the generators do not support', async () => {

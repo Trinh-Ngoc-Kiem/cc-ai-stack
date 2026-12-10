@@ -36,7 +36,7 @@ const projectWith = (yaml: string): string => {
 describe('cc-ai-stack binary', () => {
   it('prints help without arguments and the version on --version', async () => {
     expect(await cli([])).toMatchObject({ exitCode: 0, stdout: expect.stringContaining('doctor') });
-    expect((await cli(['--version'])).stdout).toMatch(/^\d+\.\d+\.\d+$/);
+    expect((await cli(['--version'])).stdout).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/);
   });
 
   it.each([[['bogus']], [['doctor', '--bogus']]])('fails clearly on %j', async (args) => {

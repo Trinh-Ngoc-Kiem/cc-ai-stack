@@ -1,0 +1,56 @@
+[project]
+name = "api"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "alembic==1.20.1",
+  "fastapi==0.166.0",
+  "psycopg[binary]==3.3.10",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+  "sqlalchemy==2.1.10",
+  "uvicorn[standard]==0.56.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2==2.18.1",
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI declares dependencies as call defaults inside Annotated.
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["src/app"]
+branch = true
+data_file = "coverage/.coverage"
+
+[tool.coverage.report]
+fail_under = __COVERAGE__
+show_missing = true

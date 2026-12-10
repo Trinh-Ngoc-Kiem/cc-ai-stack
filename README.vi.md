@@ -28,6 +28,7 @@ Khám phá yêu cầu → Kiến trúc & infra → Dựng base code → Backlog 
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) | các bước AI (lệnh `/cc:*`) |
 | GitHub CLI `gh` (đã đăng nhập) | tạo repo, issue, PR |
 | Docker + Docker Compose | DB local, test, deploy (stack T1) |
+| [uv](https://docs.astral.sh/uv/) 0.13.13+ | Chỉ dự án FastAPI; `uv` tự tải Python |
 
 Chạy `npx cc-ai-stack doctor` để kiểm tra.
 
@@ -89,7 +90,7 @@ Cần git repo có working tree sạch; `adopt` commit trên nhánh riêng và k
 | `update` _(planned)_ | Cập nhật template/plugin; hiện diff, không đè chỗ bạn đã sửa |
 | `remove` | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
 
-Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma).
+Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy).
 
 ## Lệnh trong Claude Code (`/cc:*`)
 
@@ -177,7 +178,7 @@ Hiện chỉ T1 có overlay đã kiểm thử. Tài liệu tham chiếu cho T2 l
 
 | Mức | Ý nghĩa | Ví dụ |
 |---|---|---|
-| **T1** ★ | Overlay + preset đã kiểm thử, CI chạy thử scaffold hằng đêm | TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose trên VPS (Caddy, GHCR, script deploy và rollback, workflow deploy trên GitHub Actions), GitHub Actions |
+| **T1** ★ | Overlay + preset đã kiểm thử, CI chạy thử scaffold hằng đêm | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose trên VPS (Caddy, GHCR, script deploy và rollback, workflow deploy trên GitHub Actions), GitHub Actions |
 | **T2** (beta) | Có tài liệu tham chiếu cho skill; overlay đang làm | FastAPI, Go, Spring Boot, Fastify/Hono, Vue/Nuxt, Expo, Drizzle, AWS, Terraform |
 | **T3** (AI dẫn dắt) | Chọn được; dựng bằng generator chính chủ | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 

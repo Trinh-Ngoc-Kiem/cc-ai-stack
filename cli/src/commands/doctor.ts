@@ -2,6 +2,7 @@ import { execa } from 'execa';
 import type { Lang } from '../catalog/catalog';
 import { translate } from '../i18n/i18n';
 import type { Manifest } from '../manifest/schema';
+import { versions } from '../scaffold/plan';
 
 export type Runner = (command: string, args: string[]) => Promise<{ ok: boolean; output: string }>;
 
@@ -9,14 +10,16 @@ export type Check = { name: string; ok: boolean; required: boolean; detail: stri
 
 export const MIN_NODE = '20.12.0';
 
+export const UV_HINT = 'https://docs.astral.sh/uv/getting-started/installation/';
+
 export const execRunner: Runner = async (command, args) => {
   const result = await execa(command, args, { reject: false, timeout: 15_000, stdin: 'ignore' });
   return { ok: result.exitCode === 0, output: String(result.stdout ?? '') };
 };
 
-const versionOf = (output: string): string => output.match(/\d+\.\d+(\.\d+)?/)?.[0] ?? '';
+export const versionOf = (output: string): string => output.match(/\d+\.\d+(\.\d+)?/)?.[0] ?? '';
 
-const atLeast = (version: string, minimum: string): boolean =>
+export const atLeast = (version: string, minimum: string): boolean =>
   version.localeCompare(minimum, 'en', { numeric: true }) >= 0;
 
 const PACKAGE_MANAGER_HINTS: Record<string, string> = {
@@ -69,6 +72,18 @@ export async function runDoctor(options: {
       if (corepack.ok) check = { ...corepack, detail: 'via corepack' };
     }
     checks.push(check);
+  }
+
+  // uv manages Python itself, so it is the only extra tool a FastAPI project needs.
+  if (manifest?.backend.framework === 'fastapi') {
+    const minimum = versions().uv!;
+    const uv = await probe('uv', 'uv --version', true, UV_HINT);
+    const current = uv.ok && atLeast(uv.detail, minimum);
+    checks.push(
+      uv.ok && !current
+        ? { ...uv, ok: false, required: false, hint: `uv ${uv.detail} is older than ${minimum}: uv self update` }
+        : uv,
+    );
   }
 
   checks.push(
