@@ -20,7 +20,7 @@ services:
     image: ${IMAGE_PREFIX:-unset}-api:${IMAGE_TAG:-unset}
     profiles: ['migrate']
     restart: 'no'
-    command: ['node_modules/.bin/prisma', 'migrate', 'deploy']
+    command: __MIGRATE_COMMAND__
     environment:
       DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/app
     depends_on:

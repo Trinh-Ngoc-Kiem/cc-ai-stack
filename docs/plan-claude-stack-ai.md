@@ -373,6 +373,9 @@ Plan chi tiết: [`plan-phase-3.md`](plan-phase-3.md) (đã duyệt 2026-12-09, 
 3. Nâng các lựa chọn T2 lên T1 theo thứ tự ưu tiên: FastAPI, Expo, Vue/Nuxt, AWS + Terraform, Spring Boot, Go.
 4. `evals/` cho các skill chính + chạy trong CI (ít nhất kiểm tra cấu trúc; đánh giá hành vi chạy tay định kỳ).
 
+### Giai đoạn 3b — FastAPI lên T1, Sentry, deploy VPS thật (≈7,5 ngày)
+Plan chi tiết: [`plan-phase-3b.md`](plan-phase-3b.md) (đã duyệt 2026-12-10). Các stack còn lại (Expo, Vue/Nuxt, AWS + Terraform, Spring Boot, Go) mỗi stack một giai đoạn sau, dùng bảng pack làm ở 3b.
+
 ### Giai đoạn 4 — Mở rộng (khi cần)
 - Statusline hiện bước hiện tại + model gợi ý.
 - Điều phối nhiều agent song song (worktree, phân vùng cổng/DB), skill `incident`/`postmortem`, số liệu (thời gian/task, tỉ lệ bug quay lại), hỗ trợ sâu hơn cho Codex/Cursor qua `AGENTS.md`.

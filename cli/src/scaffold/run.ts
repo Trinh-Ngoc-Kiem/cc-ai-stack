@@ -76,7 +76,7 @@ export async function runScaffold(root: string, manifest: Manifest, generate: Ge
       DEPLOY_ENVIRONMENTS: `[${manifest.infra.envs.join(', ')}]`,
       DEPLOY_DEFAULT_ENV: manifest.infra.envs[0]!,
       DEPLOY_ENV_WORDS: manifest.infra.envs.join(' '),
-      WEB_CONTAINER_PORT: manifest.frontend.framework === 'react-vite' ? '80' : '3000',
+      ...plan.values,
     };
     for (const pack of plan.packs) applyPack(staging, pack, values);
     if (manifest.infra.target === 'vps-compose') {
