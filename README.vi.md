@@ -217,7 +217,7 @@ Chiến lược kiểm thử (unit → integration → scaffold E2E hằng đêm
 - [x] Giai đoạn 2 — backlog → GitHub Issues, template GitHub, hook an toàn
 - [x] Giai đoạn 3 — `/cc:infra`, pipeline deploy VPS thật, plugin `cc-quality`, luật guard chống mất dữ liệu, eval cho mọi skill (Sentry và thêm stack chuyển sang giai đoạn 3b)
 - [ ] Giai đoạn 3b — FastAPI lên T1, Sentry (đã xong), lần deploy đầu lên VPS thật (chưa làm)
-- [ ] Giai đoạn 3c — Expo lên T1 (phát hành ở 0.8.0; còn phải thử trên thiết bị và EAS)
+- [x] Giai đoạn 3c — Expo lên T1 (phát hành ở 0.8.0; chưa build thử trên EAS)
 - [ ] Stack tiếp theo, mỗi stack một giai đoạn: Vue/Nuxt, AWS + Terraform, Spring Boot, Go
 - [ ] Giai đoạn 4 — phát hành npm `v1.0`, `add`/`update`, agent song song
 

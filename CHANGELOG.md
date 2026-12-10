@@ -11,7 +11,7 @@
 - `cc` plugin 0.8.0: the `scaffold`, `infra`, `dev-deploy` and `dev-project-setup` skills know Expo and gate every mobile release; three new eval cases.
 
 ### Not verified yet
-- The Expo app has not been run on a device or simulator, and no build has run on EAS.
+- The Expo app has been run on a phone, not on a simulator or emulator, and no build has run on EAS.
 - Sentry has not been tried against a real Sentry account, and the native part of the mobile SDK has not been compiled.
 
 ## 0.7.0

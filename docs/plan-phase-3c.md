@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3c — Expo (React Native) lên T1
 
-- **Trạng thái:** Đang triển khai: M1–M3 đã merge (PR #32–#35); M4 xong phần code 2026-12-10 (mục 11), còn kiểm trên thiết bị (A7) và phát hành `0.8.0`
+- **Trạng thái:** Đang triển khai: **Hoàn thành** 2026-12-10: M1–M4 đã merge (PR #32–#36), CLI và plugin `cc` `0.8.0` đã phát hành (mục 11)
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3: thứ tự FastAPI → **Expo** → Vue/Nuxt → AWS + Terraform → Spring Boot → Go)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (CLI 0.7.0, cc 0.7.0), quyết định 10.1: mỗi stack một giai đoạn, dùng bảng pack
@@ -360,3 +360,13 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 - Bật Sentry cho mobile: đặt `EXPO_PUBLIC_SENTRY_DSN` trong `apps/mobile/.env` (dev) và trong `env` của profile ở `eas.json` (bản build). Đổi DSN phải build lại. Source map chưa được upload nên stack trace bản release bị minify.
 - Phát hành: merge PR, `npm publish` trong `cli/`, tag `cc--v0.8.0`. Skill `scaffold` gọi `cc-ai-stack@latest`, nên publish CLI trước hoặc cùng lúc với tag plugin.
+
+### Phát hành (2026-12-10)
+
+- PR #36 merge vào `main` (`a1abe45`); CI của PR: 12 job pass, gồm `scaffold-e2e` cho Expo và Expo + Sentry.
+- npm `cc-ai-stack@0.8.0-rc.1` (tag `next`), publish từ `main` với số phiên bản đổi tạm, không commit. Bản tải từ npm: `init`, `scaffold`, `lint`, `typecheck`, `test`, `build`, `expo-doctor` pass.
+- **A7:** người dùng xác nhận app của bản `rc.1` chạy được trên điện thoại (không ghi loại máy). Chưa thử simulator hay emulator.
+- Trước khi publish `0.8.0`: typecheck, lint sạch, 631/631 test pass, 97,89% lines.
+- npm `cc-ai-stack@0.8.0` (tag `latest`, checksum khớp gói đã test); tag `cc--v0.8.0` trên `a1abe45`.
+- Mục "Chưa kiểm / còn lại" của M4: A7, publish và tag đã xong. Còn: build trên EAS (gồm cài workspace pnpm 12 và phần native của Sentry), tài khoản Sentry thật, test e2e web "tiêu đề dài" từng fail một lần.
+- Tag `next` trên npm vẫn trỏ `0.8.0-rc.1`.
