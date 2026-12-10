@@ -269,11 +269,13 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 **Kiểm thử**
 
-- `cli/`: typecheck, lint sạch; 616/616 test pass (100%); coverage 96,22% statements, 91,34% branches, 97,89% lines. Golden preset cũ không đổi. Test C-CAT-01 cũ bỏ dòng `expo` là T2 (đổi theo plan).
+- `cli/`: typecheck, lint sạch; 617/617 test pass (100%); coverage 96,22% statements, 91,34% branches, 97,89% lines. Golden preset cũ không đổi. Test C-CAT-01 cũ bỏ dòng `expo` là T2 (đổi theo plan).
 - Round 1 trên dự án sinh thật: chạy đúng script của `scaffold-e2e` cho hai dòng mới trên máy (khác CI: Playwright cài không `--with-deps`, DB test cổng 5443): `lint`, `typecheck`, `test`, `build` (lần 2 trúng cache), `expo-doctor`, `test:e2e`, `e2e`, `compose up` đều pass. Case: C-CAT-01, C-DET-01, C-DOC-01, C-CORS-01, C-E2E-01, C-E2E-02, C-E2E-04 pass.
 - Round 2 (Claude in Chrome) trên Expo web: tải danh sách rỗng, thêm bằng Enter, reload còn dữ liệu, console không lỗi.
 - Round 3 (Playwright MCP): bấm đúp gửi một lần; khoảng trắng không gửi; giới hạn 200 ký tự; HTML hiện dạng chữ; API trả 400 và API mất kết nối đều báo lỗi rồi hồi phục; không tràn ngang ở 360px; không có lỗi JS, không lỗi CORS. Không phát hiện bug.
-- **Chưa kiểm:** workflow trên GitHub Actions (chạy khi mở PR); app trên thiết bị/simulator (A7, M4); review độc lập cho M2.
+- **Chưa kiểm:** workflow trên GitHub Actions (chạy khi mở PR); app trên thiết bị/simulator (A7, M4).
+
+**Review độc lập (2026-12-10):** không có lỗi chặn merge. Đã bổ sung: test compose có cả `SENTRY_DSN` và `CORS_ORIGINS` khi bật Sentry cùng Expo; test "agree" của pack CORS kiểm cả thứ tự dòng; test preflight cho CORS của NestJS (dự án sinh thật: api 11/11). Giữ nguyên: README của `apps/mobile` nhắc cả hai backend; README preset cập nhật ở M4 (nhớ làm trước khi phát hành `0.8.0-rc.1`).
 
 **Lưu ý vận hành**
 

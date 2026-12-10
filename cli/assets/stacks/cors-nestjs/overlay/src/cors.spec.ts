@@ -41,6 +41,17 @@ describe('CORS_ORIGINS', () => {
     expect(await allowed(`https://example.com, ${EXPO_WEB}/`, EXPO_WEB)).toBe(EXPO_WEB);
   });
 
+  // A JSON POST is preceded by a preflight request in the browser.
+  it('answers the preflight of a listed origin', async () => {
+    await allowed(EXPO_WEB, EXPO_WEB);
+    const response = await request(app.getHttpServer())
+      .options('/api/ping')
+      .set('Origin', EXPO_WEB)
+      .set('Access-Control-Request-Method', 'POST')
+      .expect(204);
+    expect(response.headers['access-control-allow-origin']).toBe(EXPO_WEB);
+  });
+
   it('does not allow any other origin', async () => {
     expect(await allowed(EXPO_WEB, 'https://evil.example')).toBeUndefined();
   });

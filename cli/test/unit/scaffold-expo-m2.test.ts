@@ -85,8 +85,27 @@ describe('[C-CORS-01] CORS is wired only for a project with a mobile app', () =>
     ['py-fastapi', 'cors-fastapi', 'src/app/config.py'],
   ])('%s and %s agree on %s', (base, pack, path) => {
     const read = (name: string) => readFileSync(assetUrl(`stacks/${name}/overlay/${path}`), 'utf8');
+    // In order: reordering the base file has to reach the replacement as well.
     const replacement = read(pack).split('\n');
-    expect(read(base).split('\n').filter((line) => !replacement.includes(line))).toEqual([]);
+    let from = 0;
+    const missing = read(base).split('\n').filter((line) => {
+      const at = replacement.indexOf(line, from);
+      if (at >= 0) from = at + 1;
+      return at < 0;
+    });
+    expect(missing).toEqual([]);
+  });
+});
+
+describe('Sentry together with a mobile app', () => {
+  it('passes both variables to the local API container', async () => {
+    const root = tempDir();
+    const manifest = preset();
+    manifest.infra.observability = 'sentry';
+    writeFiles(root, projectFiles(manifest));
+    await runScaffold(root, manifest, fakeGenerate);
+    const compose = parseYaml(readFileSync(join(root, 'docker-compose.yml'), 'utf8'));
+    expect(compose.services.api.environment).toMatchObject({ SENTRY_DSN: '${SENTRY_DSN:-}', CORS_ORIGINS: '${CORS_ORIGINS:-}' });
   });
 });
 
