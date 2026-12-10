@@ -1,0 +1,26 @@
+{
+  "target": "apps/web",
+  "remove": ["README.md", ".gitignore", ".gitattributes", ".editorconfig", ".vscode", ".oxlintrc.json", "tsconfig.vitest.json", "vitest.config.ts", "src/__tests__"],
+  "package": {
+    "scripts": {
+      "dev": "vite",
+      "build": "vite build",
+      "typecheck": "vue-tsc --build",
+      "lint": "eslint .",
+      "test:unit": null,
+      "build-only": null,
+      "type-check": null,
+      "lint:oxlint": null,
+      "lint:eslint": null
+    },
+    "devDependencies": {
+      "@types/jsdom": null,
+      "@vitest/eslint-plugin": null,
+      "eslint-plugin-oxlint": null,
+      "npm-run-all2": null,
+      "oxlint": null,
+      "vite-plugin-vue-devtools": null,
+      "vue-eslint-parser": null
+    }
+  }
+}

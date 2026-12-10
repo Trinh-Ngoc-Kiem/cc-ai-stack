@@ -47,7 +47,7 @@ describe('FastAPI scaffold plan', () => {
     const plan = planScaffold(preset((m) => { m.frontend.framework = framework as Manifest['frontend']['framework']; }));
     expect(plan.unsupported).toEqual([]);
     expect(plan.packs).toEqual([
-      'monorepo-turbo', 'py-fastapi', 'pg-sqlalchemy', webPack, 'web-common',
+      'monorepo-turbo', 'py-fastapi', 'pg-sqlalchemy', webPack, 'web-e2e', 'web-common',
       'infra-vps-compose', 'deploy-vps-compose', 'ci-github', 'deploy-github-vps',
     ]);
     expect(plan.steps.map((s) => s.app)).toEqual(['web']);

@@ -41,6 +41,8 @@ export type BackendPack = {
 export type WebPack = {
   generator: Generator;
   pack: string;
+  /** Items screen and its tests, shared by the frameworks of one UI library. */
+  common: string;
   sentry: {
     pack: string;
     /** Environment variable holding the DSN that is built into the web bundle. */
@@ -48,6 +50,8 @@ export type WebPack = {
   };
   /** Port the web container listens on. */
   port: string;
+  /** Extra "allowBuilds" lines of pnpm-workspace.yaml; each starts with a newline. */
+  allowBuilds?: string;
 };
 
 export type MobilePack = {
@@ -140,14 +144,26 @@ export const WEBS: Record<string, WebPack> = {
       ],
     },
     pack: 'ts-nextjs',
+    common: 'web-common',
     sentry: { pack: 'sentry-nextjs', dsnVariable: 'NEXT_PUBLIC_SENTRY_DSN' },
     port: '3000',
   },
   'react-vite': {
     generator: { name: 'create-vite', args: ['web', '--template', 'react-ts', '--eslint', '--no-immediate', '--no-interactive'] },
     pack: 'ts-react-vite',
+    common: 'web-common',
     sentry: { pack: 'sentry-react-vite', dsnVariable: 'VITE_SENTRY_DSN' },
     port: '80',
+  },
+  'vue-vite': {
+    // Without a router and a store; the pack drops the extra linter and the dev tools.
+    generator: { name: 'create-vue', args: ['web', '--ts', '--eslint', '--vitest', '--bare'] },
+    pack: 'ts-vue-vite',
+    common: 'web-common-vue',
+    sentry: { pack: 'sentry-vue', dsnVariable: 'VITE_SENTRY_DSN' },
+    port: '80',
+    // It only switches between Vue 2 and 3, and Vue 3 is what it ships with.
+    allowBuilds: "\n  # Only needed for Vue 2.\n  vue-demi: false",
   },
 };
 
