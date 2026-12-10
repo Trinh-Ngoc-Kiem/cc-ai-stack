@@ -68,6 +68,8 @@ grep -qi 'host key verification failed' "$work/badhost.log" || { cat "$work/badh
 say "the first deploy needs the .env the user creates by hand"
 if deploy t1 > "$work/noenv.log" 2>&1; then fail "deploy succeeded without .env"; fi
 grep -q "missing .env" "$work/noenv.log" || { cat "$work/noenv.log"; fail "missing .env was not what stopped the deploy"; }
+# The error tells the user to copy the example, so the example must have been uploaded.
+ssh_vps "test -f '$DEPLOY_PATH/.env.prod.example'" || fail ".env.prod.example was not copied to the server"
 ssh_vps "printf 'POSTGRES_PASSWORD=e2e-secret\nDOMAIN=\nBACKUP_KEEP=2\n' > '$DEPLOY_PATH/.env'"
 
 env_sum=$(ssh_vps "md5sum < '$DEPLOY_PATH/.env'")

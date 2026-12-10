@@ -29,7 +29,7 @@ target="$DEPLOY_USER@$DEPLOY_HOST"
 
 echo "==> copying deploy files to $DEPLOY_HOST:$DEPLOY_PATH"
 ssh "${ssh_opts[@]}" "$target" "mkdir -p '$DEPLOY_PATH'"
-tar -c docker-compose.prod.yml Caddyfile scripts | ssh "${ssh_opts[@]}" "$target" "tar -x -C '$DEPLOY_PATH'"
+tar -c docker-compose.prod.yml Caddyfile .env.prod.example scripts | ssh "${ssh_opts[@]}" "$target" "tar -x -C '$DEPLOY_PATH'"
 
 echo "==> deploying $tag to $environment"
 ssh "${ssh_opts[@]}" "$target" "cd '$DEPLOY_PATH' && IMAGE_PREFIX='$IMAGE_PREFIX' bash scripts/deploy.sh '$environment' '$tag'"

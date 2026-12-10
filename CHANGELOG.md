@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Added
-- CLI 0.7.0-rc.1: FastAPI is a tested stack (T1), with Python, SQLAlchemy and pytest. New preset `fastapi-next-pg`; `scaffold` generates `apps/api` (FastAPI, SQLAlchemy 2, Alembic, ruff, mypy, pytest) in the same pnpm + Turborepo monorepo, with the same API contract, root commands, CI and `vps-compose` files as the NestJS stacks. `doctor` checks `uv` for these projects. Its deploy pipeline passes the same fake-VPS run as the NestJS one: deploy, redeploy, rollback and a failing migration.
+- CLI 0.7.0: FastAPI is a tested stack (T1), with Python, SQLAlchemy and pytest. New preset `fastapi-next-pg`; `scaffold` generates `apps/api` (FastAPI, SQLAlchemy 2, Alembic, ruff, mypy, pytest) in the same pnpm + Turborepo monorepo, with the same API contract, root commands, CI and `vps-compose` files as the NestJS stacks. `doctor` checks `uv` for these projects. Its deploy pipeline passes the same fake-VPS run as the NestJS one: deploy, redeploy, rollback and a failing migration.
 - With `infra.observability: sentry`, `scaffold` adds Sentry to the API (NestJS or FastAPI) and the web app (Next.js or React + Vite). An empty DSN keeps it off, and by default no bodies, headers, cookies, user data, URL queries or breadcrumbs are sent. Each app carries a test that sends one error to a fake transport. The browser DSN is built into the web image from a GitHub repository variable. Source maps are not uploaded.
 - The deploy runbook says what to do when a migration fails (`prisma migrate resolve` for NestJS; Alembic undoes it).
 - `scripts/deploy.sh`: a migration that fails is now reported as failing during the migration, with the previous release still running, instead of "after the migration" with advice to roll back.
@@ -11,6 +11,16 @@
 
 ### Changed
 - `scaffold` now names the tested value next to each unsupported manifest field.
+
+### Fixed
+- NestJS projects answered 500 to an item title containing a NUL character, which PostgreSQL cannot store; they now answer 400.
+- `scripts/ci-deploy.sh` did not copy `.env.prod.example` to the server, although the first deploy asks you to copy it there.
+- The deploy runbook now says to open ports 80/443, to scan the host key with `-p` on a non-default ssh port, and how `DEPLOY_PATH` names the Compose project.
+- `cc` plugin: `dev-deploy` also checks repository variables and uses the generated pipeline's environments (`main` to dev, `v*` to prod).
+
+### Not verified yet
+- The deploy pipeline has still not run on a real VPS, with real GHCR or with real DNS and TLS; only the fake VPS.
+- Sentry has not been tried against a real Sentry account.
 
 ## cc plugin 0.6.1
 

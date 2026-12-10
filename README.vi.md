@@ -178,8 +178,8 @@ Hiện chỉ T1 có overlay đã kiểm thử. Tài liệu tham chiếu cho T2 l
 
 | Mức | Ý nghĩa | Ví dụ |
 |---|---|---|
-| **T1** ★ | Overlay + preset đã kiểm thử, CI chạy thử scaffold hằng đêm | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose trên VPS (Caddy, GHCR, script deploy và rollback, workflow deploy trên GitHub Actions), GitHub Actions |
-| **T2** (beta) | Có tài liệu tham chiếu cho skill; overlay đang làm | FastAPI, Go, Spring Boot, Fastify/Hono, Vue/Nuxt, Expo, Drizzle, AWS, Terraform |
+| **T1** ★ | Overlay + preset đã kiểm thử, CI chạy thử scaffold hằng đêm | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose trên VPS (Caddy, GHCR, script deploy và rollback, workflow deploy trên GitHub Actions), GitHub Actions, Sentry (API và web) |
+| **T2** (beta) | Có tài liệu tham chiếu cho skill; overlay đang làm | Go, Spring Boot, Fastify/Hono, Vue/Nuxt, Expo, Drizzle, AWS, Terraform |
 | **T3** (AI dẫn dắt) | Chọn được; dựng bằng generator chính chủ | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 
 ## Cấu trúc repo
@@ -189,9 +189,9 @@ cli/                 # gói npm cc-ai-stack
   src/               # init, adopt, detect, remove, scaffold, doctor
   assets/            # stack pack, preset, template dự án (vi/en)
 plugins/cc/          # plugin Claude Code: skills và agents
+  evals/             # eval hành vi cho skill
 plugins/cc-quality/  # plugin tuỳ chọn: security-audit, web-quality
 ci/                  # test deploy end-to-end trên VPS giả (A5b)
-  evals/             # eval hành vi cho skill
 scripts/             # validate.sh, validate.py, stacks-check.mjs
 docs/                # plan và tài liệu thiết kế của repo
 ```
@@ -216,6 +216,7 @@ Chiến lược kiểm thử (unit → integration → scaffold E2E hằng đêm
 - [x] Giai đoạn 1b — CLI `adopt` / `detect` / `remove`, `/cc:onboard`
 - [x] Giai đoạn 2 — backlog → GitHub Issues, template GitHub, hook an toàn
 - [x] Giai đoạn 3 — `/cc:infra`, pipeline deploy VPS thật, plugin `cc-quality`, luật guard chống mất dữ liệu, eval cho mọi skill (Sentry và thêm stack chuyển sang giai đoạn 3b)
+- [ ] Giai đoạn 3b — FastAPI lên T1, Sentry, lần deploy đầu lên VPS thật (Expo, Vue/Nuxt, AWS + Terraform, Spring Boot, Go làm sau, mỗi stack một giai đoạn)
 - [ ] Giai đoạn 4 — phát hành npm `v1.0`, `add`/`update`, agent song song
 
 ## Giấy phép
