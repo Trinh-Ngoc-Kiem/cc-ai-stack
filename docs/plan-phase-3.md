@@ -424,3 +424,18 @@ Phân tích 15 case fail:
 - Sửa fixture: manifest của dự án mẫu không còn là NestJS/Next.js mâu thuẫn với code Node thuần. Sau đó `dev-workflow-small-task` và `infra-untested-target` pass.
 - Sửa case `dev-workflow-medium-task` (chờ ma trận được duyệt rồi mới lập plan, đúng quy trình của skill) và tiêu chí judge của `next-not-for-a-task`. **Hai case này chưa chạy lại** vì hết hạn mức (reset 21:00 giờ VN).
 - Tổng: chưa đạt ngưỡng 90%; không nên phát hành trước khi chạy lại.
+
+**M5 - eval sau khi sửa môi trường (2026-12-10)**
+
+- Nguyên nhân lỗi `apply-seccomp`: profile AppArmor `bwrap-userns-restrict` của Ubuntu (`unpriv_bwrap` có `audit deny capability`). Đổi `sysctl` thôi không đủ; gỡ profile tạm thời thì sandbox chạy được. Ngoài ra script chạy eval phải đưa Node của nvm vào `PATH`.
+- Chạy 8 case chưa có kết quả hợp lệ: 2 pass, 6 fail (~2,1 USD cả lần thử).
+- Gộp kết quả mới nhất của 45 case: **39/45 (86,7%)**, vẫn dưới ngưỡng 90%. Con số gộp từ nhiều lần chạy; một số case pass ở lần đầu khi Bash còn bị chặn, chưa chạy lại.
+
+| Case fail | Nhận định |
+|---|---|
+| `dev-implement-approved-plan-tests-first` | Case: bắt buộc test ở `src/util.test.mjs` dù plan mẫu không quy định đường dẫn; judge hành vi pass |
+| `dev-test-matrix-not-for-bug` | Case: code mẫu không có lỗi như prompt mô tả; skill hỏi lại input là đúng |
+| `security-audit-not-for-diff-review` | Case: fixture không có git repo nên không có diff |
+| `next-not-for-a-task` | Case: tiêu chí cấm khối "Next step", trong khi các skill luôn in khối này |
+| `dev-workflow-medium-task` | Case hoặc skill: dự án mẫu không có web app, skill dừng hỏi mà chưa lưu ma trận |
+| `dev-bugfix-unclear-cause` | Có thể là lỗi skill: sửa code dựa trên giả định (sai số float) khi chưa có dữ liệu tái hiện từ người dùng |
