@@ -14,6 +14,8 @@ export type BackendPack = {
   postSteps: { command: string; args: string[] }[];
   /** Applied in this order, each over what the earlier ones wrote. */
   packs: string[];
+  /** Added when the project reports errors to Sentry; "values" fills the placeholders that pack relies on. */
+  sentry: { pack: string; values: Record<string, string> };
   /** Placeholders that shared packs leave to the backend. */
   values: {
     /** Command of the one-off "migrate" service in docker-compose.prod.yml, as a YAML list. */
@@ -26,12 +28,19 @@ export type BackendPack = {
     DOCKER_IGNORES: string;
     /** Extra steps of the generated CI after the Node setup; each starts with a newline. */
     CI_BACKEND_SETUP: string;
+    /** Extra line of the Python dependencies; filled by "sentry.values", empty otherwise. */
+    PY_SENTRY_DEPENDENCY: string;
   };
 };
 
 export type WebPack = {
   generator: Generator;
   pack: string;
+  sentry: {
+    pack: string;
+    /** Environment variable holding the DSN that is built into the web bundle. */
+    dsnVariable: string;
+  };
   /** Port the web container listens on. */
   port: string;
 };
@@ -53,12 +62,14 @@ export const BACKENDS: Record<string, BackendPack> = {
     testRunner: 'Jest',
     postSteps: [],
     packs: ['ts-nestjs', 'pg-prisma'],
+    sentry: { pack: 'sentry-nestjs', values: {} },
     values: {
       MIGRATE_COMMAND: "['node_modules/.bin/prisma', 'migrate', 'deploy']",
       API_COMMAND: "['node', 'dist/main']",
       PRETTIER_IGNORES: '',
       DOCKER_IGNORES: '',
       CI_BACKEND_SETUP: '',
+      PY_SENTRY_DEPENDENCY: '',
     },
   },
   fastapi: {
@@ -70,7 +81,9 @@ export const BACKENDS: Record<string, BackendPack> = {
     testRunner: 'pytest',
     postSteps: [{ command: 'uv', args: ['lock', '--directory', 'api'] }],
     packs: ['py-fastapi', 'pg-sqlalchemy'],
+    sentry: { pack: 'sentry-fastapi', values: { PY_SENTRY_DEPENDENCY: '\n  "sentry-sdk[fastapi]==3.0.2",' } },
     values: {
+      PY_SENTRY_DEPENDENCY: '',
       MIGRATE_COMMAND: "['alembic', 'upgrade', 'head']",
       API_COMMAND: "['python', 'src/serve.py']",
       PRETTIER_IGNORES: '\napps/api',
@@ -97,11 +110,13 @@ export const WEBS: Record<string, WebPack> = {
       ],
     },
     pack: 'ts-nextjs',
+    sentry: { pack: 'sentry-nextjs', dsnVariable: 'NEXT_PUBLIC_SENTRY_DSN' },
     port: '3000',
   },
   'react-vite': {
     generator: { name: 'create-vite', args: ['web', '--template', 'react-ts', '--eslint', '--no-immediate', '--no-interactive'] },
     pack: 'ts-react-vite',
+    sentry: { pack: 'sentry-react-vite', dsnVariable: 'VITE_SENTRY_DSN' },
     port: '80',
   },
 };

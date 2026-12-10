@@ -75,7 +75,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: apps/web/Dockerfile
+          file: apps/web/Dockerfile__WEB_BUILD_ARGS__
           push: true
           tags: ${{ steps.plan.outputs.prefix }}-web:${{ steps.plan.outputs.tag }}
           cache-from: type=gha,scope=web

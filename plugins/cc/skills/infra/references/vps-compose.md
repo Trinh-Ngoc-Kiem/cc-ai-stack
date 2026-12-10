@@ -18,3 +18,13 @@ One deploy path: `scripts/deploy.sh <env> <image-tag>` runs **on the server**; G
 - `.env` on the server, created once by the user (`POSTGRES_PASSWORD`, `DOMAIN`, `SENTRY_DSN` if used).
 - Private GHCR image: `docker login ghcr.io` on the server with a `read:packages` token.
 - Point DNS at the server first, then set `DOMAIN` (empty means plain HTTP).
+
+## Sentry (`infra.observability: sentry`)
+
+The scaffold adds the SDK to both apps. Record in `docs/infra.md`:
+
+- An empty DSN turns reporting off. Use one DSN per app (backend and web), each from its own Sentry project.
+- Backend: `SENTRY_DSN` in `.env` on the server (the Next.js server reads the same variable).
+- Browser: `NEXT_PUBLIC_SENTRY_DSN` or `VITE_SENTRY_DSN` is fixed when the image is built. Set it as a GitHub **repository** variable, not an Environment one: the build job has no environment, so every environment gets the same browser DSN.
+- By default only the error with its message, the stack and the URL without its query are sent: no bodies, headers, cookies, user data or breadcrumbs (the `sentry-options` file, `observability.py` for FastAPI). Error messages go as they are, so do not put personal data or secrets in them.
+- Not set up: source map upload (needs an auth token), performance tracing and alerts. List them as optional steps.

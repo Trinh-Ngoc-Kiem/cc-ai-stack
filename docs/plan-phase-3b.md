@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3b — FastAPI lên T1, Sentry, deploy VPS thật
 
-- **Trạng thái:** Đang triển khai: M1, M2, M3 xong 2026-12-10, tiếp theo là M4
+- **Trạng thái:** Đang triển khai: M1–M4 xong 2026-12-10, tiếp theo là M5
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3)
 - **Plan trước:** [`plan-phase-3.md`](plan-phase-3.md) (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0), quyết định 10.7 và 10.8
@@ -345,3 +345,45 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - Không có biến `.env` mới.
 - Dự án đã sinh trước đó không tự nhận `deploy.sh` và runbook mới.
 - M5: skill `scaffold` gọi `npx cc-ai-stack@latest`, nên đường FastAPI chỉ chạy khi `0.7.0` đã publish (hoặc dùng `@next` sau khi publish bản rc); phát hành CLI trước hoặc cùng lúc với plugin `cc` 0.7.0.
+
+### M4 — Sentry (2026-12-10, nhánh `feat/phase3b-m4-sentry`)
+
+**Đã làm:**
+
+- 4 pack `sentry-{nestjs,fastapi,nextjs,react-vite}`, được chọn khi `infra.observability: sentry` (mọi `infra.target`). Pack nền có file móc rỗng. `later` thôi báo Sentry.
+- `.env.example`, compose local (env và build arg), Dockerfile web, `deploy.yml` truyền DSN qua placeholder; để trống khi không dùng Sentry.
+- Mặc định riêng tư: không gửi body, header, cookie, thông tin người dùng, query của URL, biến cục bộ, breadcrumb. Message của lỗi vẫn gửi nguyên.
+- SDK: `@sentry/{nestjs,nextjs,react}` 11.25.0, `sentry-sdk[fastapi]` 3.0.2.
+- `scaffold-e2e`: thêm 2 biến thể bật Sentry. Skill `infra` (reference `vps-compose`), runbook vi/en, CHANGELOG.
+
+**Lệch so với mục 3.4 và 5:**
+
+- NestJS cần thêm file móc `observability.module.ts` (filter bắt lỗi chưa xử lý); `ReportingFilter` bọc `SentryGlobalFilter` để Nest 12 không cảnh báo lúc khởi động.
+- DSN phía trình duyệt là **repository** variable, không phải Environment variable như mục 8: job `build` không có `environment`, nên dev và prod dùng chung DSN web.
+- `scaffold-e2e` thêm 2 biến thể (plan ghi 1): `nest-next-sentry` và `fastapi-vite-sentry` phủ đủ 4 pack.
+
+**Kiểm thử:**
+
+- `cli/`: 579/579 pass (100%, 30 file). Coverage lines 97,86%, branches 91,16%. `typecheck`, `lint` sạch; `validate.sh` OK (bỏ qua `gitleaks`), `test_validate.py` 31/31.
+- C-PL-01: snapshot NestJS đổi có chủ đích (`main.ts`, `app.module.ts`, `main.tsx`, file móc, runbook); đã soát diff.
+- Dự án sinh thật, 2 biến thể Sentry: lint, typecheck, test, build, `test:e2e`, Playwright 3/3 đều pass. Test: nest api 8/8 và web 9/9; fastapi api 18/18 (coverage 100%) và web (Vite) 7/7. 3 dự án không bật Sentry (`fastapi-next-pg`, `nest-react-pg`, FastAPI + Vite): lint, typecheck, test, build pass.
+- Mutation: bỏ cấu hình riêng tư thì test ở cả 4 điểm fail; bỏ global filter thì test NestJS fail.
+- Docker Compose + ingest giả: lỗi 500 gửi đúng 1 event (NestJS, FastAPI, Next server), 400 không gửi, không lọt cookie/header/body/query, DSN không có trong log.
+- Round 2 (Claude in Chrome, Next): item có thẻ HTML hiện dạng chữ; lỗi trình duyệt gửi 1 lần. Round 3 (Playwright MCP, Vite): throw và rejection được gửi, không còn dữ liệu đánh dấu, không có breadcrumb, màn 360px không tràn.
+- C-SEN-01..04: **pass** ở local.
+
+**Lỗi tìm được khi chạy thật và đã sửa:** SDK mặc định gửi console line thành breadcrumb; test NestJS ban đầu pass cả khi bỏ cấu hình riêng tư (test giả); cảnh báo khởi động của Nest; lỗi mypy và `tsc` trong code pack.
+
+**Chưa kiểm:**
+
+- Tài khoản Sentry thật; `scaffold-e2e` mới và A5b chưa chạy trên GitHub Actions; `deploy.yml` với build arg chưa chạy.
+- `global-error.tsx` (lỗi render của Next) chưa có test.
+- Khi một promise reject và một lỗi throw xảy ra trong cùng một tick, SDK trình duyệt chỉ gửi lỗi throw (cách nhau 500 ms thì gửi đủ). Chưa tìm nguyên nhân.
+- Chưa review độc lập (plan chỉ yêu cầu ở M3, M5; M4 có sửa `deploy.yml`, nên đưa vào review của M5).
+
+**Vận hành:**
+
+- Biến mới khi bật Sentry: `SENTRY_DSN` (`.env` local và server), `NEXT_PUBLIC_SENTRY_DSN` hoặc `VITE_SENTRY_DSN` (`.env` cho compose; repository variable trên GitHub). Để trống là tắt.
+- `pnpm build` ở local không đọc `.env` ở gốc: muốn nhúng DSN web thì `export` trong shell.
+- Dự án đã sinh trước đó không tự nhận thay đổi.
+

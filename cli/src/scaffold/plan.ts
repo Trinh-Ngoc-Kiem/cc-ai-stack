@@ -28,6 +28,19 @@ export function nodeSatisfies(version: string): boolean {
   return major >= 26;
 }
 
+/** Wiring of the DSNs into the local stack and the image builds; every value is empty without Sentry. */
+function sentryValues(enabled: boolean, variable: string): Record<string, string> {
+  const wiring = {
+    ENV_SENTRY: `\n\n# Error reporting (Sentry). Empty disables it.\nSENTRY_DSN=\n# Built into the web bundle. "docker compose build" reads it here; for "pnpm build", export it in the shell.\n${variable}=`,
+    API_COMPOSE_ENV: '\n      SENTRY_DSN: ${SENTRY_DSN:-}',
+    WEB_COMPOSE_ENV: '\n    environment:\n      SENTRY_DSN: ${SENTRY_DSN:-}',
+    WEB_COMPOSE_ARGS: `, args: { ${variable}: '\${${variable}:-}' }`,
+    WEB_BUILD_ENV: `ARG ${variable}\nENV ${variable}=$${variable}\n`,
+    WEB_BUILD_ARGS: `\n          build-args: ${variable}=\${{ vars.${variable} }}`,
+  };
+  return enabled ? wiring : Object.fromEntries(Object.keys(wiring).map((key) => [key, '']));
+}
+
 export function planScaffold(manifest: Manifest): Plan {
   const { layout, backend, frontend, data, workflow } = manifest;
   // An untested framework still gets the other fields checked, against NestJS and Next.js.
@@ -55,6 +68,7 @@ export function planScaffold(manifest: Manifest): Plan {
   const github = workflow.git === 'github' && workflow.ci === 'github-actions';
   // The deploy pipeline is only tested for one target; others keep the local compose file and the disabled deploy.yml.
   const vps = manifest.infra.target === 'vps-compose';
+  const sentry = manifest.infra.observability === 'sentry';
   const optional: [string, string[]][] = [
     ['auth', [manifest.auth]],
     ['data.cache', [data.cache]],
@@ -67,7 +81,7 @@ export function planScaffold(manifest: Manifest): Plan {
     ['aiFeatures', [manifest.aiFeatures]],
     ['infra.target (no deploy pipeline is generated)', vps ? [] : [manifest.infra.target]],
     ['infra.iac', [manifest.infra.iac]],
-    ['infra.observability', [manifest.infra.observability]],
+    ['infra.observability', sentry ? [] : [manifest.infra.observability]],
     ['workflow.ci', github ? [] : [workflow.ci]],
     ['workflow.loadTest', [workflow.loadTest]],
     ['workflow.commitHooks', [workflow.commitHooks]],
@@ -96,6 +110,8 @@ export function planScaffold(manifest: Manifest): Plan {
       UV_VERSION: pinned.uv!,
       TEST_RUNNER: api.testRunner,
       WEB_CONTAINER_PORT: web.port,
+      ...sentryValues(sentry, web.sentry.dsnVariable),
+      ...(sentry ? api.sentry.values : {}),
     },
     // Order matters: later packs add to what earlier ones wrote.
     packs: [
@@ -104,6 +120,7 @@ export function planScaffold(manifest: Manifest): Plan {
       web.pack,
       'web-common',
       'infra-vps-compose',
+      ...(sentry ? [api.sentry.pack, web.sentry.pack] : []),
       ...(vps ? ['deploy-vps-compose'] : []),
       ...(github ? ['ci-github'] : []),
       ...(github && vps ? ['deploy-github-vps'] : []),

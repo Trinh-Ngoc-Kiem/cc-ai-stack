@@ -6,7 +6,7 @@ COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --filter web...
 COPY apps/web apps/web
 ARG API_URL=http://api:3001
-RUN API_URL=$API_URL pnpm --filter web build
+__WEB_BUILD_ENV__RUN API_URL=$API_URL pnpm --filter web build
 
 FROM node:24-alpine
 WORKDIR /app

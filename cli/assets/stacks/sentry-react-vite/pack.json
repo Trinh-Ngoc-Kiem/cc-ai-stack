@@ -1,0 +1,8 @@
+{
+  "target": "apps/web",
+  "package": {
+    "dependencies": {
+      "@sentry/react": "11.25.0"
+    }
+  }
+}
