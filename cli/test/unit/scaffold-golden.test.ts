@@ -1,4 +1,4 @@
-// Freezes what "scaffold" produces for the NestJS stacks, so moving data between packs cannot change a byte unnoticed.
+// Freezes what "scaffold" produces for the web-only stacks, so moving data between packs cannot change a byte unnoticed.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,6 +21,7 @@ const fakeGenerate: Generate = async (step, cwd) => {
 const variants: [string, string, (m: Manifest) => void][] = [
   ['nest-next-pg', 'nest-next-pg', () => {}],
   ['nest-react-pg', 'nest-react-pg', () => {}],
+  ['fastapi-next-pg', 'fastapi-next-pg', () => {}],
   ['nest-next-pg without a deploy target', 'nest-next-pg', (m) => { m.infra.target = 'aws-ecs'; }],
 ];
 

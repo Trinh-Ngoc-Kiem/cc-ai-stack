@@ -1,0 +1,44 @@
+{
+  "target": "apps/mobile",
+  "remove": [
+    "README.md", "LICENSE", ".vscode", "scripts", "src/components", "src/constants", "src/hooks", "src/global.css", "src/app/explore.tsx",
+    "assets/images/tabIcons", "assets/images/expo-badge.png", "assets/images/expo-badge-white.png", "assets/images/expo-logo.png",
+    "assets/images/logo-glow.png", "assets/images/react-logo.png", "assets/images/react-logo@2x.png", "assets/images/react-logo@3x.png",
+    "assets/images/tutorial-web.png"
+  ],
+  "package": {
+    "name": "mobile",
+    "scripts": {
+      "dev": "expo start",
+      "lint": "expo lint",
+      "typecheck": "tsc --noEmit",
+      "test": "jest --coverage",
+      "build": "expo export --platform android --platform ios --output-dir dist",
+      "doctor": "expo-doctor",
+      "start": null,
+      "reset-project": null,
+      "android": null,
+      "ios": null,
+      "web": null
+    },
+    "dependencies": {
+      "@tanstack/react-query": "5.108.6",
+      "@expo/ui": null,
+      "expo-device": null,
+      "expo-glass-effect": null,
+      "expo-image": null,
+      "expo-symbols": null,
+      "expo-web-browser": null
+    },
+    "devDependencies": {
+      "@testing-library/react-native": "14.1.1",
+      "@types/jest": "30.0.0",
+      "eslint": "9.39.5",
+      "eslint-config-expo": "~58.0.4",
+      "expo-doctor": "1.21.9",
+      "jest": "~30.5.2",
+      "jest-expo": "~58.0.16",
+      "test-renderer": "1.3.3"
+    }
+  }
+}

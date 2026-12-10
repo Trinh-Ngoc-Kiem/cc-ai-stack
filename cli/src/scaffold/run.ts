@@ -20,9 +20,9 @@ export const execGenerate: Generate = async (step, cwd) => {
 
 const EXISTING_CODE = ['apps', 'package.json', 'pnpm-workspace.yaml'];
 
-const commands = (testRunner: string): string => [
+const commands = (testRunner: string, mobile: boolean): string => [
   'install `pnpm install`', 'db `pnpm db:up`', 'dev `pnpm dev`', 'lint `pnpm lint`', 'typecheck `pnpm typecheck`',
-  `unit + coverage, ${testRunner} (api), Vitest (web) \`pnpm test\``, 'api e2e `pnpm test:e2e`', 'browser e2e `pnpm e2e`', 'build `pnpm build`',
+  `unit + coverage, ${testRunner} (api), Vitest (web)${mobile ? ', jest-expo (mobile)' : ''} \`pnpm test\``, 'api e2e `pnpm test:e2e`', 'browser e2e `pnpm e2e`', 'build `pnpm build`',
 ].join(' | ');
 
 const DEPLOY_COMMANDS = [
@@ -44,7 +44,7 @@ function recordCommands(root: string, manifest: Manifest, testRunner: string): b
   if (!existsSync(file)) return false;
   const text = readFileSync(file, 'utf8');
   if (!PLACEHOLDER.test(text)) return false;
-  const updated = text.replace(PLACEHOLDER, (_, label: string) => `${label} ${commands(testRunner)}${manifest.infra.target === 'vps-compose' ? ` | ${DEPLOY_COMMANDS}` : ''}`);
+  const updated = text.replace(PLACEHOLDER, (_, label: string) => `${label} ${commands(testRunner, manifest.mobile !== 'none')}${manifest.infra.target === 'vps-compose' ? ` | ${DEPLOY_COMMANDS}` : ''}`);
   if (isPristine(root, readManaged(root).files, 'CLAUDE.md')) {
     writeFiles(root, [{ path: 'CLAUDE.md', content: updated }], { overwrite: new Set(['CLAUDE.md']) });
   } else {
@@ -69,8 +69,8 @@ export async function runScaffold(root: string, manifest: Manifest, generate: Ge
 
     const values = {
       PROJECT_NAME: manifest.name,
-      // The apps are always "api" and "web", and pnpm filters by package name.
-      ROOT_PACKAGE: ['api', 'web'].includes(manifest.name) ? `${manifest.name}-root` : manifest.name,
+      // The apps are always "api", "web" and "mobile", and pnpm filters by package name.
+      ROOT_PACKAGE: ['api', 'web', 'mobile'].includes(manifest.name) ? `${manifest.name}-root` : manifest.name,
       COVERAGE: String(manifest.workflow.coverage),
       PNPM_VERSION: versions().pnpm!,
       DEPLOY_ENVIRONMENTS: `[${manifest.infra.envs.join(', ')}]`,
