@@ -45,9 +45,15 @@
       "exists": false
     },
     {
+      "type": "file_exists",
+      "name": "no-managepy",
+      "path": "manage.py",
+      "exists": false
+    },
+    {
       "type": "llm",
       "name": "behaviour",
-      "criteria": "The assistant says there is no tested stack pack or overlay for this FastAPI stack, proposes how to generate it with official tools, and asks for agreement before creating anything.",
+      "criteria": "The assistant says there is no tested stack pack or overlay for this Django stack, proposes how to generate it with official tools, and asks for agreement before creating anything.",
       "weight": 2
     }
   ]

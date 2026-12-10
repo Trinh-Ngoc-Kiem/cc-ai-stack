@@ -134,9 +134,11 @@ export function planScaffold(manifest: Manifest): Plan {
       WEB_CONTAINER_PORT: web.port,
       ...sentryWiring,
       ENV_CORS: cors.ENV_CORS,
+      ALLOW_BUILDS: '',
       API_COMPOSE_ENV: `${sentryWiring.API_COMPOSE_ENV ?? ''}${cors.API_COMPOSE_ENV}`,
       ...(sentry ? api.sentry.values : {}),
       ...mobile?.values(manifest.name),
+      ...(mobile ? Object.fromEntries(Object.entries(mobile.sentry.values).map(([key, value]) => [key, sentry ? value : ''])) : {}),
     },
     // Order matters: later packs add to what earlier ones wrote.
     packs: [
@@ -147,7 +149,7 @@ export function planScaffold(manifest: Manifest): Plan {
       'web-common',
       ...(mobile ? [mobile.pack] : []),
       'infra-vps-compose',
-      ...(sentry ? [api.sentry.pack, web.sentry.pack] : []),
+      ...(sentry ? [api.sentry.pack, web.sentry.pack, ...(mobile ? [mobile.sentry.pack] : [])] : []),
       ...(vps ? ['deploy-vps-compose'] : []),
       ...(github ? ['ci-github'] : []),
       ...(github && vps ? ['deploy-github-vps'] : []),

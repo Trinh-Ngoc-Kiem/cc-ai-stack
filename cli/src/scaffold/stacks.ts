@@ -55,6 +55,8 @@ export type MobilePack = {
   pack: string;
   /** Added when the project runs its CI on GitHub Actions: builds for the stores, started by hand. */
   release: { pack: string; command: string };
+  /** Added when the project reports errors to Sentry; "values" fills the placeholders of the mobile pack, empty otherwise. */
+  sentry: { pack: string; values: Record<string, string> };
   /** Placeholders the mobile overlays need; they depend on the project name. */
   values: (name: string) => Record<string, string>;
 };
@@ -154,6 +156,26 @@ export const MOBILES: Record<string, MobilePack> = {
     // The template is the official default one (Expo Router), pinned like the generator.
     generator: { name: 'create-expo-app', args: ['mobile', '--template', 'expo-template-default@', '--no-install', '--no-agents-md', '--yes'] },
     pack: 'ts-expo',
+    sentry: {
+      pack: 'sentry-expo',
+      values: {
+        // Source maps are not uploaded, so the binary of the Sentry CLI is not needed.
+        ALLOW_BUILDS: "\n  # Source maps are not uploaded.\n  '@sentry/cli': false",
+        MOBILE_JEST_REQUIRE: "const { transformIgnorePatterns } = require('jest-expo/jest-preset');\n\n",
+        // The preset transpiles only @sentry/react-native; its @sentry dependencies ship ES modules too.
+        MOBILE_JEST: "\n  transformIgnorePatterns: transformIgnorePatterns.map((pattern) => pattern.replace('@sentry/react-native', '@sentry/')),",
+        MOBILE_ENV_SENTRY: '\n# Error reporting (Sentry). Empty disables it.\nEXPO_PUBLIC_SENTRY_DSN=\n',
+        MOBILE_README_SENTRY: [
+          '',
+          '',
+          '## Error reporting (Sentry)',
+          '',
+          'Set `EXPO_PUBLIC_SENTRY_DSN` in `.env` for development and in the `env` of a profile in `eas.json` for EAS builds. Without it nothing is sent. It is built into the app, so changing it needs a new build.',
+          '',
+          'Source maps are not uploaded: stack traces of a release build stay minified. Native crashes are only captured in a development or EAS build, not in Expo Go.',
+        ].join('\n'),
+      },
+    },
     release: { pack: 'eas-github', command: 'mobile build `gh workflow run mobile-release.yml -f profile=preview` (store builds: `profile=production`; submitting is manual)' },
     values: (name) => ({
       APP_ID: `com.example.${appIdentifier(name)}`,

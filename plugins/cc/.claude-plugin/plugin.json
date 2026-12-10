@@ -1,6 +1,6 @@
 {
   "name": "cc",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Workflow skills and sub-agents for AI coding agents: project kickoff, onboarding of existing projects, requirements, architecture, infrastructure and deploy planning, scaffolding, backlog to GitHub issues, safety and format hooks, test matrix, plan, implement, review, bugfix, deploy and next-step guidance.",
   "author": { "name": "kiemtn" },
   "license": "MIT",

@@ -34,4 +34,4 @@ One-time setup, done by you, with an Expo account (and the Apple Developer and G
 
 With that workflow, `gh workflow run mobile-release.yml -f profile=preview` (or `production`, which waits for the reviewer). Submitting to a store is a separate step you run yourself.
 
-The `development` profile needs a development client first: `npx expo install expo-dev-client`.
+The `development` profile needs a development client first: `npx expo install expo-dev-client`.__MOBILE_README_SENTRY__
