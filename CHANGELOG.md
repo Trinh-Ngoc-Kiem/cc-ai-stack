@@ -12,9 +12,12 @@
 - Evals for every skill (68 cases), checked for structure on every pull request: valid graders, a fixture that builds offline, at least three cases per skill with one that expects the skill to fire and one that expects it to stay silent.
 - CI job `deploy` (A5b): a freshly generated project is deployed with its own scripts to a fake VPS (sshd and Docker in a container): wrong host key refused, deploy, redeploy, new tag, rollback with a different image, backups kept and readable, data and `.env` unchanged.
 
+### Changed
+- `dev-bugfix` no longer changes application code for a report it cannot reproduce; it states the hypothesis and asks for the data.
+
 ### Not verified yet
 - The pipeline has not run on a real VPS, with real GHCR or with real DNS and TLS; only the fake VPS in CI.
-- The behaviour of the new skills (`infra`, `cc-quality`, the `dev-*` evals) has not been run against a model: a first attempt hit the account's usage limit.
+- Behaviour evals for the 45 new cases: 41 passed on their latest run (91%), one run each, combined over several runs; 4 are still graded as failed. The 23 older cases were not rerun.
 - Sentry wiring for `infra.observability: sentry` is not generated yet (`SENTRY_DSN` is passed through and empty disables it).
 
 ### Added (earlier, unreleased)
