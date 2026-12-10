@@ -336,7 +336,9 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 **Review độc lập:** 8 phát hiện. Đã sửa 1–6 (thông báo lỗi migration, 3 assertion A5b không thể fail, trường hợp lần deploy đầu trong runbook, regex eval). Số 7 ghi ở "Lệch so với plan". Số 8 để lại cho M5.
 
-**Chưa kiểm:** VPS thật, TLS, GHCR, `deploy.yml` trên GitHub Actions (M5); câu lệnh cho lần deploy đầu bị lỗi migration trong runbook; `shellcheck` (không có trên máy, chạy ở CI); runbook tiếng Việt không được A5b chạy.
+**Chưa kiểm:** VPS thật, TLS, GHCR, `deploy.yml` trên GitHub Actions (M5); câu lệnh cho lần deploy đầu bị lỗi migration trong runbook; runbook tiếng Việt không được A5b chạy.
+
+**Trên CI (PR #27):** lần đầu job `deploy` fail ở `shellcheck` (SC2016 do backtick trong nháy đơn, chủ ý); đã thêm chỉ thị disable. Máy local không có `shellcheck`; cài được bằng `pip install shellcheck-py` trong venv.
 
 **Vận hành:**
 

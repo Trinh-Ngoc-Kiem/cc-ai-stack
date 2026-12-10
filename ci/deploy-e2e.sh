@@ -161,6 +161,7 @@ else
   if deploy t2 > "$work/blocked.log" 2>&1; then fail "deploy succeeded with an unresolved migration"; fi
   grep -q "P3009" "$work/blocked.log" || { cat "$work/blocked.log"; fail "the unresolved migration was not what stopped the deploy"; }
   # The command is taken from the generated runbook, so the document cannot drift from what works.
+  # shellcheck disable=SC2016 # the backticks are the markdown around the command, not a substitution
   resolve=$(grep -o '`(set -a;[^`]*`' docs/runbook-deploy.md | tr -d '`' | sed 's/<[^>]*>/99999999999999_e2e_broken/')
   [ -n "$resolve" ] || fail "the runbook has no resolve command"
   ssh_vps "cd $DEPLOY_PATH && $resolve"
