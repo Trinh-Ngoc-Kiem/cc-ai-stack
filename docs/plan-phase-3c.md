@@ -307,7 +307,9 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - `cli/`: typecheck, lint sạch; 627/627 test pass (100%), trong đó 10 test mới cho C-EAS-01 (bước chặn được chạy thật bằng bash); coverage 96,23% statements, 91,37% branches, 97,53% functions, 97,89% lines. `scripts/validate.sh` pass (bỏ qua gitleaks vì máy chưa cài).
 - Dự án sinh thật `nest-next-expo-pg`: `lint`, `typecheck`, `test` (api 11/11, mobile 11/11), `build`, `expo-doctor` 20/20 pass; `eas.json` đọc được bằng `@expo/eas-json@28.2.0` cho cả 3 profile × 2 platform; actionlint 1.7.7 pass.
 - Round 2–3: không chạy, vì M3 không đổi màn hình hay API (theo plan nằm ở M4).
-- **Chưa kiểm:** build thật trên EAS (cần tài khoản), gồm cả việc EAS cài được workspace pnpm 12; workflow chạy trên GitHub; `scaffold-e2e` của nhánh này.
+- **Chưa kiểm:** build thật trên EAS (cần tài khoản), gồm cả việc EAS cài được workspace pnpm 12; workflow `mobile-release.yml` chạy thật trên GitHub.
+
+**CI của PR #34:** `validate`, `cli`, 7 dòng `scaffold` (có actionlint cho 2 dòng mobile) và 2 job `deploy` đều pass. Lần chạy đầu, `nest-next-expo-pg` fail một test e2e của web (tiêu đề dài, lượt chạy với stack compose); chạy lại thì pass. M3 không đổi web. Nghi test điền form trước khi trang hydrate xong (**giả thuyết, chưa tái hiện**); nếu lặp lại thì sửa bằng PR riêng.
 
 **Eval hành vi (A6)**
 
