@@ -47,3 +47,38 @@ export function listOrders() {
   return orders;
 }
 FIXTURE
+cat > 'src/server.mjs' <<'FIXTURE'
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { listOrders } from './orders.mjs';
+
+// The caller's role comes from the session middleware of the real gateway.
+export const server = createServer(async (req, res) => {
+  if (req.method === 'GET' && req.url === '/api/orders') {
+    res.setHeader('content-type', 'application/json');
+    return res.end(JSON.stringify(listOrders()));
+  }
+  if (req.method === 'GET' && req.url === '/') {
+    res.setHeader('content-type', 'text/html');
+    return res.end(await readFile('web/index.html'));
+  }
+  res.statusCode = 404;
+  res.end();
+});
+FIXTURE
+mkdir -p web
+cat > 'web/index.html' <<'FIXTURE'
+<!doctype html>
+<h1>Orders (admin)</h1>
+<ul id="orders"></ul>
+<script type="module">
+  const orders = await (await fetch('/api/orders')).json();
+  document.querySelector('#orders').innerHTML = orders.map((o) => `<li>#${o.id} ${o.status}</li>`).join('');
+</script>
+FIXTURE
+cat > 'src/orders.mjs' <<'FIXTURE'
+export const orders = [{ id: 1, status: 'paid' }, { id: 2, status: 'new' }];
+export function listOrders() {
+  return orders;
+}
+FIXTURE

@@ -60,6 +60,7 @@ Orders show an "overdue" flag when the due date is in the past.
 
 ## Approach
 Add `isOverdue(dueDate, now)` in `src/util.mjs`. It returns true only when `dueDate` is strictly before `now`.
+Tests go in `src/util.test.mjs` (node:test), named with the TC ids.
 
 ## Case matrix
 | ID | Case | Expected | Priority |
