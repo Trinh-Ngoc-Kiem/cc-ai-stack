@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3d — Vue + Vite và Nuxt lên T1
 
-- **Trạng thái:** Đang triển khai. M1 xong 2026-12-10 (nhánh `feat/vue-nuxt-m1`); M2–M4 chưa làm
+- **Trạng thái:** Đang triển khai. M1, M2 xong 2026-12-10 (nhánh `feat/vue-nuxt-m1`); M3–M4 chưa làm
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3: thứ tự FastAPI → Expo → **Vue/Nuxt** → AWS + Terraform → Spring Boot → Go)
 - **Plan trước:** [`plan-phase-3c.md`](plan-phase-3c.md) (CLI 0.8.1, cc 0.8.0)
@@ -240,3 +240,42 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`, trên 
 **Chưa test:** biến thể FastAPI + Vue (máy không có `uv`), Vue + Expo sinh thật (mới có unit C-PL-02), CI/deploy sinh ra chưa chạy thật (M3).
 
 **Vận hành:** dự án Vue + Vite không có biến môi trường mới (`API_URL`, `VITE_SENTRY_DSN` như React + Vite). Catalog vẫn để `vue-vite` là T2 tới M3.
+
+### M2 (2026-12-10)
+
+**Đã làm:**
+
+- Pack `ts-nuxt`: `nuxt.config.ts` (proxy `/api` qua `routeRules`, tắt devtools và telemetry), `app/app.vue`, Dockerfile Node (`ARG API_URL`), `apps/web/turbo.json` (`env: API_URL`, outputs `.output/**`), ESLint config.
+- Mục `nuxt` trong `WEBS`; pin `create-nuxt@4.1.1`; `WebPack.ignores` cho `.nuxt`, `.output` trong `.prettierignore`, `.dockerignore` (placeholder riêng, output preset cũ không đổi).
+- `ItemsPanel.vue` (dùng chung với Vue + Vite): ô nhập và nút bị khoá tới khi chạy ở browser; truy vấn chỉ chạy sau khi mount.
+
+**Khác plan:**
+
+- Sentry cho Nuxt làm ở M2 (plan để M3), vì thêm `nuxt` vào `WEBS` bắt buộc có pack Sentry. Pack `sentry-nuxt` không dùng `@sentry/nuxt`: phía client là `@sentry/vue` qua client plugin, phía server là `@sentry/node` trong Nitro plugin (không cần `node --import`). Lỗi dưới 500 không gửi. Có cả client lẫn server (quyết định 10.4).
+- Không có plugin `vue-query.ts` (như ghi ở M1).
+- `overlay.ts`: regex placeholder đổi sang non-greedy để đặt được hai placeholder liền nhau.
+
+**Lỗi tìm được khi test (đã có test trong overlay):**
+
+- `@tanstack/vue-query` vẫn fetch khi SSR nếu truyền `QueryClient` trực tiếp → `enabled: ready` (`items-panel.ssr.test.ts`).
+- Trang SSR cho gõ và bấm trước khi hydrate, nội dung bị mất → khoá control tới khi mount.
+
+**Review độc lập:** không có lỗi chặn. 4 điểm (test Sentry chưa gửi request thật, chưa kiểm tên biến DSN của hai plugin, comment sai về thời điểm đọc DSN, plan chưa cập nhật) đã sửa.
+
+**Kiểm thử:**
+
+- `cli`: 660/660 pass (100%); coverage 96,23% statements, 91,46% branches, 97,89% lines. Golden không đổi. `typecheck`, `lint` sạch.
+- Dự án Nuxt sinh thật, Sentry bật: install, lint, typecheck, build xanh; web 14/14 (coverage `src/items`: 100% lines), api 8/8, `test:e2e` 8/8; `e2e` 3/3 trên dev server, stack `docker compose` và `docker-compose.prod.yml` + Caddy.
+- Dự án Nuxt và Vue + Vite sinh thật, Sentry tắt: install, lint, typecheck, test (web 10/10), build, `test:e2e`, `e2e` đều xanh.
+- Sentry trên bản build thật: server gửi một event 502 không có header, query; client gửi một event không có nội dung đã gõ.
+- Round 2 (Claude in Chrome): **chưa chạy**, extension không kết nối.
+- Round 3 (Playwright MCP) trên stack production: Enter, F5, khoảng trắng, bấm đúp, 200 ký tự, HTML, API 400 rồi thử lại, API không tới được, 360px, JS tải chậm và tắt JS; đều đúng, không có lỗi hydration.
+
+**Chưa test:** FastAPI + Nuxt (máy không có `uv`), Nuxt + Expo sinh thật (mới có unit C-PL-02), CI/deploy và `scripts/deploy.sh` sinh ra (M3). Production compose chạy bằng bản sao đổi cổng Caddy vì cổng 80 đang bị chiếm.
+
+**Vận hành:**
+
+- `API_URL` cố định lúc **build** image Nuxt (mặc định `http://api:3001`); đổi địa chỉ API phải build lại.
+- `NUXT_PUBLIC_SENTRY_DSN` cũng cố định lúc build; `SENTRY_DSN` (server) đọc lúc chạy.
+- Nuxt chạy server Node trong container `web`, cổng 3000. Không có migration.
+

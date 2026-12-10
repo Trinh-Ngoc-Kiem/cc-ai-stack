@@ -5,13 +5,19 @@ import { createItem, listItems } from './api';
 
 // Passed to the hooks directly, so the panel needs no plugin and works in any app and in tests.
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
-onMounted(() => queryClient.mount());
+// A server-rendered page is visible before it works: typing or submitting then would be lost.
+const ready = ref(false);
+onMounted(() => {
+  queryClient.mount();
+  ready.value = true;
+});
 onUnmounted(() => queryClient.unmount());
 
 const title = ref('');
 // Set at once, before the button is disabled by the next render: too late for a double click.
 let sending = false;
-const { data, isPending, isError } = useQuery({ queryKey: ['items'], queryFn: listItems }, queryClient);
+// Not on the server either, where the relative URL of the API cannot be fetched.
+const { data, isPending, isError } = useQuery({ queryKey: ['items'], queryFn: listItems, enabled: ready }, queryClient);
 const add = useMutation(
   {
     mutationFn: createItem,
@@ -39,8 +45,8 @@ function submit() {
   <section>
     <form @submit.prevent="submit">
       <label for="title">New item</label>{{ ' ' }}
-      <input id="title" v-model="title" maxlength="200" />{{ ' ' }}
-      <button type="submit" :disabled="isAdding">Add</button>
+      <input id="title" v-model="title" maxlength="200" :disabled="!ready" />{{ ' ' }}
+      <button type="submit" :disabled="!ready || isAdding">Add</button>
     </form>
     <p v-if="addFailed" role="alert">Could not add the item.</p>
     <p v-if="isPending">Loading…</p>

@@ -32,7 +32,7 @@ export function mergeJson(base: Json, patch: Json): Json {
 const toTargetPath = (path: string): string => path.split(sep).map((part) => part.replace(/^_(?!_|layout\.)/, '.')).join('/');
 
 const fill = (text: string, values: Record<string, string>): string =>
-  text.replace(/__([A-Z][A-Z_]*)__/g, (whole, key: string) => {
+  text.replace(/__([A-Z][A-Z_]*?)__/g, (whole, key: string) => {
     const value = values[key];
     if (value === undefined) throw new Error(`Unknown placeholder ${whole}`);
     return value;
