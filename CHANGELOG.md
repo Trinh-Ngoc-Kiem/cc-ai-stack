@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- FastAPI projects got `apps/api/src/app/._init__.py` instead of `__init__.py` (since 0.7.0). In a project that already exists, rename that file.
+
 ## 0.8.0
 
 ### Added

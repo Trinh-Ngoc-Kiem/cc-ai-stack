@@ -21,7 +21,7 @@ exports[`[C-PL-01] NestJS output is unchanged > fastapi-next-pg: same packs, ste
     "apps/api/migrations/versions/0001_init.py 13239e2db70d08b0d1cac07c5f80153a35df693214b09716a52aa550df91ca15",
     "apps/api/package.json aefd50abe91771c55395e62d4c7ee221936ff456f737b31d45cec14fb197f6c6",
     "apps/api/pyproject.toml d18993df08d2e847420893c545959f601dd3cc53cfbdd942962a807bef6756d1",
-    "apps/api/src/app/._init__.py e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "apps/api/src/app/__init__.py e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "apps/api/src/app/config.py 0c3e4f49037f7b7cb45b05505ebeb7018c10c37823e09728ec503a06833cab0a",
     "apps/api/src/app/db.py 5640ba81296d09b65d54dee5ea9c83bc984d8145c6a211a8f4f42e6e3602e10f",
     "apps/api/src/app/errors.py 846c2045310b456c82aad2da0058507c06398561b54ff47c73efdc7979dda787",
