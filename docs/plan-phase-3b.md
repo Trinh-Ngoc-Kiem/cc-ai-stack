@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3b — FastAPI lên T1, Sentry, deploy VPS thật
 
-- **Trạng thái:** Đã duyệt 2026-12-10, chưa triển khai (bắt đầu từ M1)
+- **Trạng thái:** Đang triển khai: M1 xong 2026-12-10, tiếp theo là M2
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3)
 - **Plan trước:** [`plan-phase-3.md`](plan-phase-3.md) (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0), quyết định 10.7 và 10.8
@@ -235,4 +235,32 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 ## 11. Kết quả triển khai
 
-(Chưa triển khai.)
+### M1 — bảng pack (2026-12-10, nhánh `feat/phase3b-m1-pack-table`)
+
+**Đã làm:**
+
+- `cli/src/scaffold/stacks.ts` (mới): bảng `BACKENDS` (hiện chỉ `nestjs`) và `WEBS` (`nextjs`, `react-vite`). `plan.ts` không còn tên stack nào, trừ giá trị dự phòng `nestjs`/`nextjs` khi framework chưa hỗ trợ (giữ thông báo `unsupported` như cũ).
+- `plan.ts` trả thêm `values` (`MIGRATE_COMMAND`, `CI_BACKEND_SETUP`, `WEB_CONTAINER_PORT`), `run.ts` dùng lại.
+- `apps/api/Dockerfile` chuyển từ `infra-vps-compose` sang `ts-nestjs` (nội dung giữ nguyên).
+- `docker-compose.prod.yml` dùng `__MIGRATE_COMMAND__`, `ci.yml` dùng `__CI_BACKEND_SETUP__`.
+
+**Lệch so với mục 3.1:** `BackendPack` dùng `generators` (tên + tham số, `plan.ts` ghim phiên bản) thay cho `steps`; chưa có `id` (là khoá của bảng) và `sentryPack` (thêm ở M4). M2 cần thêm loại bước cho `uv lock`.
+
+**Kiểm thử:**
+
+- 534/534 test pass (100%, 28 file). Coverage `cli/`: lines 97,64%, branches 90,41%; `src/scaffold` lines 98,93%, branches 93,5%.
+- `typecheck`, `lint` sạch; `scripts/validate.sh`: structure OK, bỏ qua bước cần `claude` và `gitleaks` (không có trên PATH của shell chạy test).
+- C-PL-01: golden test `test/unit/scaffold-golden.test.ts` chụp snapshot **trên code trước refactor** (preset `nest-next-pg`, `nest-react-pg`, và `nest-next-pg` không có deploy target), sau refactor khớp: cùng pack, bước và hash từng file. **Pass.**
+- C-PL-06: thiếu `MIGRATE_COMMAND` hoặc `CI_BACKEND_SETUP` → `Unknown placeholder`, không ghi file nào. **Pass.**
+- C-PL-02..05 thuộc M2 (cần FastAPI).
+
+**Chưa kiểm:**
+
+- Golden test dùng generator giả; chưa chạy `scaffold` với generator thật, build Docker hay A5b ở máy local. `scaffold-e2e` chạy trên PR (khớp `paths`) sẽ kiểm C-E2E-02 và C-DEP-05.
+- Không chạy round 2/3 trên trình duyệt: M1 không đổi file nào trong dự án sinh ra.
+
+**Vận hành:** không có biến `.env`, config hay migration mới.
+
+**Review độc lập:** không có lỗi chặn merge. Một ghi chú cho M2: giá trị `CI_BACKEND_SETUP` phải bắt đầu bằng `\n      - ` (đúng thụt lề của `steps`), và cần test parse `ci.yml` sinh ra thành YAML.
+
+**Ghi chú cho M3:** `docker-compose.prod.yml` còn `command: ['node', 'dist/main']` và healthcheck dùng `wget` (image Python slim không có sẵn) — phải xử lý khi thêm FastAPI.

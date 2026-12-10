@@ -1,6 +1,7 @@
 // Decides, from the manifest alone, whether a tested stack pack covers the project and what will run.
 import { readAsset } from '../assets-dir';
 import type { Manifest } from '../manifest/schema';
+import { BACKENDS, WEBS, type Generator } from './stacks';
 
 export type Step = { app: 'api' | 'web'; command: string; args: string[] };
 
@@ -9,6 +10,8 @@ export type Plan = {
   unsupported: string[];
   steps: Step[];
   packs: string[];
+  /** Placeholder values that depend on the chosen stacks. */
+  values: Record<string, string>;
   /** Declared choices the base code does not include yet. */
   later: string[];
 };
@@ -23,22 +26,23 @@ export function nodeSatisfies(version: string): boolean {
   return major >= 26;
 }
 
-const WEB_PACKS: Record<string, string> = { nextjs: 'ts-nextjs', 'react-vite': 'ts-react-vite' };
-
 export function planScaffold(manifest: Manifest): Plan {
   const { layout, backend, frontend, data, workflow } = manifest;
+  // An untested framework still gets the other fields checked, against NestJS and Next.js.
+  const api = BACKENDS[backend.framework] ?? BACKENDS.nestjs!;
+  const web = WEBS[frontend.framework] ?? WEBS.nextjs!;
   const required: [string, unknown, string[]][] = [
     ['type', manifest.type, ['fullstack']],
     ['layout.kind', layout.kind, ['monorepo']],
     ['layout.tool', layout.tool, ['turborepo']],
     ['layout.packageManager', layout.packageManager, ['pnpm']],
-    ['language', manifest.language, ['typescript']],
-    ['backend.framework', backend.framework, ['nestjs']],
+    ['language', manifest.language, [api.language]],
+    ['backend.framework', backend.framework, Object.keys(BACKENDS)],
     ['backend.api', backend.api.join(', '), ['rest']],
-    ['frontend.framework', frontend.framework, Object.keys(WEB_PACKS)],
+    ['frontend.framework', frontend.framework, Object.keys(WEBS)],
     ['data.db', data.db, ['postgres']],
-    ['data.orm', data.orm, ['prisma']],
-    ['workflow.unit', workflow.unit, ['jest']],
+    ['data.orm', data.orm, [api.orm]],
+    ['workflow.unit', workflow.unit, [api.unit]],
     ['workflow.e2e', workflow.e2e, ['playwright']],
     ['workflow.lint', workflow.lint, ['eslint-prettier']],
   ];
@@ -73,35 +77,22 @@ export function planScaffold(manifest: Manifest): Plan {
   });
 
   const pinned = versions();
-  const npx = (app: Step['app'], name: string, args: string[]): Step => ({
+  const npx = (app: Step['app'], { name, args }: Generator): Step => ({
     app,
     command: 'npx',
     args: ['-y', `${name}@${pinned[name]}`, ...args],
   });
-  const web =
-    frontend.framework === 'react-vite'
-      ? npx('web', 'create-vite', ['web', '--template', 'react-ts', '--eslint', '--no-immediate', '--no-interactive'])
-      : npx('web', 'create-next-app', [
-          'web', '--ts', '--tailwind', '--eslint', '--app', '--src-dir', '--import-alias', '@/*',
-          '--use-pnpm', '--skip-install', '--disable-git', '--no-agents-md', '--yes',
-        ]);
 
   return {
     unsupported,
     later,
-    steps: [
-      npx('api', '@nestjs/cli', [
-        'new', 'api', '--type', 'cjs', '--package-manager', 'pnpm', '--skip-install', '--skip-git',
-        '--skip-skills', '--no-observe', '--no-interactive',
-      ]),
-      web,
-    ],
+    steps: [...api.generators.map((g) => npx('api', g)), npx('web', web.generator)],
+    values: { ...api.values, WEB_CONTAINER_PORT: web.port },
     // Order matters: later packs add to what earlier ones wrote.
     packs: [
       'monorepo-turbo',
-      'ts-nestjs',
-      'pg-prisma',
-      WEB_PACKS[frontend.framework] ?? 'ts-nextjs',
+      ...api.packs,
+      web.pack,
       'web-common',
       'infra-vps-compose',
       ...(vps ? ['deploy-vps-compose'] : []),
