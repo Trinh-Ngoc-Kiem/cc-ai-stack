@@ -33,7 +33,7 @@ services:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     environment:
       DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:-app}@db:5432/app
-      PORT: 3001
+      PORT: 3001__API_COMPOSE_ENV__
     depends_on:
       db: { condition: service_healthy }
     ports: ['127.0.0.1:${API_PORT:-3001}:3001']
@@ -44,7 +44,7 @@ services:
       retries: 30
 
   web:
-    build: { context: ., dockerfile: apps/web/Dockerfile }
+    build: { context: ., dockerfile: apps/web/Dockerfile__WEB_COMPOSE_ARGS__ }__WEB_COMPOSE_ENV__
     depends_on:
       api: { condition: service_healthy }
     ports: ['127.0.0.1:${WEB_PORT:-3000}:__WEB_CONTAINER_PORT__']

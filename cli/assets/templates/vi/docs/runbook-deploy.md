@@ -52,3 +52,5 @@ Deploy dừng trước khi container mới được chạy, nên bản cũ vẫn
 ## Biến môi trường và secret (chỉ ghi tên)
 
 `POSTGRES_PASSWORD`, `DOMAIN`, `SENTRY_DSN`, `BACKUP_KEEP`, `BACKUP_REMOTE` trong `.env` trên server; `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` là secret của GitHub Environment.
+
+Nếu dùng Sentry, DSN phía trình duyệt (`NEXT_PUBLIC_SENTRY_DSN` hoặc `VITE_SENTRY_DSN`) là **repository** variable trên GitHub: nó được nhúng vào image web lúc build.

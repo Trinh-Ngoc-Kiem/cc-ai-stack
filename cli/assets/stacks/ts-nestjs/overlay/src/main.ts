@@ -1,4 +1,6 @@
 import './env';
+// Before the framework, so error reporting can hook into it.
+import './instrument';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';

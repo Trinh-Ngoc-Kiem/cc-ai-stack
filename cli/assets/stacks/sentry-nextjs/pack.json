@@ -1,0 +1,8 @@
+{
+  "target": "apps/web",
+  "package": {
+    "dependencies": {
+      "@sentry/nextjs": "11.25.0"
+    }
+  }
+}

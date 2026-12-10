@@ -1,6 +1,6 @@
 from fastapi import APIRouter, FastAPI
 
-from app import health, items
+from app import health, items, observability
 from app.errors import register_error_handlers
 
 
@@ -14,4 +14,6 @@ def create_app() -> FastAPI:
     return app
 
 
+# Before the application is built, so error reporting can hook into it.
+observability.init()
 app = create_app()

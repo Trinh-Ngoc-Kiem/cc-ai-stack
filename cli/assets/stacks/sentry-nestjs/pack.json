@@ -1,0 +1,8 @@
+{
+  "target": "apps/api",
+  "package": {
+    "dependencies": {
+      "@sentry/nestjs": "11.25.0"
+    }
+  }
+}

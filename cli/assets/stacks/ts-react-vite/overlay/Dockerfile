@@ -5,7 +5,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json turbo.js
 COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --filter web...
 COPY apps/web apps/web
-RUN pnpm --filter web build
+__WEB_BUILD_ENV__RUN pnpm --filter web build
 
 FROM nginx:1.28-alpine
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf

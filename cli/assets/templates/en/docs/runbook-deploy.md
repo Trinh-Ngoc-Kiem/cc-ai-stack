@@ -52,3 +52,5 @@ The deploy stops before the new containers start, so the old release keeps runni
 ## Variables and secrets (names only)
 
 `POSTGRES_PASSWORD`, `DOMAIN`, `SENTRY_DSN`, `BACKUP_KEEP`, `BACKUP_REMOTE` in `.env` on the server; `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` as GitHub Environment secrets.
+
+With Sentry, the browser DSN (`NEXT_PUBLIC_SENTRY_DSN` or `VITE_SENTRY_DSN`) is a GitHub **repository** variable: it is built into the web image.
