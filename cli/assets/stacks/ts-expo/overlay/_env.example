@@ -1,0 +1,5 @@
+# Copy to apps/mobile/.env. Values starting with EXPO_PUBLIC_ are built into the app: never put a secret here.
+# Address of the API. Empty means http://localhost:3001, which only works in the iOS simulator and Expo web.
+# Android emulator: http://10.0.2.2:3001
+# Physical device (Expo Go): http://<LAN IP of your computer>:3001
+EXPO_PUBLIC_API_URL=

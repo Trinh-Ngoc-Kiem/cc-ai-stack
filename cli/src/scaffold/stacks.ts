@@ -1,6 +1,9 @@
 // The tested stack packs. Adding a stack means adding an entry here and its overlays; plan.ts holds no stack names.
 
-/** An official generator, run with npx at the version pinned in assets/stacks/versions.json. */
+/**
+ * An official generator, run with npx at the version pinned in assets/stacks/versions.json.
+ * An argument ending in "@" is pinned from that file too, e.g. a template package.
+ */
 export type Generator = { name: string; args: string[] };
 
 export type BackendPack = {
@@ -44,6 +47,25 @@ export type WebPack = {
   /** Port the web container listens on. */
   port: string;
 };
+
+export type MobilePack = {
+  generator: Generator;
+  pack: string;
+  /** Placeholders the mobile overlays need; they depend on the project name. */
+  values: (name: string) => Record<string, string>;
+};
+
+// A Java keyword cannot be a segment of an Android package name.
+const JAVA_KEYWORDS = new Set(
+  ('abstract assert boolean break byte case catch char class const continue default do double else enum extends false final finally float for goto if implements import ' +
+    'instanceof int interface long native new null package private protected public return short static strictfp super switch synchronized this throw throws transient true try void volatile while').split(' '),
+);
+
+/** Usable as a segment of an iOS bundle id and an Android package, and as a URL scheme. */
+export function appIdentifier(name: string): string {
+  const letters = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return /^[a-z]/.test(letters) && !JAVA_KEYWORDS.has(letters) ? letters : `app${letters}`;
+}
 
 export const BACKENDS: Record<string, BackendPack> = {
   nestjs: {
@@ -118,5 +140,19 @@ export const WEBS: Record<string, WebPack> = {
     pack: 'ts-react-vite',
     sentry: { pack: 'sentry-react-vite', dsnVariable: 'VITE_SENTRY_DSN' },
     port: '80',
+  },
+};
+
+export const MOBILES: Record<string, MobilePack> = {
+  expo: {
+    // The template is the official default one (Expo Router), pinned like the generator.
+    generator: { name: 'create-expo-app', args: ['mobile', '--template', 'expo-template-default@', '--no-install', '--no-agents-md', '--yes'] },
+    pack: 'ts-expo',
+    values: (name) => ({
+      APP_ID: `com.example.${appIdentifier(name)}`,
+      APP_SCHEME: appIdentifier(name),
+      // Kept to letters, digits and "-", as in a URL.
+      APP_SLUG: name.replace(/[._]/g, '-'),
+    }),
   },
 };

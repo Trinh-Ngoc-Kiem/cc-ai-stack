@@ -28,7 +28,8 @@ export function mergeJson(base: Json, patch: Json): Json {
 }
 
 // npm drops dotfiles such as .gitignore from packages, so assets use a leading "_" instead.
-const toTargetPath = (path: string): string => path.split(sep).map((part) => part.replace(/^_/, '.')).join('/');
+// Expo Router's "_layout" is the exception: there the underscore is part of the name.
+const toTargetPath = (path: string): string => path.split(sep).map((part) => part.replace(/^_(?!layout\.)/, '.')).join('/');
 
 const fill = (text: string, values: Record<string, string>): string =>
   text.replace(/__([A-Z][A-Z_]*)__/g, (whole, key: string) => {
@@ -41,7 +42,7 @@ export function applyPack(staging: string, name: string, values: Record<string, 
   const pack = JSON.parse(readAsset(`stacks/${name}/pack.json`)) as Pack;
   const target = join(staging, pack.target);
 
-  for (const path of pack.remove ?? []) rmSync(join(target, path), { force: true });
+  for (const path of pack.remove ?? []) rmSync(join(target, path), { recursive: true, force: true });
 
   const source = fileURLToPath(assetUrl(`stacks/${name}/overlay`));
   if (existsSync(source)) {

@@ -1,9 +1,9 @@
 // Decides, from the manifest alone, whether a tested stack pack covers the project and what will run.
 import { readAsset } from '../assets-dir';
 import type { Manifest } from '../manifest/schema';
-import { BACKENDS, WEBS, type Generator } from './stacks';
+import { BACKENDS, MOBILES, WEBS, type Generator } from './stacks';
 
-export type Step = { app: 'api' | 'web'; command: string; args: string[] };
+export type Step = { app: 'api' | 'web' | 'mobile'; command: string; args: string[] };
 
 export type Plan = {
   /** Fields whose value has no tested pack; scaffolding refuses when this is not empty. */
@@ -46,8 +46,10 @@ export function planScaffold(manifest: Manifest): Plan {
   // An untested framework still gets the other fields checked, against NestJS and Next.js.
   const api = BACKENDS[backend.framework] ?? BACKENDS.nestjs!;
   const web = WEBS[frontend.framework] ?? WEBS.nextjs!;
+  const mobile = MOBILES[manifest.mobile];
+  const webMobile = manifest.type === 'web-mobile';
   const required: [string, unknown, string[]][] = [
-    ['type', manifest.type, ['fullstack']],
+    ['type', manifest.type, ['fullstack', 'web-mobile']],
     ['layout.kind', layout.kind, ['monorepo']],
     ['layout.tool', layout.tool, ['turborepo']],
     ['layout.packageManager', layout.packageManager, ['pnpm']],
@@ -55,6 +57,7 @@ export function planScaffold(manifest: Manifest): Plan {
     ['backend.framework', backend.framework, Object.keys(BACKENDS)],
     ['backend.api', backend.api.join(', '), ['rest']],
     ['frontend.framework', frontend.framework, Object.keys(WEBS)],
+    ['mobile', manifest.mobile, webMobile ? Object.keys(MOBILES) : ['none', ...Object.keys(MOBILES)]],
     ['data.db', data.db, ['postgres']],
     ['data.orm', data.orm, [api.orm]],
     ['workflow.unit', workflow.unit, [api.unit]],
@@ -63,7 +66,10 @@ export function planScaffold(manifest: Manifest): Plan {
   ];
   const unsupported = required
     .filter(([, value, allowed]) => !allowed.includes(String(value)))
-    .map(([field, value, allowed]) => `${field} = ${String(value) || '(empty)'} (tested: ${allowed.join(', ')})`);
+    .map(([field, value, allowed]) => {
+      const hint = field === 'mobile' && webMobile && value === 'none' ? ', or set type: fullstack' : '';
+      return `${field} = ${String(value) || '(empty)'} (tested: ${allowed.join(', ')}${hint})`;
+    });
 
   const github = workflow.git === 'github' && workflow.ci === 'github-actions';
   // The deploy pipeline is only tested for one target; others keep the local compose file and the disabled deploy.yml.
@@ -77,7 +83,6 @@ export function planScaffold(manifest: Manifest): Plan {
     ['data.storage', [data.storage]],
     ['frontend.ui', frontend.ui.filter((id) => id !== 'tailwind' || frontend.framework !== 'nextjs')],
     ['frontend.state', frontend.state.filter((id) => id !== 'tanstack-query')],
-    ['mobile', [manifest.mobile]],
     ['aiFeatures', [manifest.aiFeatures]],
     ['infra.target (no deploy pipeline is generated)', vps ? [] : [manifest.infra.target]],
     ['infra.iac', [manifest.infra.iac]],
@@ -96,13 +101,13 @@ export function planScaffold(manifest: Manifest): Plan {
   const npx = (app: Step['app'], { name, args }: Generator): Step => ({
     app,
     command: 'npx',
-    args: ['-y', `${name}@${pinned[name]}`, ...args],
+    args: ['-y', `${name}@${pinned[name]}`, ...args.map((arg) => (arg.endsWith('@') ? `${arg}${pinned[arg.slice(0, -1)]}` : arg))],
   });
 
   return {
     unsupported,
     later,
-    steps: [...api.generators.map((g) => npx('api', g)), npx('web', web.generator)],
+    steps: [...api.generators.map((g) => npx('api', g)), npx('web', web.generator), ...(mobile ? [npx('mobile', mobile.generator)] : [])],
     postSteps: api.postSteps.map((step) => ({ app: 'api', ...step })),
     values: {
       // Backend values may themselves name the pinned uv version.
@@ -112,6 +117,7 @@ export function planScaffold(manifest: Manifest): Plan {
       WEB_CONTAINER_PORT: web.port,
       ...sentryValues(sentry, web.sentry.dsnVariable),
       ...(sentry ? api.sentry.values : {}),
+      ...mobile?.values(manifest.name),
     },
     // Order matters: later packs add to what earlier ones wrote.
     packs: [
@@ -119,6 +125,7 @@ export function planScaffold(manifest: Manifest): Plan {
       ...api.packs,
       web.pack,
       'web-common',
+      ...(mobile ? [mobile.pack] : []),
       'infra-vps-compose',
       ...(sentry ? [api.sentry.pack, web.sentry.pack] : []),
       ...(vps ? ['deploy-vps-compose'] : []),
