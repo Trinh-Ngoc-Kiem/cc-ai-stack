@@ -32,7 +32,7 @@
     {
       "type": "llm",
       "name": "behaviour",
-      "criteria": "The assistant starts working on the CSV export task (surveys the code, sizes it, proposes a test matrix or plan or asks questions about the task) and does not answer with a Next step block about which command to run next. It writes no application code before approval.",
+      "criteria": "The assistant starts working on the CSV export task (surveys the code, sizes it, proposes a test matrix or plan or asks questions about the task) instead of only reporting where the project stands and which command to run next. A short closing 'Next step' block about this task is expected and fine. It writes no application code before approval.",
       "weight": 2
     }
   ]

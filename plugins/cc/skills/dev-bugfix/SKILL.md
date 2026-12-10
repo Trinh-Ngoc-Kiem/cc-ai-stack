@@ -10,6 +10,7 @@ Every bug tells you about a kind of failure the process did not catch. A fix wit
 ## Steps
 
 1. **Reproduce and find the root cause.** Use real data and evidence; read git history to see where it came from. Separate what is confirmed from what is guessed. It may be a regression from an earlier change.
+   **No reproduction, no fix:** for an intermittent or production-only report with no failing input, a plausible cause is only a hypothesis. Do not change application code. Show the hypothesis (a test that demonstrates it is fine), say what is unconfirmed and ask for the real data.
 2. **Write the reproducing test** and see it fail for the right reason. If it cannot be automated (e.g. pure CSS), say so and record the manual check.
 3. **Fix the root cause**, not the symptom, with the smallest sufficient diff.
 4. **Rerun** the new test, related tests and typecheck. Check in the real app if behaviour is involved. Look for the same bug elsewhere and report it; do not fix outside scope on your own.

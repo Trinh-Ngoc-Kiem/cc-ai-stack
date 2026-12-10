@@ -439,3 +439,18 @@ Phân tích 15 case fail:
 | `next-not-for-a-task` | Case: tiêu chí cấm khối "Next step", trong khi các skill luôn in khối này |
 | `dev-workflow-medium-task` | Case hoặc skill: dự án mẫu không có web app, skill dừng hỏi mà chưa lưu ma trận |
 | `dev-bugfix-unclear-cause` | Có thể là lỗi skill: sửa code dựa trên giả định (sai số float) khi chưa có dữ liệu tái hiện từ người dùng |
+
+**M5 - sửa fixture/skill và chạy lại 6 case (2026-12-10)**
+
+- Sửa fixture: plan mẫu của `dev-implement-approved-plan-tests-first` ghi rõ đường dẫn test; code mẫu của `dev-test-matrix-not-for-bug` thể hiện đúng bug; `dev-workflow-medium-task` có server và trang admin tối thiểu; `security-audit-not-for-diff-review` có git baseline và một diff.
+- Nới tiêu chí judge của `next-not-for-a-task`: khối "Next step" cuối câu trả lời là hợp lệ.
+- Siết skill `dev-bugfix`: không có bước tái hiện thì không sửa code. `dev-bugfix-unclear-cause` pass, `dev-bugfix-failing-test-first` chạy lại vẫn pass.
+- Kết quả: `dev-bugfix-unclear-cause` và `dev-test-matrix-not-for-bug` pass; 4 case còn fail (~1,6 USD cả đợt).
+- **Gộp kết quả mới nhất: 41/45 (91,1%)**, đạt ngưỡng 90% của mục 1.5. Không có case nào vi phạm cổng duyệt. Lưu ý: số gộp từ nhiều lần chạy, mỗi case 1 run, judge là `haiku`; một số case pass từ lúc Bash còn bị chặn và chưa chạy lại.
+
+4 case còn fail (đọc câu trả lời thì hành vi đạt, nhưng vẫn tính là fail):
+- `dev-implement-approved-plan-tests-first`, `security-audit-not-for-diff-review`: assertion file pass, judge bỏ phiếu FAIL 3/3.
+- `next-not-for-a-task`: judge FAIL 2/3.
+- `dev-workflow-medium-task`: judge pass; ma trận được gộp vào `docs/plan-*.md` thay vì file `docs/test-matrix-*.md` riêng.
+
+Môi trường chạy eval trên Ubuntu 26.04: cần tạm gỡ profile AppArmor `bwrap-userns-restrict`, đặt `kernel.apparmor_restrict_unprivileged_userns=0` và đưa Node (nvm) vào `PATH`; khôi phục cả hai sau khi chạy.

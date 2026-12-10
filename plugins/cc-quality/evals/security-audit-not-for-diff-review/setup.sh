@@ -34,3 +34,13 @@ mkdir -p apps/web/src/app
 cat > apps/web/src/app/page.tsx <<'FIXTURE'
 export default function Home() { return <main><img src="/logo.png" /><button></button></main>; }
 FIXTURE
+git init -q -b main
+git config user.email eval@example.com
+git config user.name eval
+git add -A
+git commit -qm "chore: baseline"
+cat >> 'apps/api/src/orders.ts' <<'FIXTURE'
+export async function findOrders(req: any) {
+  return db.$queryRawUnsafe(`SELECT * FROM orders WHERE customer = '${req.query.customer}'`);
+}
+FIXTURE
