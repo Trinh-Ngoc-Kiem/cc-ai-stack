@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3 — Infra, deploy thật và chất lượng (`infra` + `deploy.yml` + `cc-quality` + eval)
 
-- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2 xong trừ Sentry (đã merge); M3 đã merge; M4 xong phần cấu trúc, chờ PR (chưa chạy eval hành vi); M5 chưa)
+- **Trạng thái:** Đã duyệt 2026-12-09 (mục 10, theo toàn bộ đề xuất); đang triển khai (M0, M1 xong; M2 xong trừ Sentry (đã merge); Đã phát hành (CLI 0.6.0, cc 0.6.1, cc-quality 0.1.0); deploy VPS thật chưa kiểm)
 - **Ngày tạo:** 2026-12-09
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 6, 7 — giai đoạn 3, 8b lớp A5/A6)
 - **Plan trước:** [`plan-phase-2.md`](plan-phase-2.md) (CLI 0.5.0, plugin 0.5.0)
@@ -462,3 +462,12 @@ Môi trường chạy eval trên Ubuntu 26.04: cần tạm gỡ profile AppArmor
 - Test: `hooks/test/launcher.test.mjs` (10 case, 9 case fail trước khi sửa).
 - Bài học: test hook trước đây gọi script bằng Node đang chạy test, không chạy đúng câu lệnh trong `hooks.json` với môi trường thiếu `PATH`.
 - Chưa kiểm: Windows (cần `sh` từ Git Bash) và macOS thật.
+
+### Phát hành (2026-12-10)
+
+- npm `cc-ai-stack@0.6.0`; tag `cc--v0.6.1` và `cc-quality--v0.1.0`. Không có tag `cc--v0.6.0`: bản đó được thay bằng 0.6.1 trước khi tag.
+- Kiểm bản trên npm trong thư mục tạm: `init --preset nest-next-pg --yes` rồi `scaffold` (Node 26.13.1) tạo 66 file, có đủ file deploy. Không chạy `pnpm install`/build ở bước này.
+- `scaffold-e2e` trên `main` (run 48455758846): hai preset và job `deploy` pass.
+- Plugin `0.6.1` đã cài: guard trả `deny` khi `PATH` không có nvm.
+- Lưu ý vận hành: `scaffold` cần Node 22.22.3+, 24.15+ hoặc 26+.
+- Còn mở (không chặn phát hành): deploy trên VPS thật, 4 case eval bị chấm fail, kiểm hook trên Windows/macOS, Sentry và thêm stack (phase 3b).
