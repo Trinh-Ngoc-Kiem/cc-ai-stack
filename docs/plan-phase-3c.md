@@ -249,7 +249,7 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 
 **Phát hiện ngoài phạm vi**
 
-- Lỗi có sẵn từ 0.7.0: `py-fastapi` sinh `apps/api/src/app/._init__.py` thay vì `__init__.py` (quy ước dotfile đổi nhầm). Chưa sửa vì làm đổi golden FastAPI; nên sửa bằng PR riêng. **Đã sửa sau `0.8.0`** (nhánh `fix/fastapi-init-py`): quy ước dotfile loại trừ tên bắt đầu bằng `__`; có test; golden FastAPI đổi đúng một dòng. Chưa phát hành.
+- Lỗi có sẵn từ 0.7.0: `py-fastapi` sinh `apps/api/src/app/._init__.py` thay vì `__init__.py` (quy ước dotfile đổi nhầm). Chưa sửa vì làm đổi golden FastAPI; nên sửa bằng PR riêng. **Đã sửa sau `0.8.0`** (nhánh `fix/fastapi-init-py`): quy ước dotfile loại trừ tên bắt đầu bằng `__`; có test; golden FastAPI đổi đúng một dòng. Phát hành ở `0.8.1` (xem bên dưới).
 
 ### M2 (2026-12-10, nhánh `feat/phase3c-m2-catalog-e2e`)
 
@@ -370,3 +370,11 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`: chạy
 - npm `cc-ai-stack@0.8.0` (tag `latest`, checksum khớp gói đã test); tag `cc--v0.8.0` trên `a1abe45`.
 - Mục "Chưa kiểm / còn lại" của M4: A7, publish và tag đã xong. Còn: build trên EAS (gồm cài workspace pnpm 12 và phần native của Sentry), tài khoản Sentry thật, test e2e web "tiêu đề dài" từng fail một lần.
 - Tag `next` trên npm vẫn trỏ `0.8.0-rc.1`.
+
+### Bản vá 0.8.1 (2026-12-10)
+
+- PR #38 sửa lỗi `__init__.py` của FastAPI (CI: 12 job pass); PR #39 nâng CLI lên `0.8.1`.
+- Trước khi publish: typecheck, lint sạch, 632/632 test pass, 97,89% lines.
+- npm `cc-ai-stack@0.8.1` (tag `latest`, checksum khớp gói đã test). `npx cc-ai-stack@latest` chạy được, `init` preset FastAPI chạy được.
+- Plugin `cc` giữ `0.8.0`, không tag mới.
+- Dự án FastAPI sinh bằng `0.7.0` hoặc `0.8.0`: đổi tên `apps/api/src/app/._init__.py` thành `__init__.py`.
