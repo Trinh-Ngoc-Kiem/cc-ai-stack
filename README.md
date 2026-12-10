@@ -217,7 +217,7 @@ Testing strategy (unit → integration → nightly scaffold E2E → skill evals)
 - [x] Phase 2 — backlog → GitHub Issues, GitHub templates, safety hooks
 - [x] Phase 3 — `/cc:infra`, real VPS deploy pipeline, `cc-quality` plugin, guard rules for data loss, evals for every skill (Sentry wiring and more stacks move to phase 3b)
 - [ ] Phase 3b — FastAPI as a tested stack, Sentry wiring (done), first deploy to a real VPS (still open)
-- [ ] Phase 3c — Expo as a tested stack (released in 0.8.0; still to try on a device and on EAS)
+- [x] Phase 3c — Expo as a tested stack (released in 0.8.0; no build has run on EAS yet)
 - [ ] Next stacks, one phase each: Vue/Nuxt, AWS + Terraform, Spring Boot, Go
 - [ ] Phase 4 — npm release `v1.0`, `add`/`update`, parallel agents
 
