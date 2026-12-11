@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4b — Lệnh `update` và `add <module>`
 
-- **Trạng thái:** Đã duyệt 2026-12-11; M1, M2 đã merge, M3 đã triển khai (chờ commit/PR; `0.10.0-rc.1` chưa phát hành), M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-11; M1, M2 đã merge, M3 đã triển khai (PR #52, CI xanh; `0.10.0-rc.1` chưa phát hành), M4 chưa làm
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng "Các lệnh của CLI": `add`, `update`; mục 4c `managed.json`; mục 7 giai đoạn 4b)
 - **Plan trước:** [`plan-phase-4a.md`](plan-phase-4a.md) (workflow phát hành; 4b phát hành `0.10.0` bằng workflow đó)
@@ -295,7 +295,7 @@ Tổng ≈ 6,5 ngày.
 | C-ADD-01..10 | Pass (unit, generator giả; C-ADD-01 so với scaffold mới trên 6 preset) |
 | C-E2E-ADD, chạy tay ở máy | `nest-next-pg` (CLI 0.9.0) → `update` → `add sentry` → `add mobile expo` bằng generator thật: lint, typecheck, test, build, `expo-doctor` 20/20, api e2e 8/8, web e2e 3/3 (local và container). So với scaffold mới cùng manifest: chỉ `CLAUDE.md` khác, do bản so được render trước khi sửa manifest |
 | C-E2E-UPD, chạy tay ở máy | `update` trên dự án 0.9.0 đã scaffold: không có gì phải ghi |
-| Job `upgrade` trên GitHub Actions | **Chưa chạy** (chạy khi mở PR) |
+| Job `upgrade` trên GitHub Actions (PR #52) | Pass (`add` và `update`); toàn bộ `validate` và `scaffold-e2e` xanh |
 
 - CLI: 868/868 (100%); coverage `cli/src` 96,98% stmt, 92,72% branch, 98,58% line.
 - typecheck, lint, `validate.sh` pass (gitleaks, shellcheck không cài ở máy).
