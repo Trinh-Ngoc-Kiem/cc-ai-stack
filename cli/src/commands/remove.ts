@@ -8,6 +8,8 @@ import { hashOf, MANAGED_PATH, readManaged, readText, resolveTarget, saveManaged
 import { detectLang, translate } from '../i18n/i18n';
 import { keyName, parseObject, unmergeJson } from '../merge/json';
 import { findBlock, removeBlock } from '../merge/markdown-block';
+import { drop } from '../update/apply';
+import { BASE_DIR, PENDING_DIR } from '../update/plan';
 import { printable } from './detect';
 
 export type RemoveOptions = { dir?: string; lang?: string; yes?: boolean; dryRun?: boolean };
@@ -149,6 +151,7 @@ export async function remove(options: RemoveOptions): Promise<number> {
     if (clack.isCancel(answer) || !answer) return cancelled();
   }
 
+  const before = { ...managed.files };
   for (const action of selected) {
     const target = resolveTarget(root, action.path);
     const content = action.content();
@@ -159,6 +162,10 @@ export async function remove(options: RemoveOptions): Promise<number> {
     action.forget(managed);
   }
   for (const forget of gone) forget(managed);
+  rmSync(resolveTarget(root, PENDING_DIR), { recursive: true, force: true });
+  // The stored base of a file that stays is still needed to merge it later.
+  const forgotten = [...selected.map((action) => action.path), ...Object.keys(before)].filter((path) => !managed.files[path]);
+  for (const path of new Set(forgotten)) drop(root, `${BASE_DIR}/${path}`);
 
   const left = [managed.files, managed.blocks, managed.json].some((record) => Object.keys(record ?? {}).length);
   if (left) saveManaged(root, managed);

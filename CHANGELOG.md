@@ -3,10 +3,14 @@
 ## [Unreleased]
 
 ### Added
+- `cc-ai-stack update` brings the CI, deploy scripts and other infrastructure files of a project up to the CLI version, on its own branch. Your edits are merged; overlapping ones are left as conflict markers (exit code `2`). Nothing is committed.
 - `.claude-stack/managed.json` records the CLI version that wrote the files (`generator.version`), in preparation for `update` and `add`. Older CLIs ignore it.
 
 ### Fixed
 - The release workflow waits until npm serves both packages, not only until it lists them; the first release failed its check on a 404 that the CDN kept for five minutes.
+
+### Operations
+- After `update`, commit `.claude-stack/base/` with the changes if it was created: later updates merge your edits against it.
 
 ## 0.10.0-rc.0
 

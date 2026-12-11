@@ -10,6 +10,7 @@ import { detectCommand } from './commands/detect';
 import { init } from './commands/init';
 import { remove } from './commands/remove';
 import { scaffold } from './commands/scaffold';
+import { update } from './commands/update';
 import { detectLang } from './i18n/i18n';
 import { loadManifest, MANIFEST_PATH } from './manifest/io';
 
@@ -31,6 +32,11 @@ Commands:
     --yes                   Do not ask anything
     --no-branch             Write on the current branch and do not commit
     --dry-run               Only show what would change
+  update [dir]            Bring the files this tool manages up to this version
+    --yes                   Do not ask anything
+    --no-branch             Write on the current branch instead of a new one
+    --dry-run               Only show what would change
+                            Exit code 2: some files have conflicts to resolve
   remove [dir]            Undo what init or adopt added
     --yes                   Do not ask; keep anything you have edited
     --dry-run               Only show what would be removed
@@ -85,6 +91,15 @@ async function main(argv: string[]): Promise<number> {
       dir: positionals[1] ?? values.dir,
       lang: values.lang,
       level: values.level,
+      yes: values.yes,
+      dryRun: values['dry-run'],
+      noBranch: values['no-branch'],
+    });
+  }
+  if (positionals[0] === 'update' && positionals.length <= 2) {
+    return update({
+      dir: positionals[1] ?? values.dir,
+      lang: values.lang,
       yes: values.yes,
       dryRun: values['dry-run'],
       noBranch: values['no-branch'],

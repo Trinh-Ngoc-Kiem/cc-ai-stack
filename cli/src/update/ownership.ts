@@ -8,9 +8,17 @@ export type Ownership = 'tracked' | 'seed';
 const toRegExp = (glob: string): RegExp =>
   new RegExp(`^${glob.split('**').map((part) => part.split('*').map((text) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*')}$`);
 
+const data = () => JSON.parse(readAsset('stacks/ownership.json')) as { tracked: string[]; retired: string[] };
+
 let tracked: RegExp[] | undefined;
 
+/**
+ * Paths an earlier version rendered and this one no longer does. Listed by hand: managed.json also holds
+ * what generators created, so "not rendered" alone must never delete a file.
+ */
+export const retiredPaths = (): string[] => data().retired;
+
 export function ownershipOf(path: string): Ownership {
-  tracked ??= (JSON.parse(readAsset('stacks/ownership.json')) as { tracked: string[] }).tracked.map(toRegExp);
+  tracked ??= data().tracked.map(toRegExp);
   return tracked.some((pattern) => pattern.test(path)) ? 'tracked' : 'seed';
 }
