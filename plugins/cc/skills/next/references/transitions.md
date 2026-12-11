@@ -53,6 +53,9 @@ Rules:
 | Bug fixed and green | Back to the interrupted step, or PR | sonnet | No | — |
 | Bug found at any time | Bugfix | sonnet (opus if cause unclear) | Depends | `/cc:dev-bugfix` |
 | Adoption report approved | Improvement backlog | opus | Yes | `/cc:backlog` |
+| `cc-ai-stack update` or `add` left conflicts or files in `.claude-stack/pending/` (takes precedence over the two rows below) | Resolve the markers, merge each pending file by hand and delete it, run lint, tests and build, then PR | sonnet | No | — |
+| `cc-ai-stack update` or `add` done, nothing left to merge | Review the diff, run lint, tests and build, then commit and PR | sonnet | No | — |
+| `cc-ai-stack add sentry` or `add mobile expo` | `pnpm install` and any other command the CLI printed (FastAPI: `uv lock --directory apps/api`), update the project profile; then `/cc:infra` if production needs the new variables | sonnet | No | `/cc:dev-project-setup` |
 | Scaffold green, CI passing | Backlog | opus | Yes | `/cc:backlog` |
 | Backlog awaiting approval | Approve the backlog | opus | No | `/cc:backlog` |
 | Backlog approved, not synced | Create the GitHub issues (dry run, then confirm) | sonnet | No | `/cc:backlog` |

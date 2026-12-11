@@ -54,6 +54,19 @@ npx cc-ai-stack@latest remove               # undo; anything you edited is kept 
 
 Your files are only extended with a marked block or new JSON entries, never overwritten.
 
+## Keep it up to date, or add a part later
+
+```bash
+npx cc-ai-stack@latest update --dry-run     # newer versions of the files this tool manages
+npx cc-ai-stack@latest add                  # list the modules
+npx cc-ai-stack@latest add sentry           # or: add mobile expo | add agent codex | add dependency-bot renovate
+```
+
+Both need a clean git working tree, work on their own branch, merge your edits and commit nothing. Where your edit
+and the new version overlap, conflict markers are left and the exit code is `2`. A file that cannot be merged is left
+as it is, and the new version is put in `.claude-stack/pending/` for you to merge. `add sentry` and `add mobile expo`
+need a project built by `scaffold`. Add `--yes` to skip the question.
+
 ## Install the plugin
 
 Requires Claude Code and Git. Inside Claude Code:

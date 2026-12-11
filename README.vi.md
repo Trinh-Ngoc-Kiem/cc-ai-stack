@@ -2,7 +2,7 @@
 
 Tiếng Việt · [English](README.md)
 
-> **Trạng thái: pre-alpha.** Hiện dùng được: CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `backlog sync`, `doctor`) và plugin `cc` (`/cc:kickoff`, `/cc:onboard`,
+> **Trạng thái: pre-alpha.** Hiện dùng được: CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `update`, `add`, `backlog sync`, `doctor`) và plugin `cc` (`/cc:kickoff`, `/cc:onboard`,
 > `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:next`, `/cc:dev-*`). Mọi mục ghi _(planned)_ là thiết kế mục tiêu,
 > chưa có (xem [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
 
@@ -63,6 +63,19 @@ claude
 Cần git repo có working tree sạch; `adopt` commit trên nhánh riêng và không bao giờ push. Nếu bạn commit
 `.claude/settings.json`, mỗi người trong team sẽ được hỏi tin cậy marketplace ở lần đầu mở `claude`.
 
+### Cập nhật dự án, hoặc thêm phần mới sau này
+
+```bash
+npx cc-ai-stack@latest update --dry-run      # bản mới của CI, script deploy và các file tool quản lý
+npx cc-ai-stack@latest add                   # liệt kê các module
+npx cc-ai-stack@latest add sentry            # hoặc: add mobile expo | add agent codex | add dependency-bot renovate
+```
+
+Cả hai cần working tree git sạch, làm trên nhánh riêng, ghép chỗ bạn đã sửa (để dấu xung đột và exit code `2`
+khi chồng lấn) và không commit gì. File không ghép được thì giữ nguyên, bản mới nằm trong
+`.claude-stack/pending/` để bạn tự ghép. `update` không đụng tới code và `package.json` của bạn; `add sentry` và
+`add mobile expo` cần dự án tạo bằng `scaffold`, và chỉ đổi những gì module cần. Có từ 0.10.0.
+
 ### Chỉ dùng plugin (không cần CLI)
 
 ```
@@ -89,8 +102,8 @@ Cần git repo có working tree sạch; `adopt` commit trên nhánh riêng và k
 | `scaffold [--dry-run]` | Sinh base code cho stack khuyên dùng bằng generator đã ghim version và overlay đã kiểm thử |
 | `backlog sync [--apply] [--repo owner/name]` | Tạo label, milestone và issue trên GitHub từ `docs/backlog.md` đã duyệt. Mặc định chạy thử; ghi số issue ngược vào file nên chạy lần hai không tạo trùng |
 | `doctor` | Kiểm tra công cụ và đăng nhập cần thiết |
-| `add <module>` _(planned)_ | Thêm phần sau này (mobile, e2e, …) |
-| `update` _(planned)_ | Cập nhật template/plugin; hiện diff, không đè chỗ bạn đã sửa |
+| `add [module] [id]` | Thêm Sentry, app Expo, agent khác hoặc dependency bot vào dự án đã có; không có module thì liệt kê. Cờ: `--dir`, `--dry-run`, `--yes`, `--no-branch` |
+| `update [dir]` | Đưa file do tool quản lý lên version này, giữ chỗ bạn đã sửa. Cờ: `--dry-run`, `--yes`, `--no-branch` |
 | `remove` | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
 
 Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` và `nest-vue-pg` (`nest-react-pg` dùng Nuxt hoặc Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` thêm app Expo ở `apps/mobile`).
@@ -223,7 +236,8 @@ Chiến lược kiểm thử (unit → integration → scaffold E2E hằng đêm
 - [x] Giai đoạn 3c — Expo lên T1 (phát hành ở 0.8.0; chưa build thử trên EAS)
 - [x] Giai đoạn 3d — Vue + Vite và Nuxt lên T1 (từ 0.9.0)
 - [ ] Stack tiếp theo, mỗi stack một giai đoạn: AWS + Terraform, Spring Boot, Go
-- [ ] Giai đoạn 4 — phát hành npm `v1.0`, `add`/`update`, agent song song
+- [x] Giai đoạn 4a/4b — phát hành qua GitHub Actions, `add`/`update`
+- [ ] Giai đoạn 6 — phát hành npm `v1.0`, agent song song
 
 ## Giấy phép
 

@@ -59,6 +59,8 @@ List in this order with effort and impact. **Do it only with the user's agreemen
 
 For tool choices read `references/stacks.md`. For other stacks, pick the ecosystem's standard tool and check current docs.
 
+In a project with `.claude-stack/managed.json`, propose Sentry, an Expo app or Renovate/Dependabot as `npx cc-ai-stack@latest add <module>` (see `dev-workflow`), not as hand-written setup.
+
 ## When adding tools
 
 - Install with the package manager that manages that directory; another may break the dependency tree.

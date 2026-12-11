@@ -2,7 +2,7 @@
 
 [Tiếng Việt](README.vi.md) · English
 
-> **Status: pre-alpha.** Available now: the CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `backlog sync`, `doctor`) and the `cc` plugin (`/cc:kickoff`, `/cc:onboard`,
+> **Status: pre-alpha.** Available now: the CLI (`init`, `adopt`, `detect`, `remove`, `scaffold`, `update`, `add`, `backlog sync`, `doctor`) and the `cc` plugin (`/cc:kickoff`, `/cc:onboard`,
 > `/cc:discovery`, `/cc:architecture`, `/cc:scaffold`, `/cc:backlog`, `/cc:next`, `/cc:dev-*`) plus the safety hooks. Everything marked _(planned)_ describes the
 > target design and does not exist yet (see [`docs/plan-claude-stack-ai.md`](docs/plan-claude-stack-ai.md)).
 
@@ -63,6 +63,19 @@ claude
 It needs a git repository with a clean working tree, commits on its own branch and never pushes. If you commit
 `.claude/settings.json`, everyone on the team is asked to trust the marketplace the first time they open `claude`.
 
+### Keep a project up to date, or add a part later
+
+```bash
+npx cc-ai-stack@latest update --dry-run      # newer CI, deploy scripts and other managed files
+npx cc-ai-stack@latest add                   # list the modules
+npx cc-ai-stack@latest add sentry            # or: add mobile expo | add agent codex | add dependency-bot renovate
+```
+
+Both need a clean git working tree, work on their own branch, merge your edits (conflict markers and exit code `2`
+where they overlap) and commit nothing. A file that cannot be merged is left as it is, and the new version is put in
+`.claude-stack/pending/` for you to merge. `update` leaves your code and `package.json` alone; `add sentry` and
+`add mobile expo` need a project built by `scaffold`, and only change what the module needs. From 0.10.0.
+
 ### Plugin only (skills without the CLI)
 
 ```
@@ -89,8 +102,8 @@ It needs a git repository with a clean working tree, commits on its own branch a
 | `scaffold [--dry-run]` | Generate the base code for a recommended stack with pinned generators and tested overlays |
 | `backlog sync [--apply] [--repo owner/name]` | Create labels, milestones and issues on GitHub from the approved `docs/backlog.md`. Dry run by default; writes the issue numbers back, so a second run creates nothing |
 | `doctor` | Check required tools and logins |
-| `add <module>` _(planned)_ | Add a module later (mobile, e2e, …) |
-| `update` _(planned)_ | Update templates/plugin; shows a diff and never overwrites your edits |
+| `add [module] [id]` | Add Sentry, an Expo app, another agent or a dependency bot to an existing project; without a module, list them. Flags: `--dir`, `--dry-run`, `--yes`, `--no-branch` |
+| `update [dir]` | Bring the files this tool manages up to this version, keeping your edits. Flags: `--dry-run`, `--yes`, `--no-branch` |
 | `remove` | Remove everything cc-ai-stack added (asks about files you changed) |
 
 Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` and `nest-vue-pg` (`nest-react-pg` with Nuxt or Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`).
@@ -223,7 +236,8 @@ Testing strategy (unit → integration → nightly scaffold E2E → skill evals)
 - [x] Phase 3c — Expo as a tested stack (released in 0.8.0; no build has run on EAS yet)
 - [x] Phase 3d — Vue + Vite and Nuxt as tested stacks (from 0.9.0)
 - [ ] Next stacks, one phase each: AWS + Terraform, Spring Boot, Go
-- [ ] Phase 4 — npm release `v1.0`, `add`/`update`, parallel agents
+- [x] Phase 4a/4b — releases from GitHub Actions, `add`/`update`
+- [ ] Phase 6 — npm release `v1.0`, parallel agents
 
 ## License
 
