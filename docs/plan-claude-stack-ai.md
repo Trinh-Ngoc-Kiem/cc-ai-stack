@@ -1,8 +1,8 @@
 # Plan: Claude-stack-AI — bộ skill, workflow, sub-agent cho dự án dùng AI coding agent
 
-- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); giai đoạn 2 đã xong và phát hành 0.5.0 ([`plan-phase-2.md`](plan-phase-2.md)); giai đoạn 3 đã xong và phát hành 0.6.0 ([`plan-phase-3.md`](plan-phase-3.md)); giai đoạn 3b đã phát hành 0.7.0, còn deploy trên VPS thật ([`plan-phase-3b.md`](plan-phase-3b.md))
+- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); giai đoạn 2 đã xong và phát hành 0.5.0 ([`plan-phase-2.md`](plan-phase-2.md)); giai đoạn 3 đã xong và phát hành 0.6.0 ([`plan-phase-3.md`](plan-phase-3.md)); giai đoạn 3b đã phát hành 0.7.0, còn deploy trên VPS thật ([`plan-phase-3b.md`](plan-phase-3b.md)); giai đoạn 3c đã phát hành 0.8.0 ([`plan-phase-3c.md`](plan-phase-3c.md)); giai đoạn 3d đã phát hành 0.9.0 ([`plan-phase-3d.md`](plan-phase-3d.md)); giai đoạn 4a, 4b đã duyệt 2026-12-11, chưa triển khai ([`plan-phase-4a.md`](plan-phase-4a.md), [`plan-phase-4b.md`](plan-phase-4b.md))
 - **Ngày tạo:** 2026-12-08
-- **Cập nhật lần cuối:** 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
+- **Cập nhật lần cuối:** 2026-12-11 (thêm giai đoạn 4a — phát hành qua GitHub Actions, 4b — lệnh `add`/`update`, làm trước các stack AWS + Terraform, Spring Boot, Go; các stack đó chuyển sang giai đoạn 5, phần mở rộng còn lại sang giai đoạn 6; duyệt plan 4a, 4b theo đề xuất). Trước đó: 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
 
 ## 1. Mục tiêu
 
@@ -149,7 +149,7 @@ ai: { agents: [claude-code], lang: vi }
 | `init --preset <name>` / `--config project.yaml` / `--yes` | Không tương tác, dùng preset có sẵn (ví dụ `fullstack-ts`, `api-python`) |
 | `doctor` | Kiểm tra `node`, `git`, `gh`, `docker`, `claude` và đăng nhập `gh` |
 | `add <module>` | Thêm phần sau này (ví dụ thêm mobile, thêm e2e) → cập nhật manifest + chạy skill tương ứng |
-| `update` | Cập nhật template/plugin lên version mới, hiển thị diff trước khi ghi; không đè file người dùng đã sửa (dựa vào `.claude-stack/managed.json`) |
+| `update` | Cập nhật template/plugin lên version mới, hiển thị diff trước khi ghi; không đè file người dùng đã sửa (dựa vào `.claude-stack/managed.json`). Chi tiết: [`plan-phase-4b.md`](plan-phase-4b.md) |
 | `adopt`, `detect`, `remove` | Cho dự án đang có, xem mục 4c |
 
 ### Công nghệ CLI
@@ -328,7 +328,7 @@ Lý do chung: **opus** cho việc cần suy luận và quyết định (yêu c�
 | Skill `/cc:next` | Hỏi "giờ làm gì?" bất kỳ lúc nào: đọc trạng thái → in khối "Bước tiếp theo". Dùng nhiều nhất ngay sau `/clear` |
 | Hook `SessionStart` (giai đoạn 2) | Khi phiên mới bắt đầu hoặc sau `/clear`, in 1–3 dòng: đang ở bước nào, file nào cần đọc, gợi ý `/cc:next`. Ngắn để không tốn context |
 | CLI | Kết thúc `init`/`adopt` in khối tương tự (lệnh `claude`, model gợi ý) |
-| Statusline (giai đoạn 4, tuỳ chọn) | Hiện bước hiện tại + model gợi ý trên thanh trạng thái |
+| Statusline (giai đoạn 6, tuỳ chọn) | Hiện bước hiện tại + model gợi ý trên thanh trạng thái |
 
 Kiểm thử: eval A6 kiểm tra mỗi skill kết thúc bằng khối đúng khuôn, đúng bước tiếp theo theo bảng, đúng ngôn ngữ; unit test hook `SessionStart` với các trạng thái mẫu.
 
@@ -374,7 +374,7 @@ Plan chi tiết: [`plan-phase-3.md`](plan-phase-3.md) (đã duyệt 2026-12-09, 
 4. `evals/` cho các skill chính + chạy trong CI (ít nhất kiểm tra cấu trúc; đánh giá hành vi chạy tay định kỳ).
 
 ### Giai đoạn 3b — FastAPI lên T1, Sentry, deploy VPS thật (≈7,5 ngày)
-Plan chi tiết: [`plan-phase-3b.md`](plan-phase-3b.md) (đã duyệt 2026-12-10). Các stack còn lại (Expo, Vue/Nuxt, AWS + Terraform, Spring Boot, Go) mỗi stack một giai đoạn sau, dùng bảng pack làm ở 3b.
+Plan chi tiết: [`plan-phase-3b.md`](plan-phase-3b.md) (đã duyệt 2026-12-10). Các stack còn lại mỗi stack một giai đoạn sau, dùng bảng pack làm ở 3b: Expo (3c), Vue/Nuxt (3d), còn AWS + Terraform, Spring Boot, Go chuyển sang giai đoạn 5 (sau 4a, 4b).
 
 ### Giai đoạn 3c — Expo (React Native) lên T1 (≈6 ngày)
 Plan chi tiết: [`plan-phase-3c.md`](plan-phase-3c.md) (đã duyệt 2026-12-10).
@@ -382,11 +382,30 @@ Plan chi tiết: [`plan-phase-3c.md`](plan-phase-3c.md) (đã duyệt 2026-12-10
 ### Giai đoạn 3d — Vue + Vite và Nuxt lên T1 (≈6 ngày)
 Plan chi tiết: [`plan-phase-3d.md`](plan-phase-3d.md) (đã duyệt 2026-12-10).
 
-### Giai đoạn 4 — Mở rộng (khi cần)
+### Giai đoạn 4a — Phát hành qua GitHub Actions (≈2 ngày)
+Plan chi tiết: [`plan-phase-4a.md`](plan-phase-4a.md) (đã duyệt 2026-12-11). Làm trước giai đoạn 5 vì mọi bản phát hành sau (kể cả 4b) đi qua đường ống này.
+1. Workflow `release.yml` (`workflow_dispatch` trên `main`, `dry_run` mặc định, environment `npm` cần người dùng duyệt), npm trusted publishing (OIDC) + provenance, publish đúng gói đã test, smoke test từ registry, tag `cli--v<version>` + tag plugin + GitHub Release từ CHANGELOG.
+2. Gói alias `create-cc-ai-stack` (`npm create cc-ai-stack`), ghim đúng version CLI.
+3. `scripts/release-check.mjs` (version khớp, CHANGELOG có mục, chưa publish). Thử đường ống bằng `0.10.0-rc.0` lên `next`.
+
+### Giai đoạn 4b — Lệnh `update` và `add <module>` (≈6,5 ngày)
+Plan chi tiết: [`plan-phase-4b.md`](plan-phase-4b.md) (đã duyệt 2026-12-11). Làm trước giai đoạn 5 để dự án đã tạo nhận được bản sửa và stack mới về sau.
+1. Bộ máy chung: render tập file tool quản lý từ manifest (không chạy generator), tìm bản gốc theo hash `managed.json` trong lịch sử git, ghép 3 chiều, nhánh riêng, dry-run + diff; `managed.json` ghi `generator.version`.
+2. `update`: chỉ file hạ tầng (`tracked`: CI, deploy script, compose, Dockerfile, settings…), không đụng file đã thành của người dùng (`seed`: docs, `CLAUDE.md`, code mẫu).
+3. `add sentry`, `add mobile expo`, `add agent <id>`, `add dependency-bot <id>`.
+4. Phát hành CLI + `cc` `0.10.0` qua workflow 4a.
+
+### Giai đoạn 5 — Các stack T2 còn lại lên T1
+Mỗi stack một plan riêng, theo thứ tự ưu tiên, dùng bảng pack làm ở 3b; mỗi stack mới phải `update`/`add` được như 4b.
+- 5a — AWS + Terraform (kèm Terraform skeleton chuyển từ giai đoạn 3).
+- 5b — Spring Boot.
+- 5c — Go.
+
+### Giai đoạn 6 — Mở rộng (khi cần)
 - Statusline hiện bước hiện tại + model gợi ý.
 - Điều phối nhiều agent song song (worktree, phân vùng cổng/DB), skill `incident`/`postmortem`, số liệu (thời gian/task, tỉ lệ bug quay lại), hỗ trợ sâu hơn cho Codex/Cursor qua `AGENTS.md`.
-- Phát hành theo semver, tag `v0.x` → `v1.0` khi pilot thành công; publish `cc-ai-stack` và alias `create-cc-ai-stack` lên npm (qua GitHub Actions + npm provenance).
-- Lệnh `add` và `update` của CLI.
+- `add` cho các module chưa có stack pack (auth, cache, queue…) và deploy cho dự án `adopt`.
+- Tag `v1.0` khi pilot (A7) thành công.
 
 ## 8. Quy ước viết skill (áp dụng cho mọi skill mới)
 
