@@ -1,0 +1,18 @@
+{
+  "tracked": [
+    ".github/**",
+    "scripts/**",
+    "docker-compose*.yml",
+    "Caddyfile",
+    ".dockerignore",
+    "apps/*/Dockerfile",
+    "apps/*/nginx.conf",
+    ".env*.example",
+    "apps/*/.env*.example",
+    "turbo.json",
+    "apps/*/turbo.json",
+    "apps/*/eas.json",
+    "docs/runbook-deploy.md",
+    ".claude/settings.json"
+  ]
+}

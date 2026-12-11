@@ -212,6 +212,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
+      cc-ai-stack-0-9:
+        specifier: npm:cc-ai-stack@0.9.0
+        version: cc-ai-stack@0.9.0
       eslint:
         specifier: 10.16.0
         version: 10.16.0
@@ -923,6 +926,11 @@ packages:
 
   cacheable@2.5.0:
     resolution: {integrity: sha512-60cyAOytib/OzBw1JNSoSV/boK1AtHryDIjvVBk7XbN4ugfkM3+Sry7fEjNgPMGgOjuaZPAp8ruZ0Cxafwyq9g==}
+
+  cc-ai-stack@0.9.0:
+    resolution: {integrity: sha512-YfBLb9nH62GhG6td6AFKu98b9z8cInLGJ1xORoLLDgFQBZDNyePPzTOOF8UG+e4pTO87LbTQE/F6xD/Bhu3YIQ==}
+    engines: {node: '>=20.12.0'}
+    hasBin: true
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -2148,6 +2156,14 @@ snapshots:
       hookified: 1.15.1
       keyv: 5.6.0
       qified: 0.10.1
+
+  cc-ai-stack@0.9.0:
+    dependencies:
+      '@clack/prompts': 1.9.0
+      diff: 9.0.0
+      execa: 9.6.1
+      yaml: 2.9.1
+      zod: 4.6.7
 
   chai@6.3.0: {}
 

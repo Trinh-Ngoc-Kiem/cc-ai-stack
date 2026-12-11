@@ -4,3 +4,6 @@ import { readFileSync } from 'node:fs';
 export const readAsset = (path: string): string => readFileSync(new URL(`../assets/${path}`, import.meta.url), 'utf8');
 
 export const assetUrl = (path: string): URL => new URL(`../assets/${path}`, import.meta.url);
+
+export const cliVersion = (): string =>
+  (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;

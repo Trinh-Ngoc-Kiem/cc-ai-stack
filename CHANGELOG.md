@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- `.claude-stack/managed.json` records the CLI version that wrote the files (`generator.version`), in preparation for `update` and `add`. Older CLIs ignore it.
+
 ### Fixed
 - The release workflow waits until npm serves both packages, not only until it lists them; the first release failed its check on a 404 that the CDN kept for five minutes.
 

@@ -4,12 +4,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execa } from 'execa';
-import { readAsset } from '../assets-dir';
 import { readManaged, writeFiles } from '../fs/writer';
 import type { Manifest } from '../manifest/schema';
-import { render } from '../render/render';
-import { applyPack, listFiles } from './overlay';
-import { planScaffold, versions, type Step } from './plan';
+import { listFiles } from './overlay';
+import { planScaffold, type Step } from './plan';
+import { applyTemplates } from './templates';
 
 export type Generate = (step: Step, cwd: string) => Promise<void>;
 
@@ -67,24 +66,8 @@ export async function runScaffold(root: string, manifest: Manifest, generate: Ge
     mkdirSync(join(staging, 'apps'));
     for (const step of plan.steps) await generate(step, join(staging, 'apps'));
 
-    const values = {
-      PROJECT_NAME: manifest.name,
-      // The apps are always "api", "web" and "mobile", and pnpm filters by package name.
-      ROOT_PACKAGE: ['api', 'web', 'mobile'].includes(manifest.name) ? `${manifest.name}-root` : manifest.name,
-      COVERAGE: String(manifest.workflow.coverage),
-      PNPM_VERSION: versions().pnpm!,
-      DEPLOY_ENVIRONMENTS: `[${manifest.infra.envs.join(', ')}]`,
-      DEPLOY_DEFAULT_ENV: manifest.infra.envs[0]!,
-      DEPLOY_ENV_WORDS: manifest.infra.envs.join(' '),
-      ...plan.values,
-    };
-    for (const pack of plan.packs) applyPack(staging, pack, values);
+    applyTemplates(staging, manifest, plan);
     for (const step of plan.postSteps) await generate(step, join(staging, 'apps'));
-    if (manifest.infra.target === 'vps-compose') {
-      // Next to the generic runbook, which the user may already have edited.
-      mkdirSync(join(staging, 'docs'), { recursive: true });
-      writeFileSync(join(staging, 'docs/runbook-deploy.md'), render(readAsset(`templates/${manifest.ai.lang}/docs/runbook-deploy.md`), manifest));
-    }
 
     const managed = readManaged(root).files;
     const files = listFiles(staging).map((path) => ({ path, content: readFileSync(join(staging, path)) }));
