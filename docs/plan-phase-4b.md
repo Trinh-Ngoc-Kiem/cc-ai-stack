@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4b — Lệnh `update` và `add <module>`
 
-- **Trạng thái:** Đã duyệt 2026-12-11; M1 đã triển khai (chờ PR), M2–M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-11; M1 đã merge, M2 đã triển khai (chờ commit/PR), M3–M4 chưa làm
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng "Các lệnh của CLI": `add`, `update`; mục 4c `managed.json`; mục 7 giai đoạn 4b)
 - **Plan trước:** [`plan-phase-4a.md`](plan-phase-4a.md) (workflow phát hành; 4b phát hành `0.10.0` bằng workflow đó)
@@ -61,10 +61,10 @@ Ví dụ giá trị thật: các bản sửa `scripts/deploy.sh`, `ci-deploy.sh`
 | Có, đã sửa, tìm được base | có | `git merge-file` (ours = đĩa, base, theirs = bản mới). Sạch → ghi. Chồng lấn → ghi kèm dấu xung đột, liệt kê |
 | Có, đã sửa, không tìm được base | không | Không ghi; lưu bản mới vào `.claude-stack/pending/<path>` + in diff; liệt kê "cần ghép tay" |
 | Có nhưng không có trong `managed.json` (file của người dùng trùng path) | — | Không ghi; như dòng trên |
-| Có trong `managed`, bản mới không còn file này (pack bỏ file) | — | Chưa sửa → xoá; đã sửa → giữ, báo |
+| Có trong `managed`, và nằm trong danh sách `retired` của `ownership.json` (pack bỏ file) | — | Chưa sửa → xoá; đã sửa → giữ, báo. Không suy ra "không còn render" vì `managed` còn chứa file do generator sinh |
 
 4. **An toàn (như `adopt`):** phải là git repo, working tree sạch, tạo nhánh `chore/cc-ai-stack-update-<version>` hoặc `chore/cc-ai-stack-add-<module>` (`--no-branch` để ghi trên nhánh hiện tại), tóm tắt + diff trước khi ghi, `--dry-run` chỉ in, `--yes` bỏ câu hỏi. Ghi xong **không tự commit**: người dùng (hoặc AI) xem, giải xung đột, chạy test rồi commit/PR.
-5. **Sau khi ghi:** `managed.json` cập nhật hash = **bản tool vừa render** (không phải bản đã ghép), để lần sau tìm base theo bản tool; `generator.version` = version CLI. Nếu `package.json` đổi (chỉ ở `add`) → in bước tiếp theo `pnpm install` rồi kiểm tra.
+5. **Sau khi ghi:** `managed.json` cập nhật hash = **bản tool vừa render** (không phải bản đã ghép), để lần sau tìm base theo bản tool; `generator.version` = version CLI. Với file người dùng đã sửa, bản tool render không nằm trong git nên được lưu ở `.claude-stack/base/<path>` (commit cùng dự án; xoá khi file trùng lại bản tool, `remove` dọn theo). File `pending` giữ nguyên bản ghi cũ; `.claude-stack/pending/` tự ignore. File CRLF không bị coi là đã sửa. Nếu `package.json` đổi (chỉ ở `add`) → in bước tiếp theo `pnpm install` rồi kiểm tra.
 
 ### 3.2 Phân loại file: `tracked` và `seed`
 
@@ -182,7 +182,7 @@ Tổng ≈ 6,5 ngày.
 | Phương án | Lý do không chọn |
 |---|---|
 | Base bằng cách chạy CLI cũ (`npx cc-ai-stack@<version cũ>`) như cruft/copier | Cần mạng, CLI cũ không có lệnh render riêng, và version cũ không được ghi lại |
-| Lưu bản base trong `.claude-stack/base/` | Phình repo, trùng với thứ git đã giữ |
+| Lưu base của **mọi** file trong `.claude-stack/base/` | Phình repo, trùng với thứ git đã giữ (chỉ lưu cho file đã sửa, xem 3.1 bước 5) |
 | Chỉ ghép 2 chiều (khớp hash thì thay, không thì bỏ qua) | An toàn nhưng gần như mọi file `deploy.sh`/CI có chỉnh nhỏ sẽ không bao giờ nhận được bản sửa |
 | Ghi bản mới cạnh file (`*.cc-new`) thay cho dấu xung đột | Dễ bị bỏ quên; dấu xung đột trên nhánh riêng là cách git quen thuộc và CI sẽ bắt |
 | Giao `update`/`add` cho skill AI | Không lặp lại được, tốn token; CLI làm phần xác định, AI chỉ giúp giải xung đột |
@@ -196,6 +196,7 @@ Tổng ≈ 6,5 ngày.
 | 3 | Module của `add` trong 4b | `sentry`, `mobile expo`, `agent <id>`, `dependency-bot <id>`; module khác (deploy cho dự án `adopt`, auth, cache…) để sau |
 | 4 | Khi có xung đột | Ghi dấu xung đột trên nhánh riêng, liệt kê, exit code `2` (khác lỗi `1`) để script/AI biết còn việc |
 | 5 | Commit | Không tự commit; để người dùng/AI xem và commit |
+| 7 | Base của file đã ghép (2026-12-11) | Lưu `.claude-stack/base/<path>`, chỉ cho file người dùng đã sửa |
 | 6 | Version | `0.10.0-rc.1` sau M3 (`next`), `0.10.0` sau M4, đều qua workflow 4a |
 
 ## 11. Kết quả triển khai
@@ -230,3 +231,39 @@ Tổng ≈ 6,5 ngày.
 - Hook 267/267, script release 25/25; typecheck, lint, `validate.sh`, smoke gói đóng pass. gitleaks không cài ở máy.
 - Round 2–3 không áp dụng (M1 không đổi dự án sinh ra).
 - Chưa kiểm: `scaffold` thật (generator thật) sau refactor, do job `scaffold-e2e` chạy ở PR.
+
+### M2 (2026-12-11)
+
+**Việc đã làm:**
+
+- Lệnh `update [dir]` (`commands/update.ts`, `--yes`, `--dry-run`, `--no-branch`, exit `2` khi có xung đột), i18n vi/en, `--help`, khối "Bước tiếp theo".
+- `update/{plan,apply,merge,adopted,changelog,version}.ts`; `remove` dọn `.claude-stack/base/` và `pending/`.
+- Build chép `CHANGELOG.md` vào `dist/` để in mục "Operations".
+
+**Khác so với thiết kế:** (đã ghi vào 3.1)
+
+- Lưu base ở `.claude-stack/base/` cho file người dùng đã sửa (quyết định 10.7): không có thì lần update sau không ghép được file đã ghép một lần.
+- File "pack bỏ" chỉ xoá khi nằm trong danh sách `retired` (hiện rỗng), vì `managed.json` còn chứa file do generator sinh.
+- File checkout CRLF không bị coi là đã sửa; file trộn CRLF/LF giữ nguyên như người dùng viết.
+- Dự án không có `generator.version`: in mọi mục "Operations" đến version hiện tại.
+- Chạy lại khi đang đứng trên nhánh `chore/cc-ai-stack-update-<version>` thì ghi tiếp trên nhánh đó.
+- Dự án `adopt` L0 (không có manifest): chỉ cập nhật `.claude/settings.json`, khối `CLAUDE.md` thì nhắc chạy lại `adopt`.
+
+**Giới hạn đã biết:** file rơi vào `pending` (không có base trong git, hoặc file của người dùng trùng path) vẫn được nhắc ở mỗi lần chạy sau khi đã ghép tay, trừ khi nội dung trùng bản mới. Không tự ghi nhận "đã ghép" vì nếu người dùng chưa ghép, lần sau sẽ âm thầm bỏ qua bản sửa.
+
+**Review độc lập:** không tìm thấy đường mất hoặc âm thầm ghi đè dữ liệu. Đã sửa (có test tái hiện): chạy lại trên nhánh update báo "branch exists"; file trộn dòng bị đổi hết sang CRLF; thiếu note Operations của 0.9.0. Bổ sung test cho các nhánh hỏi xác nhận, thiếu manifest, file nhị phân, L0, thay đổi chưa commit.
+
+**Test:**
+
+| Case | Kết quả |
+|---|---|
+| C-UPD-01..15 | Pass. C-UPD-01, 02, 04, 05, 07, 08, 10, 12, 13 chạy dạng unit in-process (generator giả) thay vì integration; qua binary với CLI 0.9.0 thật có C-UPD-03, 09, 14 |
+
+- CLI: 817/817 (100%); coverage `cli/src` 96,6% stmt, 92,02% branch, 98,27% line.
+- typecheck, lint pass; `validate.sh` pass (gitleaks không cài ở máy).
+- Kiểm đột biến 12 quy tắc an toàn: 9 bị bắt ngay; 2 đột biến tương đương (code dư, đã bỏ một); 1 lỗ hổng đã thêm test.
+- Round 2–3 (trình duyệt) không áp dụng: `update` là lệnh CLI, không đổi UI của dự án sinh ra. Đã chạy thử lệnh thật bằng tiếng Việt trên dự án tạm.
+
+**Chưa kiểm:** dự án `0.9.0` đã `scaffold` thật rồi `update` (C-E2E-UPD ở M3); Windows `core.autocrlf=true`; hỏi xác nhận trên terminal thật (test dùng prompt giả).
+
+**Vận hành:** `update` không commit; người dùng commit cả `.claude-stack/base/` cùng thay đổi.

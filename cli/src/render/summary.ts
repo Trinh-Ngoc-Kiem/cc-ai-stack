@@ -80,3 +80,14 @@ export function adoptNextStep(lang: Lang, options: { dir?: string; level: number
     stepRow(t('next.note'), t('next.trust')),
   ]);
 }
+
+export function updateNextStep(lang: Lang, options: { dir?: string; branch?: string; conflicts: boolean }): string {
+  const t = translate(lang);
+  return stepBlock(lang, [
+    stepRow(t('next.done'), t('next.updated'), '✔'),
+    stepRow(t('next.next'), t(options.conflicts ? 'next.resolve' : 'next.verify'), '→'),
+    stepRow('Model', '/model sonnet'),
+    stepRow(t('next.command'), `${cd(options.dir)}git status && git diff`),
+    ...(options.branch ? [stepRow('PR', `git add -A && git commit && git push -u origin ${options.branch} && gh pr create`)] : []),
+  ]);
+}

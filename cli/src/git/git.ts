@@ -28,6 +28,8 @@ export async function isClean(root: string): Promise<boolean> {
 export const branchExists = (root: string, name: string): Promise<boolean> =>
   succeeds(root, 'rev-parse', '--verify', '-q', `refs/heads/${name}`);
 
+export const currentBranch = async (root: string): Promise<string> => String((await git(root, 'branch', '--show-current')).stdout);
+
 export async function createBranch(root: string, name: string): Promise<void> {
   const result = await git(root, 'switch', '-c', name);
   if (result.exitCode !== 0) throw new Error(`Cannot create branch ${name}: ${String(result.stderr)}`);
