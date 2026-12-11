@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4b — Lệnh `update` và `add <module>`
 
-- **Trạng thái:** Đã duyệt 2026-12-11; M1–M3 đã merge, `0.10.0-rc.1` đã phát hành (tag `next`), M4 đã triển khai (chờ commit/PR); `0.10.0` chưa phát hành
+- **Trạng thái:** Đã duyệt 2026-12-11; **Hoàn thành**: M1–M4 đã merge, `0.10.0` đã phát hành (`latest`)
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng "Các lệnh của CLI": `add`, `update`; mục 4c `managed.json`; mục 7 giai đoạn 4b)
 - **Plan trước:** [`plan-phase-4a.md`](plan-phase-4a.md) (workflow phát hành; 4b phát hành `0.10.0` bằng workflow đó)
@@ -342,3 +342,16 @@ PR #54, workflow `release` chạy thử rồi chạy thật (người dùng phê
 **Test:** `validate.sh` pass (gitleaks, `claude` không có trên PATH nên bỏ qua trong script). M4 không đổi code CLI; số test và coverage như M3 (868/868; 98,58% line).
 
 **Vận hành:** skill trỏ tới `cc-ai-stack@latest add`, nên plugin `cc` `0.10.0` phải phát hành cùng CLI `0.10.0` (nâng `plugin.json` trong PR chuẩn bị phát hành).
+
+### Phát hành `0.10.0` (2026-12-11)
+
+- PR #56, workflow `release` chạy thử rồi chạy thật (người dùng phê duyệt job `publish`); `check`, `publish`, `verify`, `tag` đều pass.
+- `cc-ai-stack` và `create-cc-ai-stack` `latest` = `0.10.0`; tag `cli--v0.10.0`, `cc--v0.10.0` tại `0b04e3b`; có GitHub Release.
+
+**Eval chạy trước khi phê duyệt** (3 lần mỗi case; trước M4 → `0.10.0`): `dev-project-setup-nuxt` 0,93 → 1,00; `dev-project-setup-writes-profile` 0,87 → 1,00; `infra-vietnamese` 1,00 → 0,89; `dev-project-setup-keeps-profile` 0,67 → 0,58; `dev-project-setup-python-api` 0,67 → 0,60; `infra-untested-target` 0,67 → 0,89. Không thấy hồi quy rõ ràng.
+
+**Việc còn mở:**
+
+- Eval yếu từ trước (`dev-project-setup-keeps-profile`, `-python-api`, `dev-workflow-medium-task`, `next-after-approved-plan`) chưa đạt mục tiêu ≥ 90% của plan tổng (A6).
+- Chưa kiểm: `add` với FastAPI bằng toolchain thật; Windows `core.autocrlf=true`.
+
