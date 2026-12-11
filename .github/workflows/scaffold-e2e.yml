@@ -10,6 +10,12 @@ on:
       - 'cli/assets/presets/**'
       - 'cli/src/scaffold/**'
       - 'cli/src/commands/scaffold.ts'
+      - 'cli/src/commands/add.ts'
+      - 'cli/src/commands/update.ts'
+      - 'cli/src/commands/session.ts'
+      - 'cli/src/update/**'
+      - 'cli/src/adopt/**'
+      - 'cli/src/render/**'
       - 'cli/src/commands/doctor.ts'
       - 'cli/src/fs/writer.ts'
       - 'cli/src/catalog/**'
@@ -87,36 +93,7 @@ jobs:
               grep -q "^mobile: $MOBILE" "$manifest"
             fi
             node "$cli" scaffold
-            cp .env.example .env
-            pnpm install --no-frozen-lockfile
-            pnpm lint
-            pnpm typecheck
-            pnpm test
-            pnpm build
-            if [ -f apps/web/nuxt.config.ts ]; then
-              # The server build has to come back from the turbo cache, not only its log.
-              rm -rf apps/web/.output
-              pnpm turbo run build --filter=web | tee build2.log
-              grep -q 'FULL TURBO' build2.log
-              test -f apps/web/.output/server/index.mjs
-              rm build2.log
-            fi
-            if [ -d apps/mobile ]; then
-              # The second build has to come from the turbo cache. On GitHub Actions turbo groups the
-              # logs without a task prefix, so only its summary line can be relied on.
-              pnpm turbo run build --filter=mobile | tee build2.log
-              grep -q 'FULL TURBO' build2.log
-              rm build2.log
-              pnpm --filter mobile run doctor
-              docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color=false
-            fi
-            pnpm db:up
-            pnpm test:e2e
-            pnpm --filter web exec playwright install --with-deps chromium
-            pnpm e2e
-            docker compose up -d --build --wait
-            curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://localhost:3000/api/health
-            E2E_BASE_URL=http://localhost:3000 pnpm e2e
+            bash "$GITHUB_WORKSPACE/ci/exercise-project.sh" "$PWD"
           } 2>&1 | tee "$RUNNER_TEMP/scaffold.log"
       - name: Container logs
         if: failure()
@@ -128,6 +105,70 @@ jobs:
         if: failure()
         with:
           name: scaffold-${{ matrix.name }}
+          path: ${{ runner.temp }}/scaffold.log
+          if-no-files-found: ignore
+
+  # C-E2E-UPD and C-E2E-ADD: a project changed in place has to keep working like a fresh one.
+  upgrade:
+    name: upgrade (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Made by the last release without "update", then updated by this build.
+          - { name: update, from: 'cc-ai-stack@0.9.0' }
+          - { name: add, from: '' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build the CLI
+        run: pnpm install --frozen-lockfile && pnpm build
+      - name: Generate, change and exercise the project
+        env:
+          FROM: ${{ matrix.from }}
+        run: |
+          set -euo pipefail
+          cli="$PWD/cli/dist/index.js"
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          cd "$RUNNER_TEMP"
+          commit() { git add -A && git commit -qm "$1"; }
+          {
+            if [ -n "$FROM" ]; then old=(npx -y "$FROM"); else old=(node "$cli"); fi
+            "${old[@]}" init app --preset nest-next-pg --yes --lang en
+            cd app
+            "${old[@]}" scaffold
+            commit scaffold
+            if [ -n "$FROM" ]; then
+              node "$cli" update --yes
+              # Tracked files that no generator makes have to match a project of this build.
+              node "$cli" init ../fresh/app --preset nest-next-pg --yes --lang en
+              node "$cli" scaffold --dir ../fresh/app
+              for path in .github scripts Caddyfile docker-compose.yml docker-compose.prod.yml turbo.json .env.example docs/runbook-deploy.md; do
+                diff -r "$path" "../fresh/app/$path"
+              done
+            else
+              node "$cli" add sentry --yes --no-branch
+              commit 'add sentry'
+              node "$cli" add mobile expo --yes --no-branch
+            fi
+            bash "$GITHUB_WORKSPACE/ci/exercise-project.sh" "$PWD"
+          } 2>&1 | tee "$RUNNER_TEMP/scaffold.log"
+      - name: Container logs
+        if: failure()
+        run: cd "$RUNNER_TEMP/app" && docker compose logs --tail 100 2>&1 | tee -a "$RUNNER_TEMP/scaffold.log"
+      - name: Stop containers
+        if: always()
+        run: cd "$RUNNER_TEMP/app" 2>/dev/null && docker compose --profile test down -v || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: upgrade-${{ matrix.name }}
           path: ${{ runner.temp }}/scaffold.log
           if-no-files-found: ignore
 
@@ -179,7 +220,7 @@ jobs:
           if-no-files-found: ignore
 
   report:
-    needs: [scaffold, deploy]
+    needs: [scaffold, deploy, upgrade]
     # Only the nightly run files an issue; pull requests already show the failure.
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
