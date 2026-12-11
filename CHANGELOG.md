@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## 0.9.0
+
+### Added
+- CLI 0.9.0: Vue + Vite and Nuxt are tested stacks (T1). New presets `nest-vue-pg` and `nest-nuxt-pg`; `scaffold` generates `apps/web` in Vue with the same screen, API contract, root commands, end-to-end test and `vps-compose` deploy as the React stacks, with NestJS or FastAPI and with or without Expo. Vue + Vite is built to static files served by nginx; Nuxt runs as a Node server. `detect` recognises `nuxt.config.*` and the Sentry Vue and Nuxt packages.
+- With `infra.observability: sentry`, the Vue and Nuxt apps report errors too (`VITE_SENTRY_DSN`, `NUXT_PUBLIC_SENTRY_DSN`; the Nuxt server reads `SENTRY_DSN`). Empty keeps it off.
+- `cc` plugin 0.9.0: the `scaffold`, `infra` and `dev-project-setup` skills know Vue and Nuxt; two new eval cases.
+
+### Operations
+- Nuxt fixes `API_URL` and `NUXT_PUBLIC_SENTRY_DSN` when the image is built; changing either needs a rebuild.
+
+### Not verified yet
+- The Sentry setup of the Vue and Nuxt apps has not been tried against a real Sentry account.
+
 ## 0.8.1
 
 ### Fixed

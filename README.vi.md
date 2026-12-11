@@ -90,7 +90,7 @@ Cần git repo có working tree sạch; `adopt` commit trên nhánh riêng và k
 | `update` _(planned)_ | Cập nhật template/plugin; hiện diff, không đè chỗ bạn đã sửa |
 | `remove` | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
 
-Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` thêm app Expo ở `apps/mobile`).
+Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` và `nest-vue-pg` (`nest-react-pg` dùng Nuxt hoặc Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` thêm app Expo ở `apps/mobile`).
 
 ## Lệnh trong Claude Code (`/cc:*`)
 
@@ -178,8 +178,8 @@ Hiện chỉ T1 có overlay đã kiểm thử. Tài liệu tham chiếu cho T2 l
 
 | Mức | Ý nghĩa | Ví dụ |
 |---|---|---|
-| **T1** ★ | Overlay + preset đã kiểm thử, CI chạy thử scaffold hằng đêm | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose trên VPS (Caddy, GHCR, script deploy và rollback, workflow deploy trên GitHub Actions), GitHub Actions, Expo (React Native) đi cùng web, có workflow build EAS chạy tay, Sentry (API, web và mobile) |
-| **T2** (beta) | Có tài liệu tham chiếu cho skill; overlay đang làm | Go, Spring Boot, Fastify/Hono, Vue/Nuxt, Drizzle, AWS, Terraform |
+| **T1** ★ | Overlay + preset đã kiểm thử, CI chạy thử scaffold hằng đêm | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose trên VPS (Caddy, GHCR, script deploy và rollback, workflow deploy trên GitHub Actions), GitHub Actions, Expo (React Native) đi cùng web, có workflow build EAS chạy tay, Sentry (API, web và mobile) |
+| **T2** (beta) | Có tài liệu tham chiếu cho skill; overlay đang làm | Go, Spring Boot, Fastify/Hono, Drizzle, AWS, Terraform |
 | **T3** (AI dẫn dắt) | Chọn được; dựng bằng generator chính chủ | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 
 ## Cấu trúc repo
@@ -218,7 +218,8 @@ Chiến lược kiểm thử (unit → integration → scaffold E2E hằng đêm
 - [x] Giai đoạn 3 — `/cc:infra`, pipeline deploy VPS thật, plugin `cc-quality`, luật guard chống mất dữ liệu, eval cho mọi skill (Sentry và thêm stack chuyển sang giai đoạn 3b)
 - [ ] Giai đoạn 3b — FastAPI lên T1, Sentry (đã xong), lần deploy đầu lên VPS thật (chưa làm)
 - [x] Giai đoạn 3c — Expo lên T1 (phát hành ở 0.8.0; chưa build thử trên EAS)
-- [ ] Stack tiếp theo, mỗi stack một giai đoạn: Vue/Nuxt, AWS + Terraform, Spring Boot, Go
+- [x] Giai đoạn 3d — Vue + Vite và Nuxt lên T1 (từ 0.9.0)
+- [ ] Stack tiếp theo, mỗi stack một giai đoạn: AWS + Terraform, Spring Boot, Go
 - [ ] Giai đoạn 4 — phát hành npm `v1.0`, `add`/`update`, agent song song
 
 ## Giấy phép

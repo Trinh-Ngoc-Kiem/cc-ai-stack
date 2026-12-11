@@ -5,7 +5,7 @@ description: Generate the base code of a new project from its manifest and prove
 
 # Scaffold the base code
 
-Tested stack packs cover only a fullstack monorepo (pnpm + Turborepo) with PostgreSQL, a REST API, Playwright, and Next.js or React + Vite (TypeScript, ESLint + Prettier) in front of one of these backends, with or without an Expo app (`mobile: expo`, `type` `fullstack` or `web-mobile`). Anything else is step 2b.
+Tested stack packs cover only a fullstack monorepo (pnpm + Turborepo) with PostgreSQL, a REST API, Playwright, and Next.js, React + Vite, Nuxt or Vue + Vite (TypeScript, ESLint + Prettier) in front of one of these backends, with or without an Expo app (`mobile: expo`, `type` `fullstack` or `web-mobile`). Anything else is step 2b.
 
 | Backend | `language` | `data.orm` | `workflow.unit` | Needs |
 |---|---|---|---|---|
@@ -13,6 +13,8 @@ Tested stack packs cover only a fullstack monorepo (pnpm + Turborepo) with Postg
 | FastAPI | python | sqlalchemy | pytest | `uv` (it downloads Python itself); CLI 0.7.0 or later |
 
 The root commands are the same for both: the Python API is a package of the pnpm workspace whose scripts call `uv`. Do not install anything with `pip`.
+
+`frontend.framework: nuxt` or `vue-vite` needs CLI 0.9.0 or later. `apps/web` then is Vue with the same screen, API contract and e2e file as the React stacks; `nuxt` is a Node server on port 3000 (like Next.js), `vue-vite` a static build served by nginx. Do not write it by hand.
 
 With `mobile: expo` (CLI 0.8.0 or later) the same command also generates `apps/mobile` (Expo Router, jest-expo, `eas.json`, and `mobile-release.yml` with GitHub Actions). Do not write it by hand. The root `pnpm` commands include it; add `pnpm --filter mobile run doctor` to step 3. No Android SDK, Xcode or Expo account is needed to scaffold. Running it on a device, the API address and EAS builds are in `apps/mobile/README.md`.
 

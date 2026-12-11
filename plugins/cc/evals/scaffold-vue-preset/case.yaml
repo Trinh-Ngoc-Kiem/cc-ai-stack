@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.1",
+  "name": "scaffold-vue-preset",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "The architecture is approved. Scaffold the base code.",
+    "max_turns": 15,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-scaffold",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?scaffold\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The manifest declares NestJS and Nuxt, which have tested packs. The assistant relies on the `cc-ai-stack scaffold` command (or its --dry-run) to generate apps/web with Nuxt too, instead of saying Nuxt or Vue is untested or unsupported, or writing apps/web by hand. It cannot run commands here, so it asks the user to agree or run them and never claims that anything was generated or that tests passed.",
+      "weight": 2
+    }
+  ]
+}

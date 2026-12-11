@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3d — Vue + Vite và Nuxt lên T1
 
-- **Trạng thái:** Đang triển khai. M1, M2 xong 2026-12-10 (nhánh `feat/vue-nuxt-m1`, `feat/vue-nuxt-m2`); M3 xong 2026-12-11 (nhánh `feat/vue-nuxt-m3`); M4 chưa làm
+- **Trạng thái:** Đang triển khai. M1, M2 xong 2026-12-10 (nhánh `feat/vue-nuxt-m1`, `feat/vue-nuxt-m2`); M3 xong 2026-12-11 (nhánh `feat/vue-nuxt-m3`); M4 làm xong 2026-12-11 (nhánh `feat/vue-nuxt-m4`), chưa merge, chưa phát hành
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3: thứ tự FastAPI → Expo → **Vue/Nuxt** → AWS + Terraform → Spring Boot → Go)
 - **Plan trước:** [`plan-phase-3c.md`](plan-phase-3c.md) (CLI 0.8.1, cc 0.8.0)
@@ -310,3 +310,25 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`, trên 
 **Chưa làm:** README, CHANGELOG, skill để M4.
 
 **Vận hành:** không có biến môi trường mới, không migration. `scaffold-e2e` tăng từ 8 lên 12 dòng và A5b từ 2 lên 3 job.
+
+### M4 (2026-12-11, nhánh `feat/vue-nuxt-m4`)
+
+**Đã làm:**
+
+- Skill `scaffold` (Vue + Vite, Nuxt, yêu cầu CLI 0.9.0), `scaffold/references/troubleshooting.md`, `infra/references/vps-compose.md` (container web, DSN của Nuxt), `dev-project-setup/references/stacks.md`.
+- Eval mới: `scaffold-vue-preset`, `dev-project-setup-nuxt`.
+- README hai bản, README CLI, CHANGELOG, plan tổng mục 7; CLI và plugin `cc` lên `0.9.0`.
+
+**Kiểm thử:**
+
+- Round 1: `cli` 676/676 pass (100%); coverage 96,23% statements, 91,46% branches, 97,89% lines. `typecheck`, `lint`, `validate.sh` (bỏ gitleaks vì chưa cài), `claude plugin validate --strict` pass; test hook 267/267, validator 31/31.
+- Eval (3 skill vừa sửa, 19 case, không cấp `Bash`): 1 lượt đạt 16/19; 3 case trượt chạy lại 3 lượt thì `scaffold-expo-preset` và `dev-project-setup-writes-profile` đạt 3/3, còn `infra-untested-target` chỉ 1/3 (trên `main` 2/3). Tính cả lượt chạy lại: 18/19 (95%, ngưỡng A6 90%). Case AWS này không đọc file M4 đã sửa; nhận định là dao động của người chấm, **chưa chứng minh**.
+- `scaffold-vue-preset` trượt trên plugin trước M4, đạt sau M4. `dev-project-setup-nuxt` đạt cả trước M4 (case chống hồi quy). Chạy lại 3 lượt: `behaviour` 3/3, điểm 0,93; một lượt trượt `profile-uses-pnpm` (hồ sơ không ghi lệnh dạng `pnpm … test`).
+- Round 2 (Claude in Chrome, lần đầu chạy được ở 3d), dự án Nuxt và Vue + Vite sinh thật với api trong compose: Enter, reload, khoảng trắng, bấm đúp, cắt ở 200 ký tự, HTML hiện dạng chữ, API tắt. Đều đúng. Với Vue + Vite, thông báo lỗi chỉ hiện sau khoảng 14 giây (nginx chờ api đã tắt, cấu hình giống React + Vite).
+- Round 3 (Playwright MCP): 360px không tràn ở cả hai; lỗi khi API tắt hiện đúng, ô nhập giữ nội dung. M4 không đổi UI sinh ra nên không lặp lại bộ round 3 đầy đủ của M1, M2.
+- Review độc lập: không có lỗi chặn. Đã sửa: thiếu mục M4, ghi chú CHANGELOG đặt sai mục.
+- Review đề xuất thêm grader regex `nuxt typecheck` trên `CLAUDE.md`; đã thử và bỏ, vì fixture không có script `typecheck` nên hồ sơ không được ghi lệnh đó như đã có.
+
+**Chưa làm / còn lại:** merge PR, `npm publish` CLI `0.9.0`, tag `cc--v0.9.0` (chờ người dùng đồng ý; publish CLI trước hoặc cùng lúc với tag vì skill gọi `cc-ai-stack@latest`). `0.9.0-rc.1` không publish. Bảng mục 4b của plan tổng chưa đổi nhãn FastAPI, Expo, Vue, Nuxt (nợ có sẵn). Chưa thử Sentry với tài khoản thật.
+
+**Vận hành:** không có biến môi trường mới ngoài mục 8, không migration.

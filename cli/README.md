@@ -5,7 +5,7 @@
 implementation, review and deployment, with human approval at the decisions that matter.
 
 > **Status: pre-alpha.** `init` writes the configuration; `scaffold` generates the application code for
-> the recommended stacks: NestJS or FastAPI + Next.js or React + Vite, PostgreSQL with Prisma or SQLAlchemy, a pnpm monorepo,
+> the recommended stacks: NestJS or FastAPI + Next.js, React + Vite, Nuxt or Vue + Vite, PostgreSQL with Prisma or SQLAlchemy, a pnpm monorepo,
 > Docker Compose and GitHub Actions, optionally with an Expo (React Native) app.
 
 ## Set up a project
@@ -21,7 +21,7 @@ npx cc-ai-stack@latest doctor                                   # check the tool
 
 | Option | Effect |
 |---|---|
-| `--preset <name>` | `nest-next-pg`, `nest-react-pg`, `fastapi-next-pg` or `nest-next-expo-pg` (adds `apps/mobile`) |
+| `--preset <name>` | `nest-next-pg`, `nest-react-pg`, `nest-nuxt-pg`, `nest-vue-pg`, `fastapi-next-pg` or `nest-next-expo-pg` (adds `apps/mobile`) |
 | `--config <file>` | Use an existing `project.yaml` |
 | `--yes` | Do not ask anything |
 | `--force` | Add missing files to a non-empty directory; nothing is overwritten |

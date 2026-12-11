@@ -379,6 +379,9 @@ Plan chi tiết: [`plan-phase-3b.md`](plan-phase-3b.md) (đã duyệt 2026-12-10
 ### Giai đoạn 3c — Expo (React Native) lên T1 (≈6 ngày)
 Plan chi tiết: [`plan-phase-3c.md`](plan-phase-3c.md) (đã duyệt 2026-12-10).
 
+### Giai đoạn 3d — Vue + Vite và Nuxt lên T1 (≈6 ngày)
+Plan chi tiết: [`plan-phase-3d.md`](plan-phase-3d.md) (đã duyệt 2026-12-10).
+
 ### Giai đoạn 4 — Mở rộng (khi cần)
 - Statusline hiện bước hiện tại + model gợi ý.
 - Điều phối nhiều agent song song (worktree, phân vùng cổng/DB), skill `incident`/`postmortem`, số liệu (thời gian/task, tỉ lệ bug quay lại), hỗ trợ sâu hơn cho Codex/Cursor qua `AGENTS.md`.
