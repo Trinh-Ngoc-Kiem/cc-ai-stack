@@ -19,8 +19,7 @@ cd my-app && npx cc-ai-stack@latest scaffold                    # generate the c
 npx cc-ai-stack@latest doctor                                   # check the tools you need
 ```
 
-`npm create cc-ai-stack@next my-app` does the same as `init`; options go after `--`. It is on the `next`
-tag until 0.10.0 is released.
+`npm create cc-ai-stack@latest my-app` does the same as `init`; options go after `--`.
 
 | Option | Effect |
 |---|---|
