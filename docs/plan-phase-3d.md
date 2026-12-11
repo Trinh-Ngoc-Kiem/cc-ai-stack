@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3d — Vue + Vite và Nuxt lên T1
 
-- **Trạng thái:** Đang triển khai. M1, M2 xong 2026-12-10 (nhánh `feat/vue-nuxt-m1`, `feat/vue-nuxt-m2`); M3 xong 2026-12-11 (nhánh `feat/vue-nuxt-m3`); M4 làm xong 2026-12-11 (nhánh `feat/vue-nuxt-m4`), chưa merge, chưa phát hành
+- **Trạng thái:** **Hoàn thành** 2026-12-11. M1, M2 xong 2026-12-10 (nhánh `feat/vue-nuxt-m1`, `feat/vue-nuxt-m2`); M3 xong 2026-12-11 (nhánh `feat/vue-nuxt-m3`); M4 merge qua PR #44; CLI và plugin `cc` `0.9.0` đã phát hành
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3: thứ tự FastAPI → Expo → **Vue/Nuxt** → AWS + Terraform → Spring Boot → Go)
 - **Plan trước:** [`plan-phase-3c.md`](plan-phase-3c.md) (CLI 0.8.1, cc 0.8.0)
@@ -329,6 +329,12 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`, trên 
 - Review độc lập: không có lỗi chặn. Đã sửa: thiếu mục M4, ghi chú CHANGELOG đặt sai mục.
 - Review đề xuất thêm grader regex `nuxt typecheck` trên `CLAUDE.md`; đã thử và bỏ, vì fixture không có script `typecheck` nên hồ sơ không được ghi lệnh đó như đã có.
 
-**Chưa làm / còn lại:** merge PR, `npm publish` CLI `0.9.0`, tag `cc--v0.9.0` (chờ người dùng đồng ý; publish CLI trước hoặc cùng lúc với tag vì skill gọi `cc-ai-stack@latest`). `0.9.0-rc.1` không publish. Bảng mục 4b của plan tổng chưa đổi nhãn FastAPI, Expo, Vue, Nuxt (nợ có sẵn). Chưa thử Sentry với tài khoản thật.
+**Phát hành (2026-12-11, từ `main` tại `bffec54`):**
+
+- Trước khi publish: `typecheck`, `lint` sạch, 676/676 test pass, 97,89% lines.
+- npm `cc-ai-stack@0.9.0` (tag `latest`, checksum khớp gói đã đóng từ `main`); tag `cc--v0.9.0`.
+- Bản `@latest` tải từ npm, preset `nest-nuxt-pg`: `init`, `scaffold`, `install`, `lint`, `typecheck`, `test`, `build` pass.
+
+**Còn lại:** `0.9.0-rc.1` không publish (tag `next` vẫn trỏ `0.8.0-rc.1`). Bảng mục 4b của plan tổng chưa đổi nhãn FastAPI, Expo, Vue, Nuxt (nợ có sẵn). Chưa thử Sentry với tài khoản thật.
 
 **Vận hành:** không có biến môi trường mới ngoài mục 8, không migration.
