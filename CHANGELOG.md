@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+- Releases run from a manual GitHub Actions workflow (`release.yml`) with npm trusted publishing, provenance and an approval step; see `docs/releasing.md`.
+- Package `create-cc-ai-stack`, so `npm create cc-ai-stack@latest my-app` works once it is released.
+
 ## 0.9.0
 
 ### Added

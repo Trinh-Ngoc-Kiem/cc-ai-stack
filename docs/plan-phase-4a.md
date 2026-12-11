@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4a — Phát hành qua GitHub Actions (npm provenance) và alias `create-cc-ai-stack`
 
-- **Trạng thái:** Đã duyệt 2026-12-11 (chưa triển khai)
+- **Trạng thái:** Đã duyệt 2026-12-11; M1 đã triển khai (chờ PR), M2 chưa làm
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b lệnh `npm create`, mục 7 giai đoạn 4a)
 - **Plan trước:** [`plan-phase-3d.md`](plan-phase-3d.md) (CLI và `cc` 0.9.0)
@@ -150,4 +150,45 @@ Round 2–3 (trình duyệt) không áp dụng: 4a không đổi giao diện c�
 
 ## 11. Kết quả triển khai
 
-_Chưa triển khai._
+### M1 (2026-12-11) — đã triển khai, chưa commit, chưa chạy trên GitHub
+
+**Kết quả spike (tài liệu npm):**
+
+- Trusted publishing cần npm ≥ 11.5.1, Node ≥ 22.14, runner do GitHub host.
+- Chỉ cấu hình được trusted publisher cho gói **đã tồn tại**, nên M2 phải publish tay `create-cc-ai-stack@0.0.1`.
+- Cấu hình mới mặc định chỉ cho `npm stage publish`: phải tích quyền `npm publish`. Cấu hình hết hạn nếu không publish thành công trong 2 ngày.
+- Provenance cần repo public (đã đúng) và `repository.url` khớp repo.
+- Tag plugin là annotated tag `<plugin>--v<version>`, message `<plugin> <version>`.
+- Chưa có tài liệu xác nhận OIDC + provenance khi publish từ file `.tgz`: kiểm ở M2 (`release-smoke.sh` fail nếu thiếu provenance).
+
+**Việc đã làm:** `scripts/release-check.mjs`, `scripts/release-publish.mjs`, `scripts/release-smoke.sh`, `scripts/test/release.test.mjs`; gói `packages/create-cc-ai-stack`; `release.yml`; `validate.yml` (actionlint, test script release, `--offline`, smoke gói đóng trên Node 20.12.0); `docs/releasing.md`; CHANGELOG.
+
+**Khác so với thiết kế:**
+
+- `linkWorkspacePackages: true` để alias ghim đúng version mà `pnpm install` vẫn dùng gói trong workspace. Mỗi lần tăng version phải chạy `pnpm install`.
+- Gói đã có trên npm phải trùng integrity với bản vừa build thì mới được bỏ qua. Run thật dừng ở job `check`, dry run chỉ cảnh báo.
+- Run thật kiểm environment `npm`: có reviewer, admin không được bypass, chỉ branch `main`. GitHub tự tạo environment không bảo vệ nếu thiếu.
+- Logic publish tách khỏi `release-check.mjs` sang `release-publish.mjs`.
+
+**Review độc lập:** 5 phát hiện (1 medium: kiểm environment chưa xác nhận "chỉ main"; 4 low: admin bypass, smoke chưa chạy trên Node tối thiểu, `npx` sau khi registry vừa cập nhật, job `tag` giữ token trong `.git/config`). Đã sửa cả 5.
+
+**Test:**
+
+| Bộ | Kết quả | Coverage |
+|---|---|---|
+| CLI (vitest, gồm C-REL-09) | 678/678 | 96,23% stmt, 91,46% branch, 97,89% line (`cli/src`) |
+| Script release (`node --test`) | 22/22 | 77,25% line, 87,32% branch; phần chưa đo là điểm vào CLI và lệnh gọi `npm`/`gh` thật |
+| Hook | 267/267 | không đổi |
+| typecheck, lint, actionlint, `validate.sh` | pass | gitleaks không cài ở máy, chạy ở CI |
+| Diễn tập `0.10.0-rc.0` trên bản copy (pack + smoke, Node 20.12.0 / npm 10.5.0) | pass | |
+
+| Case | Trạng thái |
+|---|---|
+| C-REL-01…09, 14 | Pass |
+| C-REL-10 | Pass ở unit test; chạy thật chờ merge |
+| C-REL-11 | Pass ở unit test và dry run tại máy; chạy thật chờ merge |
+| C-REL-12, 13 | Chờ M2 |
+
+**Chưa kiểm:** `release.yml` chưa chạy lần nào trên GitHub (quyền `actions: read` đủ cho API environment hay không, push tag bằng `GITHUB_TOKEN`, tag ruleset); mọi thứ cần npm thật. Round 2–3 không áp dụng.
+
+**Vận hành:** làm đúng thứ tự mục "One-time setup" trong `docs/releasing.md` trước khi chạy `dry_run: false`.

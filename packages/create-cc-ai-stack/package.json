@@ -1,0 +1,25 @@
+{
+  "name": "create-cc-ai-stack",
+  "version": "0.9.0",
+  "description": "npm create cc-ai-stack: set up a new project for AI coding agents.",
+  "keywords": ["claude", "claude-code", "create", "scaffold", "ai-agent"],
+  "homepage": "https://github.com/kiemtn-98/cc-ai-stack#readme",
+  "bugs": "https://github.com/kiemtn-98/cc-ai-stack/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kiemtn-98/cc-ai-stack.git",
+    "directory": "packages/create-cc-ai-stack"
+  },
+  "bin": {
+    "create-cc-ai-stack": "index.js"
+  },
+  "files": ["index.js"],
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "cc-ai-stack": "0.9.0"
+  }
+}
