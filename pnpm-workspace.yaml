@@ -1,4 +1,7 @@
 packages:
   - cli
+  - packages/*
+# The alias pins an exact cc-ai-stack version, which is not on npm yet while a release is prepared.
+linkWorkspacePackages: true
 allowBuilds:
   esbuild: true

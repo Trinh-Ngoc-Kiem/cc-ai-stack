@@ -6,9 +6,11 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
-    "test": "pnpm -r test && pnpm test:hooks",
+    "test": "pnpm -r test && pnpm test:hooks && pnpm test:release",
     "test:hooks": "node --test \"plugins/cc/hooks/test/*.test.mjs\"",
     "validate": "./scripts/validate.sh",
-    "stacks:check": "node scripts/stacks-check.mjs"
+    "stacks:check": "node scripts/stacks-check.mjs",
+    "test:release": "node --test \"scripts/test/*.test.mjs\"",
+    "release:check": "node scripts/release-check.mjs"
   }
 }

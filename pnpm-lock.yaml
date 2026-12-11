@@ -228,6 +228,12 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@20.19.43)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.2)(yaml@2.9.1))
 
+  packages/create-cc-ai-stack:
+    dependencies:
+      cc-ai-stack:
+        specifier: 0.9.0
+        version: link:../../cli
+
 packages:
 
   '@babel/helper-string-parser@7.29.17':

@@ -1,0 +1,184 @@
+name: release
+
+# Publishes cc-ai-stack and create-cc-ai-stack with npm trusted publishing: no npm token exists.
+# See docs/releasing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run every check and `npm publish --dry-run` only
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    env:
+      GIT_AUTHOR_NAME: release
+      GIT_AUTHOR_EMAIL: release@example.com
+      GIT_COMMITTER_NAME: release
+      GIT_COMMITTER_EMAIL: release@example.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # Stops a run from another branch, an unreleasable version and an already released one.
+      - name: Release check
+        id: plan
+        run: node scripts/release-check.mjs
+      # GitHub creates a missing environment without any protection, which would publish with no approval.
+      - name: The npm environment asks for approval
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-check.mjs environment
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - name: Pack
+        run: |
+          pnpm build
+          mkdir dist-release
+          npm pack ./cli ./packages/create-cc-ai-stack --pack-destination dist-release
+      - name: Publish dry run
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        # A real run fails here, before anyone is asked to approve, on whatever would stop the publish.
+        run: |
+          flags=(--dry-run)
+          [[ $DRY_RUN == true ]] || flags+=(--strict)
+          node scripts/release-publish.mjs dist-release "${flags[@]}"
+      # The packed files on the minimum supported Node.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 20.12.0
+          package-manager-cache: false
+      - name: Smoke test the packed files
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: ./scripts/release-smoke.sh tarballs dist-release "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarballs
+          path: dist-release/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: check
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # Nothing is installed or built in the job that can publish.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: npm supports trusted publishing
+        run: |
+          printf '11.5.1\n%s\n' "$(npm --version)" | sort -V -C ||
+            { echo "::error::npm 11.5.1 or later is required"; exit 1; }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarballs
+          path: dist-release
+      - name: Publish
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: node scripts/release-publish.mjs dist-release
+
+  verify:
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Wait for the registry
+        run: |
+          for _ in $(seq 30); do
+            [ -n "$(npm view "cc-ai-stack@$VERSION" version 2>/dev/null)" ] &&
+              [ -n "$(npm view "create-cc-ai-stack@$VERSION" version 2>/dev/null)" ] && exit 0
+            sleep 10
+          done
+          echo "::error::$VERSION is not on the registry after 5 minutes"
+          exit 1
+      - name: Smoke test from the registry
+        run: ./scripts/release-smoke.sh registry "$VERSION"
+
+  tag:
+    needs: [check, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # Repository code runs before any step is given the token.
+      - name: List the tags and write the release notes
+        run: |
+          node scripts/release-check.mjs tags > "$RUNNER_TEMP/tags.json"
+          node scripts/release-check.mjs notes > "$RUNNER_TEMP/notes.md"
+      - name: Tag the published commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          jq -r '.[] | [.tag, .message] | @tsv' "$RUNNER_TEMP/tags.json" | while IFS=$'\t' read -r tag message; do
+            git tag -a "$tag" -m "$message"
+            git push origin "refs/tags/$tag"
+          done
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "cli--v$VERSION" >/dev/null 2>&1 && exit 0
+          flags=()
+          [[ $VERSION == *-* ]] && flags+=(--prerelease)
+          gh release create "cli--v$VERSION" --verify-tag --title "cc-ai-stack $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
