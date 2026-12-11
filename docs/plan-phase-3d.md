@@ -305,6 +305,8 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`, trên 
 - Round 2 (Claude in Chrome): **chưa chạy**, extension không kết nối.
 - Round 3 (Playwright MCP) trên `nest-nuxt-pg` compose: Enter, reload, HTML hiện dạng chữ, khoảng trắng không gửi, 360px không tràn, console không lỗi. M3 không đổi UI sinh ra nên không lặp lại bộ round 3 đầy đủ của M2.
 
-**Chưa test:** biến thể FastAPI (C-E2E-03, C-E2E-04; máy không có `uv`) và workflow `scaffold-e2e` mới chưa chạy trên GitHub; sẽ chạy khi mở PR. README, CHANGELOG, skill để M4.
+**CI của PR #43:** `validate`, `cli`, 12 dòng `scaffold` và 3 job `deploy` đều pass, gồm C-E2E-01..05 và C-DEP-01; hai biến thể FastAPI (C-E2E-03, C-E2E-04) chạy lần đầu ở đây.
+
+**Chưa làm:** README, CHANGELOG, skill để M4.
 
 **Vận hành:** không có biến môi trường mới, không migration. `scaffold-e2e` tăng từ 8 lên 12 dòng và A5b từ 2 lên 3 job.
