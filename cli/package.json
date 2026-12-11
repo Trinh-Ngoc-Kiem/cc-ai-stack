@@ -1,6 +1,6 @@
 {
   "name": "cc-ai-stack",
-  "version": "0.10.0-rc.0",
+  "version": "0.10.0-rc.1",
   "description": "Set up projects for AI coding agents (Claude Code): an init CLI plus skills, workflows and sub-agents.",
   "keywords": [
     "claude",
