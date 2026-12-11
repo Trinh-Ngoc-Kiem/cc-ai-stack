@@ -45,8 +45,7 @@ claude                                       # then inside Claude Code:
 
 Non-interactive: `npx cc-ai-stack init my-app --preset nest-next-pg --yes`
 
-`npm create cc-ai-stack@next my-app` does the same as `init`; options go after `--`. It is on the `next`
-tag until 0.10.0 is released.
+`npm create cc-ai-stack@latest my-app` does the same as `init`; options go after `--`.
 
 ### Existing project
 

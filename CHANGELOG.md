@@ -2,32 +2,22 @@
 
 ## [Unreleased]
 
-### Added
-- `cc` plugin: `dev-workflow`, `scaffold`, `infra` and `dev-project-setup` use `cc-ai-stack add` instead of writing Sentry, an Expo app or a dependency bot by hand; `next` finds the conflicts left by `update` or `add`; two new eval cases.
+## 0.10.0
 
-## 0.10.0-rc.1
-
-A release candidate of `update` and `add`, on the `next` tag: `npx cc-ai-stack@next`. The plugins are the same as in 0.9.0.
+Projects that already exist can now take later fixes and new parts.
 
 ### Added
-- `cc-ai-stack add` brings Sentry (`add sentry`), an Expo app (`add mobile expo`), another agent (`add agent <id>`) or a dependency bot (`add dependency-bot <renovate|dependabot>`) into an existing project, on its own branch, keeping your edits. Without a module it lists them. Sentry and Expo need a project built by `scaffold`.
-- `cc-ai-stack update` brings the CI, deploy scripts and other infrastructure files of a project up to the CLI version, on its own branch. Your edits are merged; overlapping ones are left as conflict markers (exit code `2`). Nothing is committed.
-- `.claude-stack/managed.json` records the CLI version that wrote the files (`generator.version`) for `update` and `add`. Older CLIs ignore it.
-
-### Fixed
-- The release workflow waits until npm serves both packages, not only until it lists them; the first release failed its check on a 404 that the CDN kept for five minutes.
+- CLI: `cc-ai-stack update` brings the CI, deploy scripts and other infrastructure files of a project up to the CLI version, on its own branch. Your edits are merged; overlapping ones are left as conflict markers (exit code `2`), and a file that cannot be merged gets the new version in `.claude-stack/pending/`. Nothing is committed.
+- CLI: `cc-ai-stack add` brings Sentry (`add sentry`), an Expo app (`add mobile expo`), another agent (`add agent <id>`) or a dependency bot (`add dependency-bot <renovate|dependabot>`) into an existing project, keeping your edits. Without a module it lists them. Sentry and Expo need a project built by `scaffold`.
+- CLI: `.claude-stack/managed.json` records the CLI version that wrote the files (`generator.version`) for `update` and `add`. Older CLIs ignore it.
+- `cc` plugin 0.10.0: `dev-workflow`, `scaffold`, `infra` and `dev-project-setup` use `cc-ai-stack add` instead of writing Sentry, an Expo app or a dependency bot by hand; `next` finds what `update` or `add` left to resolve; two new eval cases.
+- Package `create-cc-ai-stack`: `npm create cc-ai-stack@latest my-app` does what `cc-ai-stack init my-app` does.
+- Releases run from a manual GitHub Actions workflow (`release.yml`) with npm trusted publishing, provenance and an approval step; see `docs/releasing.md`.
 
 ### Operations
 - After `update` or `add`, commit `.claude-stack/base/` with the changes if it was created: later updates merge your edits against it.
 - After `add`, run `pnpm install` (FastAPI: also `uv lock --directory apps/api`) and set the new variables it lists.
-
-## 0.10.0-rc.0
-
-A release candidate to try the new release pipeline, on the `next` tag. The CLI and the plugins behave as in 0.9.0.
-
-### Added
-- Releases run from a manual GitHub Actions workflow (`release.yml`) with npm trusted publishing, provenance and an approval step; see `docs/releasing.md`.
-- Package `create-cc-ai-stack`: `npm create cc-ai-stack@next my-app` does what `cc-ai-stack init my-app` does.
+- Projects created by 0.9.0 or earlier can be updated with `npx cc-ai-stack@latest update`, as long as what the tool wrote was committed once.
 
 ## 0.9.0
 
