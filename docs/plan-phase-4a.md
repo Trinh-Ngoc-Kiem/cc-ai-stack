@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4a — Phát hành qua GitHub Actions (npm provenance) và alias `create-cc-ai-stack`
 
-- **Trạng thái:** Đã duyệt 2026-12-11; M1 và M2 đã triển khai, `0.10.0-rc.0` đã phát hành; còn tắt token trên npm
+- **Trạng thái:** Đã duyệt 2026-12-11; M1 và M2 đã triển khai, `0.10.0-rc.0` đã phát hành; **Hoàn thành** (tắt publish bằng token ngày 2026-12-11)
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b lệnh `npm create`, mục 7 giai đoạn 4a)
 - **Plan trước:** [`plan-phase-3d.md`](plan-phase-3d.md) (CLI và `cc` 0.9.0)
@@ -203,7 +203,7 @@ Round 2–3 (trình duyệt) không áp dụng: 4a không đổi giao diện c�
 - Ở máy: `npm create cc-ai-stack@next` và `npx cc-ai-stack@next init` ra cùng 16 file.
 - README đã thêm `npm create cc-ai-stack@next`. **Khi phát hành `0.10.0` (4b), đổi thành `@latest`**: hiện `latest` của alias là bản giữ chỗ `0.0.1`.
 - Case: C-REL-11, 12, 13 pass trên GitHub (13: `npm audit signatures` và kiểm provenance trong `verify`; badge trên trang npm chưa xem). C-REL-10 mới pass ở unit test.
-- Còn lại (người dùng): bật "require 2FA and disallow tokens" cho hai gói và thu hồi token cũ.
+- Đã làm (người dùng, 2026-12-11): bật "require 2FA and disallow tokens" cho hai gói và thu hồi token cũ (người dùng xác nhận; không kiểm được từ repo). `0.10.0-rc.1` và `0.10.0` phát hành trước bước này, đều qua trusted publishing.
 
 
 **Vận hành:** làm đúng thứ tự mục "One-time setup" trong `docs/releasing.md` trước khi chạy `dry_run: false`.
