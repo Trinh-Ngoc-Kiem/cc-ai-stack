@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4a — Phát hành qua GitHub Actions (npm provenance) và alias `create-cc-ai-stack`
 
-- **Trạng thái:** Đã duyệt 2026-12-11; M1 đã triển khai (chờ PR), M2 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-11; M1 đã merge (PR #47), M2 đang làm
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b lệnh `npm create`, mục 7 giai đoạn 4a)
 - **Plan trước:** [`plan-phase-3d.md`](plan-phase-3d.md) (CLI và `cc` 0.9.0)
@@ -190,5 +190,12 @@ Round 2–3 (trình duyệt) không áp dụng: 4a không đổi giao diện c�
 | C-REL-12, 13 | Chờ M2 |
 
 **Chưa kiểm:** `release.yml` chưa chạy lần nào trên GitHub (quyền `actions: read` đủ cho API environment hay không, push tag bằng `GITHUB_TOKEN`, tag ruleset); mọi thứ cần npm thật. Round 2–3 không áp dụng.
+
+**Sau khi merge M1 (PR #47):** dry run trên `main` ([run 48726858533](https://github.com/kiemtn-98/cc-ai-stack/actions/runs/48726858533)) pass: `check` chạy đủ, `publish`/`verify`/`tag` bị bỏ qua, cảnh báo integrity của `0.9.0` đúng như thiết kế. C-REL-11 pass; C-REL-10 chưa thử trên GitHub.
+
+### M2 — đang làm
+
+- PR chuẩn bị `0.10.0-rc.0` (version hai gói, lockfile, CHANGELOG). Plugin không đổi nên giữ 0.9.0.
+- README hai bản chưa thêm `npm create`: chỉ thêm sau khi publish được kiểm.
 
 **Vận hành:** làm đúng thứ tự mục "One-time setup" trong `docs/releasing.md` trước khi chạy `dry_run: false`.

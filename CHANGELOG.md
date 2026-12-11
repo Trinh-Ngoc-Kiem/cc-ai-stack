@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
+## 0.10.0-rc.0
+
+A release candidate to try the new release pipeline, on the `next` tag. The CLI and the plugins behave as in 0.9.0.
+
 ### Added
 - Releases run from a manual GitHub Actions workflow (`release.yml`) with npm trusted publishing, provenance and an approval step; see `docs/releasing.md`.
-- Package `create-cc-ai-stack`, so `npm create cc-ai-stack@latest my-app` works once it is released.
+- Package `create-cc-ai-stack`: `npm create cc-ai-stack@next my-app` does what `cc-ai-stack init my-app` does.
 
 ## 0.9.0
 
