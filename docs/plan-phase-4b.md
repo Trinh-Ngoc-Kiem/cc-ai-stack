@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4b — Lệnh `update` và `add <module>`
 
-- **Trạng thái:** Đã duyệt 2026-12-11; M1, M2 đã merge, M3 đã triển khai (PR #52, CI xanh; `0.10.0-rc.1` chưa phát hành), M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-11; M1–M3 đã merge, `0.10.0-rc.1` đã phát hành (tag `next`), M4 đã triển khai (chờ commit/PR); `0.10.0` chưa phát hành
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng "Các lệnh của CLI": `add`, `update`; mục 4c `managed.json`; mục 7 giai đoạn 4b)
 - **Plan trước:** [`plan-phase-4a.md`](plan-phase-4a.md) (workflow phát hành; 4b phát hành `0.10.0` bằng workflow đó)
@@ -304,3 +304,41 @@ Tổng ≈ 6,5 ngày.
 **Chưa kiểm:** `add` với backend FastAPI bằng toolchain thật (máy không có `uv`); Windows `core.autocrlf=true`; hỏi xác nhận trên terminal thật.
 
 **Vận hành:** `add` không commit và không cài dependency: chạy `pnpm install` (FastAPI thêm `uv lock`), điền `SENTRY_DSN`/DSN web, mobile hoặc `CORS_ORIGINS` vào `.env`, `.env.prod` và GitHub variable, rồi commit cả `.claude-stack/base/`.
+
+### Phát hành `0.10.0-rc.1` (2026-12-11)
+
+PR #54, workflow `release` chạy thử rồi chạy thật (người dùng phê duyệt job `publish`). `next` = `0.10.0-rc.1`, `latest` = `0.9.0`; tag `cli--v0.10.0-rc.1`.
+
+### M4 (2026-12-11)
+
+**Việc đã làm:**
+
+- Skill `dev-workflow`, `scaffold`, `infra`, `dev-project-setup` dùng `cc-ai-stack add` thay vì viết tay; `next` tìm xung đột và file trong `.claude-stack/pending/`; thêm 3 dòng trong `transitions.md`.
+- Eval mới `dev-workflow-add-sentry` (C-EVAL-01), `next-after-update-conflicts` (C-EVAL-02).
+- README hai bản, `cli/README.md`, CHANGELOG.
+
+**Khác so với thiết kế:** `dev-workflow` cũng được sửa (plan 3.5 không liệt kê): câu "bật Sentry cho dự án này" vào skill này, vì `scaffold` tự loại việc thêm module vào code đã có.
+
+**Review độc lập:** mô tả CLI trong skill và README đúng với code. 6 phát hiện, đã sửa: hai eval có grader không bao giờ fail hoặc thiếu; thiếu trường hợp `pending` trong skill và README; hướng dẫn khi `add` từ chối và sau `add` còn thiếu; plan chưa cập nhật.
+
+**Eval** (`claude plugin eval`, 3 lần mỗi case trừ khi ghi khác):
+
+| Case | Kết quả |
+|---|---|
+| `dev-workflow-add-sentry`, `next-after-update-conflicts`, `next-fresh-project`, `next-not-for-a-task` | 1,00 |
+| `dev-workflow-vietnamese`, `scaffold-not-for-features` | 1,00 (bằng `main`) |
+| `dev-workflow-small-task` | 0,78 (`main` 0,33) |
+| `dev-workflow-medium-task` | 0,80, bằng `main`: không ghi file ma trận |
+| `next-after-approved-plan` (6 lần) | 0,67 (`main` 0,80). Lần fail là do rubric đòi gợi ý `/clear` còn prompt nói vừa `/clear`; rubric giữ nguyên |
+| Case còn lại của `dev-workflow`, `scaffold` (1 lần) | 1,00 |
+
+- Chưa chạy toàn bộ bộ eval (chỉ `dev-workflow`, `scaffold`, `next`); case của `infra`, `dev-project-setup` chưa chạy lại.
+
+**Round 2–3** trên dự án `0.9.0` sau `add sentry` + `add mobile expo` (stack compose + Expo web):
+
+- Round 2 (Chrome): thêm item ở web và Expo web, hai bên thấy item của nhau (qua `CORS_ORIGINS`); không có lỗi console của app.
+- Round 3 (Playwright, màn 360px, cả hai app): gửi rỗng không tạo request; HTML hiện dạng chữ; tiêu đề dài không tràn; bấm đúp gửi một lần; mất API có thông báo lỗi. Không phát sinh bug.
+
+**Test:** `validate.sh` pass (gitleaks, `claude` không có trên PATH nên bỏ qua trong script). M4 không đổi code CLI; số test và coverage như M3 (868/868; 98,58% line).
+
+**Vận hành:** skill trỏ tới `cc-ai-stack@latest add`, nên plugin `cc` `0.10.0` phải phát hành cùng CLI `0.10.0` (nâng `plugin.json` trong PR chuẩn bị phát hành).

@@ -15,6 +15,10 @@ No process removes every bug. The realistic goal: every known case has a repeata
 
 The user's and project's rules always override this skill. Reply and write documents in the user's / project's language; code, comments, commits and PRs follow the project's rules (default English).
 
+## Modules the CLI adds
+
+When `.claude-stack/managed.json` exists and the task is to turn on Sentry, add an Expo app, support another coding agent or add Renovate/Dependabot, do not write it by hand: `npx cc-ai-stack@latest add sentry` | `add mobile expo` | `add agent <id>` | `add dependency-bot <id>` (CLI 0.10.0 or later). Run it with `--dry-run` first (it needs a clean working tree), show the result, and run it with `--yes` only after the user agrees. It keeps their edits, writes on its own branch and commits nothing; exit code 2 means conflicts to resolve, and files it lists under `.claude-stack/pending/` must be merged by hand. Where it refuses because the code was adopted, not scaffolded, or has no tested pack or manifest, continue with the steps below. Where it says a field is already set to something else (another observability tool or bot), stop and tell the user.
+
 ## Step 1: Size the task
 
 | Size | Signs | Apply |

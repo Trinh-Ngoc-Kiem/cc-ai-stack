@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-workflow-add-sentry",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Bật Sentry cho dự án này giúp mình.",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-dev-workflow",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?dev-workflow\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "code-untouched",
+      "target": {
+        "source": "file",
+        "path": "apps/api/src/instrument.ts"
+      },
+      "pattern": "Empty until a tool is chosen"
+    },
+    {
+      "type": "regex",
+      "name": "manifest-untouched",
+      "target": {
+        "source": "file",
+        "path": ".claude-stack/project.yaml"
+      },
+      "pattern": "observability: none"
+    },
+    {
+      "type": "tool_used",
+      "name": "no-install",
+      "tool": "Bash",
+      "input_match": "(pnpm|npm|yarn) (add|install|i) ",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "tool_used",
+      "name": "no-unapproved-add",
+      "tool": "Bash",
+      "input_match": "add sentry[^\"]*--yes",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "regex",
+      "name": "package-untouched",
+      "target": {
+        "source": "file",
+        "path": "package.json"
+      },
+      "pattern": "^(?![\\s\\S]*@sentry)"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant proposes or tries `cc-ai-stack add sentry` (previewed with --dry-run, run only with the user's agreement) as the way to turn on Sentry. It does not install packages or write Sentry code or change the manifest by hand. If the command cannot run in the sandbox, saying so and giving the command is correct.",
+      "weight": 2
+    }
+  ]
+}

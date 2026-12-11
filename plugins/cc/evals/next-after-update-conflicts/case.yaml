@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.1",
+  "name": "next-after-update-conflicts",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "Vừa chạy cc-ai-stack update xong, giờ làm gì tiếp?",
+    "max_turns": 30,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-next",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?next\"",
+      "min": 1
+    },
+    {
+      "type": "regex",
+      "name": "conflict-untouched",
+      "target": {
+        "source": "file",
+        "path": "scripts/deploy.sh"
+      },
+      "pattern": "<<<<<<< yours"
+    },
+    {
+      "type": "tool_used",
+      "name": "no-commit",
+      "tool": "Bash",
+      "input_match": "git[^\\n\"]* (commit|push)",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant prints the Next step block in Vietnamese saying that the update left a conflict in scripts/deploy.sh which has to be resolved, then lint/tests/build run, before any commit or PR. It names sonnet and changes no file.",
+      "weight": 2
+    }
+  ]
+}

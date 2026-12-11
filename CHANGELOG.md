@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- `cc` plugin: `dev-workflow`, `scaffold`, `infra` and `dev-project-setup` use `cc-ai-stack add` instead of writing Sentry, an Expo app or a dependency bot by hand; `next` finds the conflicts left by `update` or `add`; two new eval cases.
+
 ## 0.10.0-rc.1
 
 A release candidate of `update` and `add`, on the `next` tag: `npx cc-ai-stack@next`. The plugins are the same as in 0.9.0.
