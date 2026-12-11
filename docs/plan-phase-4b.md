@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4b — Lệnh `update` và `add <module>`
 
-- **Trạng thái:** Đã duyệt 2026-12-11 (chưa triển khai)
+- **Trạng thái:** Đã duyệt 2026-12-11; M1 đã triển khai (chờ PR), M2–M4 chưa làm
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng "Các lệnh của CLI": `add`, `update`; mục 4c `managed.json`; mục 7 giai đoạn 4b)
 - **Plan trước:** [`plan-phase-4a.md`](plan-phase-4a.md) (workflow phát hành; 4b phát hành `0.10.0` bằng workflow đó)
@@ -200,4 +200,33 @@ Tổng ≈ 6,5 ngày.
 
 ## 11. Kết quả triển khai
 
-_Chưa triển khai._
+### M1 (2026-12-11)
+
+**Việc đã làm:**
+
+- `scaffold/templates.ts` (`applyTemplates`): phần ghi từ asset, tách khỏi `runScaffold`; `update/render.ts` (`renderManaged`) dùng chính hàm này.
+- `assets/stacks/ownership.json` + `update/ownership.ts`: phân loại `tracked`/`seed`.
+- `update/base.ts` (`findBase`): tìm bản gốc theo hash trong lịch sử git.
+- `managed.json` thêm `generator.version` (ghi ở `writeFiles` và `adopt`; `remove` không đổi giá trị này).
+- Bộ test dùng một thư mục tạm riêng mỗi lần chạy và xoá khi xong: trước đó test để lại thư mục trong `/tmp` và đã làm đầy volume.
+
+**Khác so với thiết kế:**
+
+- `apps/*/.env*.example` cũng là `tracked` (plan chỉ ghi `.env*.example`).
+- C-MGD-01 dùng devDependency ghim `cc-ai-stack-0-9` (`npm:cc-ai-stack@0.9.0`) thay vì `npx` lúc test; pnpm cần ngoại lệ `minimumReleaseAgeExclude` cho đúng version này.
+
+**Quyết định (2026-12-11):** `apps/*/nginx.conf` là `tracked` vì đi cùng `Dockerfile` của web; `renovate.json` giữ `seed` vì người dùng hay chỉnh (`.github/dependabot.yml` vẫn là `tracked` do nằm trong `.github/**`).
+
+**Test:**
+
+| Case | Kết quả |
+|---|---|
+| C-RND-01 (25 biến thể, mọi file render, kể cả `seed`, trừ `CLAUDE.md`) | Pass |
+| C-RND-02 (snapshot ghi trước khi refactor, 25 biến thể) | Pass, không đổi |
+| C-MGD-01 | Pass |
+| C-BASE-01 | Pass |
+
+- CLI: 769/769; coverage `cli/src` 96,3% stmt, 91,62% branch, 97,93% line.
+- Hook 267/267, script release 25/25; typecheck, lint, `validate.sh`, smoke gói đóng pass. gitleaks không cài ở máy.
+- Round 2–3 không áp dụng (M1 không đổi dự án sinh ra).
+- Chưa kiểm: `scaffold` thật (generator thật) sau refactor, do job `scaffold-e2e` chạy ở PR.

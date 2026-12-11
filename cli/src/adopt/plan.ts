@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { readAsset } from '../assets-dir';
-import { hashOf, MANAGED_PATH, readManaged, readText, resolveTarget, saveManaged, statOrNull, type Managed } from '../fs/writer';
+import { hashOf, MANAGED_PATH, readManaged, readText, resolveTarget, saveManaged, stamped, statOrNull, type Managed } from '../fs/writer';
 import { translate } from '../i18n/i18n';
 import { MANIFEST_PATH, serializeManifest } from '../manifest/io';
 import type { Manifest } from '../manifest/schema';
@@ -161,6 +161,6 @@ export function applyPlan(root: string, { changes, managed }: Plan): string[] {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, after, { flag: before === undefined ? 'wx' : 'w' });
   }
-  saveManaged(root, managed);
+  saveManaged(root, stamped(managed));
   return [...changes.map((c) => c.path), MANAGED_PATH];
 }

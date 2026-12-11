@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync, writeFileSync, type Stats } from 'node:fs';
 import { dirname, isAbsolute, join, normalize, sep } from 'node:path';
+import { cliVersion } from '../assets-dir';
 import type { JsonEntry } from '../merge/json';
 import type { BlockStyle } from '../merge/markdown-block';
 
@@ -18,6 +19,8 @@ export type Managed = {
   blocks?: Record<string, ManagedBlock>;
   /** Entries added to JSON files. */
   json?: Record<string, ManagedJson>;
+  /** The CLI version that last wrote files. Absent in projects set up before 0.10.0. */
+  generator?: { version: string };
 };
 
 export type OutputFile = { path: string; content: string | Buffer };
@@ -57,7 +60,9 @@ function isManaged(data: unknown): data is Managed {
   if (!isRecord(data) || data.schemaVersion !== 1 || !isRecord(data.files)) return false;
   const every = (record: unknown, valid: (entry: Record<string, unknown>) => boolean) =>
     record === undefined || (isRecord(record) && Object.values(record).every((e) => isRecord(e) && valid(e)));
+  const { generator } = data;
   return (
+    (generator === undefined || (isRecord(generator) && typeof generator.version === 'string')) &&
     every(data.blocks, (b) => typeof b.hash === 'string' && (b.style === 'html' || b.style === 'hash')) &&
     every(data.json, (j) =>
       Array.isArray(j.parents) && Array.isArray(j.keys) &&
@@ -77,6 +82,9 @@ export function readManaged(root: string): Managed {
     throw new Error(`Cannot read ${MANAGED_PATH}: ${(error as Error).message}`, { cause: error });
   }
 }
+
+/** Marks the record as written by this version. Removing entries does not count. */
+export const stamped = (managed: Managed): Managed => ({ ...managed, generator: { version: cliVersion() } });
 
 export function saveManaged(root: string, managed: Managed): void {
   const file = resolveTarget(root, MANAGED_PATH);
@@ -122,6 +130,6 @@ export function writeFiles(
     written.push(path);
   }
 
-  if (written.length) saveManaged(root, managed);
+  if (written.length) saveManaged(root, stamped(managed));
   return { written, skipped };
 }
