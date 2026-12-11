@@ -52,6 +52,8 @@ export type WebPack = {
   port: string;
   /** Extra "allowBuilds" lines of pnpm-workspace.yaml; each starts with a newline. */
   allowBuilds?: string;
+  /** Extra lines of the root .prettierignore and .dockerignore for build output; each starts with a newline. */
+  ignores?: { prettier: string; docker: string };
 };
 
 export type MobilePack = {
@@ -164,6 +166,19 @@ export const WEBS: Record<string, WebPack> = {
     port: '80',
     // It only switches between Vue 2 and 3, and Vue 3 is what it ships with.
     allowBuilds: "\n  # Only needed for Vue 2.\n  vue-demi: false",
+  },
+  nuxt: {
+    // No extra modules: the pack adds what the tests and the lint need.
+    generator: {
+      name: 'create-nuxt',
+      args: ['web', '--template', 'minimal', '--packageManager', 'pnpm', '--no-install', '--no-gitInit', '--no-shell', '-M', ''],
+    },
+    pack: 'ts-nuxt',
+    common: 'web-common-vue',
+    sentry: { pack: 'sentry-nuxt', dsnVariable: 'NUXT_PUBLIC_SENTRY_DSN' },
+    port: '3000',
+    allowBuilds: "\n  # Only needed for Vue 2.\n  vue-demi: false\n  # Ships prebuilt binaries.\n  esbuild: false",
+    ignores: { prettier: '\n.nuxt\n.output', docker: '\n**/.nuxt\n**/.output' },
   },
 };
 

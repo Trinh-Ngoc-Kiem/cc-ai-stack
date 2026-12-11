@@ -1,0 +1,9 @@
+{
+  "target": "apps/web",
+  "package": {
+    "dependencies": {
+      "@sentry/node": "11.25.0",
+      "@sentry/vue": "11.25.0"
+    }
+  }
+}

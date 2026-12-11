@@ -1,0 +1,24 @@
+{
+  "target": "apps/web",
+  "remove": [
+    "README.md"
+  ],
+  "package": {
+    "scripts": {
+      "dev": "nuxt dev",
+      "build": "nuxt build",
+      "typecheck": "nuxt typecheck",
+      "lint": "eslint .",
+      "generate": null,
+      "preview": null,
+      "postinstall": "nuxt prepare"
+    },
+    "devDependencies": {
+      "@vue/eslint-config-typescript": "14.9.0",
+      "eslint": "10.16.0",
+      "eslint-plugin-vue": "10.11.0",
+      "typescript": "6.0.3",
+      "vue-tsc": "3.4.1"
+    }
+  }
+}

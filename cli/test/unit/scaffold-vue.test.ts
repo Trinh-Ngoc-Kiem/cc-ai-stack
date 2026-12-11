@@ -122,3 +122,98 @@ describe('Vue + Vite generated project', () => {
     expect(read('apps/web/src/observability.ts')).toContain('@sentry/vue');
   });
 });
+
+const nuxt = (preset: string, mutate: (m: Manifest) => void = () => {}) =>
+  manifestFor(preset, (m) => {
+    m.frontend.framework = 'nuxt';
+    mutate(m);
+  });
+
+describe.each(BACKEND_PRESETS)('Nuxt with %s', (preset) => {
+  it.each(['none', 'expo'])('[C-PL-02] is supported with mobile %s', (mobile) => {
+    const plan = planScaffold(nuxt(preset, (m) => {
+      m.mobile = mobile as Manifest['mobile'];
+      if (mobile === 'expo') m.type = 'web-mobile';
+    }));
+    expect(plan.unsupported).toEqual([]);
+    expect(plan.steps.filter((s) => s.app === 'web').map((s) => s.args[1])).toEqual([expect.stringMatching(/^create-nuxt@\d/)]);
+    const at = plan.packs.indexOf('ts-nuxt');
+    expect(plan.packs.slice(at, at + 3)).toEqual(['ts-nuxt', 'web-e2e', 'web-common-vue']);
+    expect(plan.packs).not.toContain('web-common');
+  });
+
+  it('[C-PL-06] serves the web on port 3000 behind Caddy', async () => {
+    const manifest = nuxt(preset);
+    expect(planScaffold(manifest).values.WEB_CONTAINER_PORT).toBe('3000');
+    const { read } = await scaffold(manifest);
+    expect(read('Caddyfile')).toContain('reverse_proxy web:3000');
+    expect(parseYaml(read('docker-compose.yml')).services.web.ports.join()).toContain(':3000');
+    const { web } = parseYaml(read('docker-compose.prod.yml')).services;
+    expect(web.healthcheck.test.join()).toContain('127.0.0.1:3000/');
+  });
+
+  it('keeps the Nuxt build output out of Prettier and the images, next to the backend entries', async () => {
+    const { read } = await scaffold(nuxt(preset));
+    for (const entry of ['.nuxt', '.output']) {
+      expect(read('.prettierignore').split('\n')).toContain(entry);
+      expect(read('.dockerignore').split('\n')).toContain(`**/${entry}`);
+    }
+    if (preset.startsWith('fastapi')) expect(read('.prettierignore').split('\n')).toContain('apps/api');
+  });
+});
+
+describe('Nuxt generated project', () => {
+  it('has the Nuxt app with the shared items screen and e2e files', async () => {
+    const { read, has } = await scaffold(nuxt('nest-react-pg'));
+    for (const path of ['nuxt.config.ts', 'app/app.vue', 'e2e/smoke.spec.ts', 'src/items/ItemsPanel.vue', 'src/items/items-panel.ssr.test.ts', 'vitest.config.mts']) {
+      expect(has(`apps/web/${path}`), path).toBe(true);
+    }
+    const pkg = JSON.parse(read('apps/web/package.json'));
+    expect(pkg.scripts).toMatchObject({ dev: 'nuxt dev', build: 'nuxt build', typecheck: 'nuxt typecheck', lint: 'eslint .', postinstall: 'nuxt prepare' });
+    const { allowBuilds } = parseYaml(read('pnpm-workspace.yaml'));
+    expect(allowBuilds).toMatchObject({ 'vue-demi': false, esbuild: false });
+  });
+
+  // The proxy rule is fixed at build time, so the image needs the address of the API container.
+  it('builds the proxy rule against the API container and runs the Node server', async () => {
+    const { read } = await scaffold(nuxt('nest-react-pg'));
+    const dockerfile = read('apps/web/Dockerfile');
+    expect(dockerfile).toContain('ARG API_URL=http://api:3001');
+    expect(dockerfile).toContain('RUN API_URL=$API_URL pnpm --filter web build');
+    expect(dockerfile).toContain('CMD ["node", ".output/server/index.mjs"]');
+    expect(read('apps/web/nuxt.config.ts')).toContain("'/api/**': { proxy: `${apiUrl}/api/**` }");
+    // Turbo must see the variable, or a cached build keeps the old address.
+    expect(JSON.parse(read('apps/web/turbo.json')).tasks.build).toEqual({ env: ['API_URL'], outputs: ['.output/**'] });
+  });
+
+  it('[C-PL-05] without Sentry: no dependency, empty hook files', async () => {
+    const manifest = nuxt('nest-react-pg', (m) => { m.infra.observability = 'none'; });
+    expect(planScaffold(manifest).packs).not.toContain('sentry-nuxt');
+    const { read } = await scaffold(manifest);
+    expect(read('apps/web/package.json')).not.toContain('@sentry/');
+    for (const file of ['src/observability.ts', 'src/server-observability.ts']) {
+      expect(read(`apps/web/${file}`)).not.toMatch(/sentry/i);
+    }
+  });
+
+  it('[C-PL-05] with Sentry: both SDKs, the DSN in the build and the pack', async () => {
+    const manifest = nuxt('nest-react-pg', (m) => { m.infra.observability = 'sentry'; });
+    expect(planScaffold(manifest).packs).toContain('sentry-nuxt');
+    const { read } = await scaffold(manifest);
+    expect(Object.keys(JSON.parse(read('apps/web/package.json')).dependencies)).toEqual(expect.arrayContaining(['@sentry/vue', '@sentry/node']));
+    expect(read('apps/web/Dockerfile')).toContain('ARG NUXT_PUBLIC_SENTRY_DSN');
+    expect(read('apps/web/src/observability.ts')).toContain('@sentry/vue');
+    expect(read('apps/web/src/server-observability.ts')).toContain('@sentry/node');
+    // A renamed setting would turn error reporting off without any failure.
+    expect(read('apps/web/nuxt.config.ts')).toContain('sentryDsn: process.env.NUXT_PUBLIC_SENTRY_DSN');
+    expect(read('apps/web/app/plugins/observability.client.ts')).toContain('useRuntimeConfig().public.sentryDsn');
+    expect(read('apps/web/server/plugins/observability.ts')).toContain('observeServer(nitroApp)');
+    expect(read('apps/web/src/server-observability.ts')).toContain('process.env.SENTRY_DSN');
+  });
+
+  it('shares the Sentry privacy options with the Vue + Vite pack', () => {
+    for (const file of ['sentry-options.ts', 'observability.test.ts']) {
+      expect(readAsset(`stacks/sentry-nuxt/overlay/src/${file}`)).toBe(readAsset(`stacks/sentry-vue/overlay/src/${file}`));
+    }
+  });
+});

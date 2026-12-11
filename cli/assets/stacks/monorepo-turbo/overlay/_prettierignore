@@ -6,4 +6,4 @@ coverage
 pnpm-lock.yaml
 **/generated
 playwright-report
-test-results__PRETTIER_IGNORES__
+test-results__PRETTIER_IGNORES____WEB_PRETTIER_IGNORES__

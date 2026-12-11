@@ -129,6 +129,8 @@ export function planScaffold(manifest: Manifest): Plan {
       // Backend values may themselves name the pinned uv version.
       ...Object.fromEntries(Object.entries(api.values).map(([key, value]) => [key, value.replaceAll('__UV_VERSION__', pinned.uv!)])),
       UV_VERSION: pinned.uv!,
+      WEB_PRETTIER_IGNORES: web.ignores?.prettier ?? '',
+      WEB_DOCKER_IGNORES: web.ignores?.docker ?? '',
       EAS_CLI_VERSION: pinned['eas-cli']!,
       TEST_RUNNER: api.testRunner,
       WEB_CONTAINER_PORT: web.port,

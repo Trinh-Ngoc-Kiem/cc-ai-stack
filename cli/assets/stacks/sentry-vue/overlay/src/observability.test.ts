@@ -44,6 +44,8 @@ describe('error reporting in the browser', () => {
     // A log line must not travel with the error; joined so the source around the call does not hold it.
     console.log(['private', 'note'].join('-'));
     const secret = ['typed', 'secret'].join('-');
+    const query = ['query', 'secret'].join('-');
+    window.history.pushState({}, '', `/?token=${query}`);
     expect(() => mount(() => h(Broken, { secret }), { global: { plugins: [plugin] } })).toThrow('test error');
     await Sentry.flush(2000);
 
@@ -58,6 +60,7 @@ describe('error reporting in the browser', () => {
     expect(sent.filter((item) => item.includes('test error'))).toHaveLength(1);
     expect(sent.join()).not.toContain('private-note');
     expect(sent.join()).not.toContain('typed-secret');
+    expect(sent.join()).not.toContain(query);
     expect(logs.flatMap((spy) => spy.mock.calls).join()).not.toContain('publickey');
   });
 });
