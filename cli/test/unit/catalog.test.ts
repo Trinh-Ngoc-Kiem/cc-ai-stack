@@ -54,7 +54,9 @@ describe('catalog', () => {
   it('ships presets that are valid manifests', () => {
     const dir = new URL('../../assets/presets/', import.meta.url);
     const names = readdirSync(dir).sort();
-    expect(names).toEqual(['fastapi-next-pg.yaml', 'nest-next-expo-pg.yaml', 'nest-next-pg.yaml', 'nest-react-pg.yaml']);
+    expect(names).toEqual([
+      'fastapi-next-pg.yaml', 'nest-next-expo-pg.yaml', 'nest-next-pg.yaml', 'nest-nuxt-pg.yaml', 'nest-react-pg.yaml', 'nest-vue-pg.yaml',
+    ]);
     for (const name of names) {
       const result = parseManifest(parse(readFileSync(new URL(name, dir), 'utf8')));
       expect(result.ok ? [] : result.errors, name).toEqual([]);

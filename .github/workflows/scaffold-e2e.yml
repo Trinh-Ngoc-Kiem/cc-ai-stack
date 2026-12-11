@@ -32,6 +32,8 @@ jobs:
         include:
           - { name: nest-next-pg, preset: nest-next-pg }
           - { name: nest-react-pg, preset: nest-react-pg }
+          - { name: nest-vue-pg, preset: nest-vue-pg }
+          - { name: nest-nuxt-pg, preset: nest-nuxt-pg }
           - { name: fastapi-next-pg, preset: fastapi-next-pg }
           # Not presets: together they build every Sentry pack.
           - { name: nest-next-sentry, preset: nest-next-pg, observability: sentry }
@@ -40,6 +42,9 @@ jobs:
           - { name: nest-next-expo-sentry, preset: nest-next-expo-pg, observability: sentry }
           # Not a preset: the Python backend and the Vite web app next to Expo.
           - { name: fastapi-vite-expo, preset: fastapi-next-pg, web: react-vite, mobile: expo }
+          - { name: fastapi-nuxt-sentry, preset: fastapi-next-pg, observability: sentry, web: nuxt }
+          # Vue next to Expo: CORS and Sentry in all three apps.
+          - { name: fastapi-vue-expo-sentry, preset: fastapi-next-pg, observability: sentry, web: vue-vite, mobile: expo }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -88,6 +93,14 @@ jobs:
             pnpm typecheck
             pnpm test
             pnpm build
+            if [ -f apps/web/nuxt.config.ts ]; then
+              # The server build has to come back from the turbo cache, not only its log.
+              rm -rf apps/web/.output
+              pnpm turbo run build --filter=web | tee build2.log
+              grep -q 'FULL TURBO' build2.log
+              test -f apps/web/.output/server/index.mjs
+              rm build2.log
+            fi
             if [ -d apps/mobile ]; then
               # The second build has to come from the turbo cache. On GitHub Actions turbo groups the
               # logs without a task prefix, so only its summary line can be relied on.
@@ -125,7 +138,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [nest-next-pg, fastapi-next-pg]
+        preset: [nest-next-pg, nest-nuxt-pg, fastapi-next-pg]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

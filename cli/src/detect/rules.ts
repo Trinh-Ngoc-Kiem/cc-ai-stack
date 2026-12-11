@@ -58,6 +58,7 @@ export const RULES: Rule[] = [
 
   dep('frontend.framework', 'nextjs', 'next'),
   dep('frontend.framework', 'nuxt', 'nuxt'),
+  file('frontend.framework', 'nuxt', named('nuxt\\.config\\.(js|mjs|ts)')),
   dep('frontend.framework', 'angular', '@angular/core'),
   dep('frontend.framework', 'sveltekit', '@sveltejs/kit'),
   dep('frontend.framework', 'astro', 'astro'),
@@ -159,7 +160,7 @@ export const RULES: Rule[] = [
   file('infra.iac', 'terraform', /\.tf$/),
   file('infra.iac', 'pulumi', named('Pulumi\\.ya?ml')),
   file('infra.iac', 'cdk', named('cdk\\.json')),
-  dep('infra.observability', 'sentry', '@sentry/node', '@sentry/nextjs', '@sentry/react', '@sentry/nestjs', 'sentry-sdk'),
+  dep('infra.observability', 'sentry', '@sentry/node', '@sentry/nextjs', '@sentry/react', '@sentry/vue', '@sentry/nuxt', '@sentry/nestjs', 'sentry-sdk'),
   dep('infra.observability', 'otel-grafana', '@opentelemetry/sdk-node', 'opentelemetry-sdk'),
   dep('infra.observability', 'datadog', 'dd-trace', 'ddtrace'),
   dep('infra.observability', 'newrelic', 'newrelic'),
