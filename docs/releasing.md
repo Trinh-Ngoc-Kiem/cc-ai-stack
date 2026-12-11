@@ -20,6 +20,9 @@ creates `cli--vx.y.z` and any missing plugin tag (stable releases only), and a G
 
 ## When a run fails
 
+- **`ENEEDAUTH` in `publish`:** npm found no trusted publisher that matches the run. Check the settings of
+  both packages (see below), then "Re-run failed jobs".
+
 - **In `publish`, `verify` or `tag`:** use "Re-run failed jobs". Packages already on npm with the same
   content are skipped, and existing tags and releases are kept.
 - **Do not start a new run** for the same version from another commit: `publish` refuses a package whose
@@ -43,7 +46,8 @@ Do this in order, before the first run with `dry_run` off.
 2. **Reserve the alias name:** npm configures a trusted publisher only for a package that exists. Publish
    `create-cc-ai-stack` version `0.0.1` by hand once, from a temporary copy of the package with no
    dependencies, then deprecate it.
-3. **Trusted publisher** for each package (npmjs.com › package › Settings › Trusted publishing):
+3. **Trusted publisher**, added separately to each of the two packages
+   (npmjs.com › package › Settings › Trusted publishing; an empty form means there is none yet):
    GitHub Actions, user `kiemtn-98`, repository `cc-ai-stack`, workflow `release.yml`, environment `npm`,
    and allow **`npm publish`** (a new configuration allows only `npm stage publish` by default).
    A new configuration expires unless it publishes within 2 days, so set it up right before releasing.

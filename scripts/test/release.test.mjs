@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  changelogSection, checkConsistency, distTag, environmentProblems, planRelease, tagsToCreate,
+  changelogSection, checkConsistency, distTag, environmentProblems, planRelease, tagsToCreate, waitForRelease,
 } from '../release-check.mjs';
 import { publishPackages } from '../release-publish.mjs';
 
@@ -199,4 +199,45 @@ test('an npm environment that does not hold a publish back is refused', () => {
   assert.match(problems({}, [{ name: '*', type: 'branch' }]), /main/);
   assert.match(problems({}, [{ name: 'main', type: 'tag' }]), /main/);
   assert.match(problems({}, [...mainOnly, { name: 'release/*', type: 'branch' }]), /main/);
+});
+
+function registry({ listedAfter = 0, servedAfter = 0 } = {}) {
+  let seconds = 0;
+  const requested = [];
+  return {
+    requested,
+    elapsed: () => seconds,
+    options: {
+      version: '0.10.0',
+      lookup: () => (seconds >= listedAfter ? 'sha512-x' : null),
+      probe: async (url) => {
+        requested.push({ url, seconds });
+        return seconds >= servedAfter;
+      },
+      sleep: async (ms) => { seconds += ms / 1000; },
+    },
+  };
+}
+
+// 0.10.0-rc.0: npm listed the version minutes before it served the tarball, and the CDN kept the 404 for 300 s.
+test('the wait outlasts a 404 that the CDN caches for five minutes', async () => {
+  const fake = registry({ servedAfter: 420 });
+  await waitForRelease(fake.options);
+  assert.ok(fake.elapsed() >= 420);
+  assert.deepEqual([...new Set(fake.requested.map((r) => r.url))], [
+    'https://registry.npmjs.org/cc-ai-stack/-/cc-ai-stack-0.10.0.tgz',
+    'https://registry.npmjs.org/create-cc-ai-stack/-/create-cc-ai-stack-0.10.0.tgz',
+  ]);
+});
+
+test('no tarball is requested before npm lists the version, so no 404 gets cached early', async () => {
+  const fake = registry({ listedAfter: 60 });
+  await waitForRelease(fake.options);
+  assert.ok(fake.requested.every((r) => r.seconds >= 60));
+});
+
+test('the wait gives up and names what is missing', async () => {
+  const fake = registry({ servedAfter: Infinity });
+  await assert.rejects(waitForRelease(fake.options), /cc-ai-stack@0\.10\.0/);
+  assert.ok(fake.elapsed() <= 1200);
 });

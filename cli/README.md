@@ -19,6 +19,9 @@ cd my-app && npx cc-ai-stack@latest scaffold                    # generate the c
 npx cc-ai-stack@latest doctor                                   # check the tools you need
 ```
 
+`npm create cc-ai-stack@next my-app` does the same as `init`; options go after `--`. It is on the `next`
+tag until 0.10.0 is released.
+
 | Option | Effect |
 |---|---|
 | `--preset <name>` | `nest-next-pg`, `nest-react-pg`, `nest-nuxt-pg`, `nest-vue-pg`, `fastapi-next-pg` or `nest-next-expo-pg` (adds `apps/mobile`) |

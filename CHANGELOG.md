@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- The release workflow waits until npm serves both packages, not only until it lists them; the first release failed its check on a 404 that the CDN kept for five minutes.
+
 ## 0.10.0-rc.0
 
 A release candidate to try the new release pipeline, on the `next` tag. The CLI and the plugins behave as in 0.9.0.
