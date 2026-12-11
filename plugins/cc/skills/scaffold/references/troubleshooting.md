@@ -10,4 +10,5 @@
 | `uv` missing or too old (FastAPI) | `npx cc-ai-stack doctor` names the version; install or `uv self update` |
 | `uv sync --locked` fails (FastAPI) | `apps/api/uv.lock` is missing or does not match `pyproject.toml`; run `uv lock` in `apps/api` and commit it |
 | Docker build cannot find the lockfile | Run `pnpm install` before `docker compose build` |
+| Nuxt container proxies `/api` to the wrong address | `API_URL` is fixed when the Nuxt image is built (build argument, default `http://api:3001`); rebuild after changing it |
 | Generator refuses the Node version | Use Node 22.22.3+, 24.15+ or 26+ |

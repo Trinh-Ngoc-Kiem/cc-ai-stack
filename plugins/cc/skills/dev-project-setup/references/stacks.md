@@ -10,7 +10,8 @@ Only a starting point. Tools the project already uses win, and check the current
 | Node, NestJS | Jest | Jest + Supertest + real test DB | Playwright | `tsc --noEmit`; types from Swagger |
 | Node, Express | Vitest or Jest | Supertest | Playwright | `tsc --noEmit` |
 | Next.js, React | Vitest or Jest; Testing Library for components | Mock the API at network level | Playwright | `tsc --noEmit` |
-| Vue, Nuxt | Vitest + Vue Test Utils | | Playwright | `vue-tsc` |
+| Vue + Vite | Vitest + Vue Test Utils, not React Testing Library | Mock the API at network level | Playwright | `vue-tsc --build` |
+| Nuxt (`nuxt.config.ts`) | Vitest + Vue Test Utils; `@nuxt/test-utils` only for components that rely on auto-imports or Nuxt runtime | Mock the API at network level | Playwright | `nuxt typecheck` (needs `vue-tsc`) |
 | Go | `go test` | `go test` + testcontainers | Playwright | `go vet` |
 | Java, Spring | JUnit 5 | Spring Boot Test + Testcontainers | Playwright | Compiler |
 | PHP, Laravel | PHPUnit or Pest | Laravel HTTP tests | Playwright or Dusk | PHPStan |

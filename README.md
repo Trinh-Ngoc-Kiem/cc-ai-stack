@@ -90,7 +90,7 @@ It needs a git repository with a clean working tree, commits on its own branch a
 | `update` _(planned)_ | Update templates/plugin; shows a diff and never overwrites your edits |
 | `remove` | Remove everything cc-ai-stack added (asks about files you changed) |
 
-Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`).
+Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` and `nest-vue-pg` (`nest-react-pg` with Nuxt or Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`).
 
 ## Claude Code commands (`/cc:*`)
 
@@ -178,8 +178,8 @@ Only T1 has a tested overlay today. The T2 reference docs are _(planned)_; T2 an
 
 | Tier | Meaning | Examples |
 |---|---|---|
-| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), GitHub Actions, Expo (React Native) next to the web app with a manual EAS build workflow, Sentry (API, web and mobile) |
-| **T2** (beta) | Reference docs for skills; overlay planned | Go, Spring Boot, Fastify/Hono, Vue/Nuxt, Drizzle, AWS, Terraform |
+| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), GitHub Actions, Expo (React Native) next to the web app with a manual EAS build workflow, Sentry (API, web and mobile) |
+| **T2** (beta) | Reference docs for skills; overlay planned | Go, Spring Boot, Fastify/Hono, Drizzle, AWS, Terraform |
 | **T3** (AI-guided) | Selectable; scaffolded with the official generator | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 
 ## Repository layout
@@ -218,7 +218,8 @@ Testing strategy (unit → integration → nightly scaffold E2E → skill evals)
 - [x] Phase 3 — `/cc:infra`, real VPS deploy pipeline, `cc-quality` plugin, guard rules for data loss, evals for every skill (Sentry wiring and more stacks move to phase 3b)
 - [ ] Phase 3b — FastAPI as a tested stack, Sentry wiring (done), first deploy to a real VPS (still open)
 - [x] Phase 3c — Expo as a tested stack (released in 0.8.0; no build has run on EAS yet)
-- [ ] Next stacks, one phase each: Vue/Nuxt, AWS + Terraform, Spring Boot, Go
+- [x] Phase 3d — Vue + Vite and Nuxt as tested stacks (from 0.9.0)
+- [ ] Next stacks, one phase each: AWS + Terraform, Spring Boot, Go
 - [ ] Phase 4 — npm release `v1.0`, `add`/`update`, parallel agents
 
 ## License
