@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 3d — Vue + Vite và Nuxt lên T1
 
-- **Trạng thái:** Đang triển khai. M1, M2 xong 2026-12-10 (nhánh `feat/vue-nuxt-m1`); M3–M4 chưa làm
+- **Trạng thái:** Đang triển khai. M1, M2 xong 2026-12-10 (nhánh `feat/vue-nuxt-m1`, `feat/vue-nuxt-m2`); M3 xong 2026-12-11 (nhánh `feat/vue-nuxt-m3`); M4 chưa làm
 - **Ngày tạo:** 2026-12-10
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 3 ý 3: thứ tự FastAPI → Expo → **Vue/Nuxt** → AWS + Terraform → Spring Boot → Go)
 - **Plan trước:** [`plan-phase-3c.md`](plan-phase-3c.md) (CLI 0.8.1, cc 0.8.0)
@@ -279,3 +279,32 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) theo `CLAUDE.md`, trên 
 - `NUXT_PUBLIC_SENTRY_DSN` cũng cố định lúc build; `SENTRY_DSN` (server) đọc lúc chạy.
 - Nuxt chạy server Node trong container `web`, cổng 3000. Không có migration.
 
+### M3 (2026-12-11, nhánh `feat/vue-nuxt-m3`, tách từ `feat/vue-nuxt-m2`)
+
+**Đã làm:**
+
+- Catalog: `vue-vite`, `nuxt` lên T1, tự thêm `tanstack-query`.
+- Preset `nest-vue-pg`, `nest-nuxt-pg` (chỉ khác `nest-react-pg` ở `frontend.framework`); cập nhật `--help`.
+- `detect`: bằng chứng `nuxt.config.{js,mjs,ts}`; nhận Sentry từ `@sentry/vue`, `@sentry/nuxt`.
+- `scaffold-e2e`: thêm 4 dòng (`nest-vue-pg`, `nest-nuxt-pg`, `fastapi-nuxt-sentry`, `fastapi-vue-expo-sentry`), bước kiểm cache turbo cho Nuxt (xoá `.output` rồi build lại), A5b thêm `nest-nuxt-pg`.
+
+**Khác plan:**
+
+- `sentry-vue`, `sentry-nuxt` đã làm ở M1, M2.
+- `detect` không thêm luật theo file `.vue`: repo Vue không dùng Vite sẽ bị nhận nhầm thành `vue-vite`, và bằng chứng sẽ liệt kê mọi component.
+- Chưa nâng version `0.9.0-rc.1`: chờ người dùng đồng ý (quyết định 10.6).
+- Sửa 2 assertion cũ theo plan: tier của `vue-vite`, `nuxt` (`scaffold-fastapi.test.ts`, T2 → T1) và danh sách preset (`catalog.test.ts`).
+
+**Kiểm thử:**
+
+- Round 1, `cli`: 676/676 pass (100%); coverage 96,23% statements, 91,46% branches, 97,89% lines. `typecheck`, `lint`, `actionlint` (còn một cảnh báo SC2015 ở dòng có sẵn) sạch. Golden không đổi.
+- Preset `nest-vue-pg` và `nest-nuxt-pg` sinh thật: install, lint, typecheck, test, build, `test:e2e` 8/8, `e2e` 3/3 trên dev server và trên stack compose. Nuxt build lần 2 trúng cache turbo.
+- C-DEP-01: `ci/deploy-e2e.sh` với dự án `nest-nuxt-pg` đạt toàn bộ (deploy, rollback, migration lỗi).
+- C-DET-01 trên bản sao hai dự án thật: `vue-vite` và `nuxt` đúng, độ tin cao.
+- `nest-vue-pg` + Expo + Sentry: install, lint, typecheck, test (api 13/13, mobile 14/14), build, cache turbo cho mobile, `expo-doctor` 20/20.
+- Round 2 (Claude in Chrome): **chưa chạy**, extension không kết nối.
+- Round 3 (Playwright MCP) trên `nest-nuxt-pg` compose: Enter, reload, HTML hiện dạng chữ, khoảng trắng không gửi, 360px không tràn, console không lỗi. M3 không đổi UI sinh ra nên không lặp lại bộ round 3 đầy đủ của M2.
+
+**Chưa test:** biến thể FastAPI (C-E2E-03, C-E2E-04; máy không có `uv`) và workflow `scaffold-e2e` mới chưa chạy trên GitHub; sẽ chạy khi mở PR. README, CHANGELOG, skill để M4.
+
+**Vận hành:** không có biến môi trường mới, không migration. `scaffold-e2e` tăng từ 8 lên 12 dòng và A5b từ 2 lên 3 job.

@@ -141,7 +141,7 @@ describe('FastAPI in the catalog', () => {
     expect([tier('language', 'python'), tier('backend.framework', 'fastapi'), tier('data.orm', 'sqlalchemy'), tier('workflow.unit', 'pytest')])
       .toEqual(['T1', 'T1', 'T1', 'T1']);
     expect([tier('frontend.framework', 'vue-vite'), tier('frontend.framework', 'nuxt'), tier('infra.target', 'aws-ecs')])
-      .toEqual(['T2', 'T2', 'T2']);
+      .toEqual(['T1', 'T1', 'T2']);
   });
 
   it('[C-CAT-02] offers only the Python ORMs and defaults to pytest', () => {
