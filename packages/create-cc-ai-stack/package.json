@@ -1,6 +1,6 @@
 {
   "name": "create-cc-ai-stack",
-  "version": "0.10.0-rc.0",
+  "version": "0.10.0-rc.1",
   "description": "npm create cc-ai-stack: set up a new project for AI coding agents.",
   "keywords": ["claude", "claude-code", "create", "scaffold", "ai-agent"],
   "homepage": "https://github.com/kiemtn-98/cc-ai-stack#readme",
@@ -20,6 +20,6 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "cc-ai-stack": "0.10.0-rc.0"
+    "cc-ai-stack": "0.10.0-rc.1"
   }
 }
