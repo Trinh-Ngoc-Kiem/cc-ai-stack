@@ -23,7 +23,11 @@ export function drop(root: string, path: string): void {
   }
 }
 
-export function applyUpdate(root: string, plan: UpdatePlan): void {
+/**
+ * "stamp: false" keeps the recorded version: "add" does not bring the other files up to date, and "update"
+ * still has to show the notes of the releases in between.
+ */
+export function applyUpdate(root: string, plan: UpdatePlan, { stamp = true } = {}): void {
   // Only holds what the last run could not apply.
   rmSync(resolveTarget(root, PENDING_DIR), { recursive: true, force: true });
   for (const { path, status, after, base } of plan.items) {
@@ -38,5 +42,5 @@ export function applyUpdate(root: string, plan: UpdatePlan): void {
     if (base) put(root, `${BASE_DIR}/${path}`, base);
     else if (base === null) drop(root, `${BASE_DIR}/${path}`);
   }
-  if (changesProject(plan)) saveManaged(root, stamped(plan.managed));
+  if (changesProject(plan)) saveManaged(root, stamp ? stamped(plan.managed) : plan.managed);
 }

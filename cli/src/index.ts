@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { add } from './commands/add';
 import { adopt } from './commands/adopt';
 import { backlogSync } from './commands/backlog';
 import { formatReport, runDoctor } from './commands/doctor';
@@ -37,6 +38,10 @@ Commands:
     --no-branch             Write on the current branch instead of a new one
     --dry-run               Only show what would change
                             Exit code 2: some files have conflicts to resolve
+  add [module] [id]       Add a part to an existing project; without a module, list them
+                            sentry | mobile expo | agent <id> | dependency-bot <renovate|dependabot>
+    --dir <path>            Project directory (default: the current one)
+    --yes, --dry-run, --no-branch   As for update
   remove [dir]            Undo what init or adopt added
     --yes                   Do not ask; keep anything you have edited
     --dry-run               Only show what would be removed
@@ -99,6 +104,17 @@ async function main(argv: string[]): Promise<number> {
   if (positionals[0] === 'update' && positionals.length <= 2) {
     return update({
       dir: positionals[1] ?? values.dir,
+      lang: values.lang,
+      yes: values.yes,
+      dryRun: values['dry-run'],
+      noBranch: values['no-branch'],
+    });
+  }
+  if (positionals[0] === 'add' && positionals.length <= 3) {
+    return add({
+      module: positionals[1],
+      id: positionals[2],
+      dir: values.dir,
       lang: values.lang,
       yes: values.yes,
       dryRun: values['dry-run'],

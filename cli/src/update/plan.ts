@@ -4,6 +4,7 @@ import { cliVersion } from '../assets-dir';
 import { hashOf, resolveTarget, statOrNull, type Managed, type OutputFile } from '../fs/writer';
 import { findBase } from './base';
 import { mergeText } from './merge';
+import { ownershipOf } from './ownership';
 
 /** Where the version rendered by the tool is kept for files that also hold edits of the user. */
 export const BASE_DIR = '.claude-stack/base';
@@ -45,7 +46,13 @@ async function baseOf(root: string, path: string, hash: string): Promise<Buffer 
   return (await findBase(root, path, hash)) ?? (await findBase(root, `${BASE_DIR}/${path}`, hash));
 }
 
-async function decide(root: string, path: string, next: Buffer, recorded: string | undefined): Promise<Item | undefined> {
+async function decide(
+  root: string,
+  path: string,
+  next: Buffer,
+  recorded: string | undefined,
+  previous: Buffer | undefined,
+): Promise<Item | undefined> {
   const raw = readBytes(root, path);
   if (raw === undefined) {
     if (recorded !== undefined) return { path, status: 'user-deleted' };
@@ -64,14 +71,19 @@ async function decide(root: string, path: string, next: Buffer, recorded: string
     return recorded !== hashOf(next) || stored ? { path, status: 'record', ...settled } : undefined;
   }
   const pending: Item = { path, status: 'pending', before: raw, after: next };
+  const replace: Item = { path, status: 'replace', before: raw, after: out(next), ...settled };
+  if (previous && current.equals(previous)) return replace;
   if (recorded === undefined) return pending;
   if (hashOf(current) === recorded || hashOf(raw) === recorded) {
-    return recorded === hashOf(next) ? undefined : { path, status: 'replace', before: raw, after: out(next), ...settled };
+    return recorded === hashOf(next) ? undefined : replace;
   }
   // The tool has nothing new; the difference is the user's.
   if (recorded === hashOf(next)) return undefined;
 
-  const base = await baseOf(root, path, recorded);
+  // "add" merges what the module changes. A seed file only gets that, so the previous render is its base.
+  // A tracked file must be merged from what was written, or "update" would later skip what it still lacks.
+  const rendered = previous && (ownershipOf(path) === 'seed' || hashOf(previous) === recorded);
+  const base = rendered ? previous : await baseOf(root, path, recorded);
   const merged = base && (await mergeText(current, base, next, cliVersion()));
   if (!merged) return pending;
   const keep = merged.content.equals(next) ? settled.base : next;
@@ -83,9 +95,11 @@ export async function planUpdate(
   root: string,
   input: {
     managed: Managed;
-    /** The tracked files this version wants. */
+    /** The files this version wants. */
     rendered: OutputFile[];
     retired: string[];
+    /** For "add": what this version renders for the manifest without the new module. */
+    previous?: Map<string, Buffer>;
   },
 ): Promise<UpdatePlan> {
   const managed = structuredClone(input.managed);
@@ -108,7 +122,7 @@ export async function planUpdate(
       items.push({ path, status: 'symlink' });
       continue;
     }
-    const item = await decide(root, path, next, recorded);
+    const item = await decide(root, path, next, recorded, input.previous?.get(path));
     if (!item) continue;
     items.push(item);
     // A pending or deleted file keeps its old record, which is still what the user's copy came from.

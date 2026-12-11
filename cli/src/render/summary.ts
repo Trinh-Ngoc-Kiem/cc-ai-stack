@@ -91,3 +91,14 @@ export function updateNextStep(lang: Lang, options: { dir?: string; branch?: str
     ...(options.branch ? [stepRow('PR', `git add -A && git commit && git push -u origin ${options.branch} && gh pr create`)] : []),
   ]);
 }
+
+export function addNextStep(lang: Lang, options: { dir?: string; branch?: string; conflicts: boolean; commands: string[] }): string {
+  const t = translate(lang);
+  return stepBlock(lang, [
+    stepRow(t('next.done'), t('next.added'), '✔'),
+    stepRow(t('next.next'), t(options.conflicts ? 'next.resolve' : 'next.verify'), '→'),
+    stepRow('Model', '/model sonnet'),
+    stepRow(t('next.command'), `${cd(options.dir)}${[...options.commands, 'git status && git diff'].join(' && ')}`),
+    ...(options.branch ? [stepRow('PR', `git add -A && git commit && git push -u origin ${options.branch} && gh pr create`)] : []),
+  ]);
+}

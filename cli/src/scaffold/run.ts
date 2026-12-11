@@ -7,7 +7,7 @@ import { execa } from 'execa';
 import { readManaged, writeFiles } from '../fs/writer';
 import type { Manifest } from '../manifest/schema';
 import { listFiles } from './overlay';
-import { planScaffold, type Step } from './plan';
+import { planScaffold, type Plan, type Step } from './plan';
 import { applyTemplates } from './templates';
 
 export type Generate = (step: Step, cwd: string) => Promise<void>;
@@ -38,12 +38,17 @@ const sha = (content: Buffer): string => createHash('sha256').update(content).di
 const isPristine = (root: string, managed: Record<string, string>, path: string): boolean =>
   existsSync(join(root, path)) && managed[path] === sha(readFileSync(join(root, path)));
 
-function recordCommands(root: string, manifest: Manifest, testRunner: string, releaseCommand?: string): boolean {
+/** The "Commands" line of CLAUDE.md as it reads after scaffolding; other text is returned unchanged. */
+export function withCommands(text: string, manifest: Manifest, { values, releaseCommand }: Plan): string {
+  return text.replace(PLACEHOLDER, (_, label: string) => `${label} ${commands(values.TEST_RUNNER!, manifest.mobile !== 'none')}${manifest.infra.target === 'vps-compose' ? ` | ${DEPLOY_COMMANDS}` : ''}${releaseCommand ? ` | ${releaseCommand}` : ''}`);
+}
+
+function recordCommands(root: string, manifest: Manifest, plan: Plan): boolean {
   const file = join(root, 'CLAUDE.md');
   if (!existsSync(file)) return false;
   const text = readFileSync(file, 'utf8');
   if (!PLACEHOLDER.test(text)) return false;
-  const updated = text.replace(PLACEHOLDER, (_, label: string) => `${label} ${commands(testRunner, manifest.mobile !== 'none')}${manifest.infra.target === 'vps-compose' ? ` | ${DEPLOY_COMMANDS}` : ''}${releaseCommand ? ` | ${releaseCommand}` : ''}`);
+  const updated = withCommands(text, manifest, plan);
   if (isPristine(root, readManaged(root).files, 'CLAUDE.md')) {
     writeFiles(root, [{ path: 'CLAUDE.md', content: updated }], { overwrite: new Set(['CLAUDE.md']) });
   } else {
@@ -73,7 +78,7 @@ export async function runScaffold(root: string, manifest: Manifest, generate: Ge
     const files = listFiles(staging).map((path) => ({ path, content: readFileSync(join(staging, path)) }));
     const overwrite = new Set(files.map((f) => f.path).filter((path) => isPristine(root, managed, path)));
     const { written, skipped } = writeFiles(root, files, { overwrite });
-    return { written, kept: skipped, later: plan.later, commandsRecorded: recordCommands(root, manifest, plan.values.TEST_RUNNER!, plan.releaseCommand) };
+    return { written, kept: skipped, later: plan.later, commandsRecorded: recordCommands(root, manifest, plan) };
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }

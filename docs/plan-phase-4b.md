@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4b — Lệnh `update` và `add <module>`
 
-- **Trạng thái:** Đã duyệt 2026-12-11; M1 đã merge, M2 đã triển khai (chờ commit/PR), M3–M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-11; M1, M2 đã merge, M3 đã triển khai (chờ commit/PR; `0.10.0-rc.1` chưa phát hành), M4 chưa làm
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng "Các lệnh của CLI": `add`, `update`; mục 4c `managed.json`; mục 7 giai đoạn 4b)
 - **Plan trước:** [`plan-phase-4a.md`](plan-phase-4a.md) (workflow phát hành; 4b phát hành `0.10.0` bằng workflow đó)
@@ -85,7 +85,7 @@ Danh sách nằm trong một file dữ liệu (`cli/assets/stacks/ownership.json
 
 ### 3.4 `add <module>`
 
-Mỗi module = **một thay đổi manifest** + điều kiện + bước phụ. Bộ máy: render đích với manifest cũ (`A`) và mới (`B`) bằng CLI hiện tại; chỉ các path mà `A ≠ B` được đụng tới, ghép 3 chiều với base = `A` (khi file trên đĩa giống `A`, kết quả = `B`). Patch `package.json` của **pack mới** (`B.packs − A.packs`) được deep-merge vào `package.json` tương ứng (chỉ thêm khoá; khoá đã có giá trị khác → báo, không đè).
+Mỗi module = **một thay đổi manifest** + điều kiện + bước phụ. Bộ máy: render đích với manifest cũ (`A`) và mới (`B`) bằng CLI hiện tại; chỉ các path mà `A ≠ B` được đụng tới; file giống `A` hoặc chưa sửa → thành `B`, đã sửa → ghép 3 chiều. Base: file `seed` là `A`; file `tracked` là nội dung đúng hash trong `managed.json` (nếu lấy `A`, bản sửa của version mới hơn sẽ bị `update` bỏ qua). `CLAUDE.md` được render kèm dòng lệnh mà `scaffold` điền. Patch `package.json` của **pack mới** (`B.packs − A.packs`) được deep-merge vào `package.json` tương ứng (chỉ thêm khoá; khoá đã có giá trị khác → báo, không đè).
 
 | Module | Đổi manifest | Điều kiện | Bước phụ |
 |---|---|---|---|
@@ -267,3 +267,40 @@ Tổng ≈ 6,5 ngày.
 **Chưa kiểm:** dự án `0.9.0` đã `scaffold` thật rồi `update` (C-E2E-UPD ở M3); Windows `core.autocrlf=true`; hỏi xác nhận trên terminal thật (test dùng prompt giả).
 
 **Vận hành:** `update` không commit; người dùng commit cả `.claude-stack/base/` cùng thay đổi.
+
+### M3 (2026-12-11)
+
+**Việc đã làm:**
+
+- Lệnh `add [module] [id]` (`commands/add.ts`, `update/{add,modules}.ts`): `sentry`, `mobile expo`, `agent <id>`, `dependency-bot <id>`; không đối số thì liệt kê module và trạng thái; `--dir`, `--dry-run`, `--yes`, `--no-branch`, exit `2` khi có xung đột.
+- Phần chung của `update` và `add` tách ra `commands/session.ts`; `decide()` nhận thêm bản render cũ.
+- `ci/exercise-project.sh` (tách từ job `scaffold`), job `upgrade` mới (C-E2E-UPD, C-E2E-ADD), thêm path trigger cho `update/`, `adopt/`, `render/`.
+
+**Khác so với thiết kế:** (base đã ghi vào 3.4)
+
+- `add` **không** đổi `generator.version` (chỉ `init`, `scaffold`, `adopt`, `update` ghi), để `update` sau đó vẫn in mục "Operations".
+- Lời khuyên "chạy `update` trước" chỉ hiện khi file mà module đụng tới thật sự lệch bản render hiện tại.
+- Dry run của `add mobile` không chạy generator (không gọi mạng); `apps/mobile` chỉ được liệt kê một dòng.
+- `project.yaml` được ghi sau cùng: lỗi giữa chừng thì không bị coi là "đã bật".
+- Kiểm tra "còn dấu xung đột" của `update`/`add` áp cho mọi file trong `managed.json`, không chỉ file `tracked`.
+
+**Giới hạn đã biết:** file rơi vào `pending` phải ghép tay; chạy lại `add` sẽ báo "đã có", và lần `update` sau xoá thư mục `pending/`.
+
+**Review độc lập:** không tìm thấy đường mất hoặc âm thầm ghi đè dữ liệu. 4 phát hiện, đã sửa cả 4 (có test tái hiện): `add` ghi đè `generator.version`; cảnh báo sai khi thêm agent thứ hai ở dự án adopt; thiếu `EXPO_PUBLIC_SENTRY_DSN`; manifest ghi trước các file khác. Tự test còn bắt được: `add sentry` bỏ qua `apps/mobile` đã có.
+
+**Test:**
+
+| Case | Kết quả |
+|---|---|
+| C-ADD-01..10 | Pass (unit, generator giả; C-ADD-01 so với scaffold mới trên 6 preset) |
+| C-E2E-ADD, chạy tay ở máy | `nest-next-pg` (CLI 0.9.0) → `update` → `add sentry` → `add mobile expo` bằng generator thật: lint, typecheck, test, build, `expo-doctor` 20/20, api e2e 8/8, web e2e 3/3 (local và container). So với scaffold mới cùng manifest: chỉ `CLAUDE.md` khác, do bản so được render trước khi sửa manifest |
+| C-E2E-UPD, chạy tay ở máy | `update` trên dự án 0.9.0 đã scaffold: không có gì phải ghi |
+| Job `upgrade` trên GitHub Actions | **Chưa chạy** (chạy khi mở PR) |
+
+- CLI: 868/868 (100%); coverage `cli/src` 96,98% stmt, 92,72% branch, 98,58% line.
+- typecheck, lint, `validate.sh` pass (gitleaks, shellcheck không cài ở máy).
+- Round 2–3 (trình duyệt) để ở M4 như plan; e2e Playwright của dự án sinh ra đã chạy.
+
+**Chưa kiểm:** `add` với backend FastAPI bằng toolchain thật (máy không có `uv`); Windows `core.autocrlf=true`; hỏi xác nhận trên terminal thật.
+
+**Vận hành:** `add` không commit và không cài dependency: chạy `pnpm install` (FastAPI thêm `uv lock`), điền `SENTRY_DSN`/DSN web, mobile hoặc `CORS_ORIGINS` vào `.env`, `.env.prod` và GitHub variable, rồi commit cả `.claude-stack/base/`.
