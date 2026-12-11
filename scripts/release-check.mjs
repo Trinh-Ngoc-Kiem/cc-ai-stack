@@ -3,6 +3,7 @@
 //   node scripts/release-check.mjs --offline  only the files agree with each other (pull requests)
 //   node scripts/release-check.mjs notes      CHANGELOG section of the current version
 //   node scripts/release-check.mjs tags       tags the release has to create, as JSON
+//   node scripts/release-check.mjs wait       wait until npm lists and serves the current version
 //   node scripts/release-check.mjs environment  does the GitHub environment ask for approval, from main only?
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
@@ -109,10 +110,47 @@ export function tagsToCreate({ root, tags }) {
   return wanted.filter(({ tag }) => !tags.includes(tag));
 }
 
+const served = async (url) => {
+  const response = await fetch(url);
+  await response.body?.cancel();
+  return response.ok;
+};
+
+/**
+ * Waits until npm can install both packages. The version list comes before the tarball, and the CDN
+ * keeps a 404 for 300 seconds, so the tarball is only asked for once the version is listed, and the
+ * wait is much longer than that.
+ */
+export async function waitForRelease({
+  version,
+  lookup = npmIntegrity,
+  probe = served,
+  sleep = (ms) => new Promise((done) => setTimeout(done, ms)),
+  attempts = 60,
+}) {
+  let pending = ['cc-ai-stack', 'create-cc-ai-stack'];
+  for (let attempt = 0; attempt < attempts && pending.length; attempt++) {
+    if (attempt) await sleep(15_000);
+    const missing = [];
+    for (const name of pending) {
+      let ready = false;
+      try {
+        const url = `https://registry.npmjs.org/${name}/-/${name}-${version}.tgz`;
+        ready = Boolean(lookup(name, version)) && (await probe(url));
+      } catch (error) {
+        console.warn(error.message);
+      }
+      if (!ready) missing.push(name);
+    }
+    pending = missing;
+  }
+  if (pending.length) throw new Error(`npm does not serve ${pending.map((n) => `${n}@${version}`).join(', ')}`);
+}
+
 const gitTags = (root) => execFileSync('git', ['tag', '--list'], { cwd: root, encoding: 'utf8' }).split('\n');
 const github = (path) => JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8' }));
 
-function main(args) {
+async function main(args) {
   const root = fileURLToPath(new URL('..', import.meta.url));
   if (args[0] === 'notes') {
     const { version } = readJson(root, CLI);
@@ -121,6 +159,9 @@ function main(args) {
     console.log(notes);
   } else if (args[0] === 'tags') {
     console.log(JSON.stringify(tagsToCreate({ root, tags: gitTags(root) })));
+  } else if (args[0] === 'wait') {
+    await waitForRelease({ version: readJson(root, CLI).version });
+    console.log('npm serves both packages');
   } else if (args[0] === 'environment') {
     const path = `repos/${process.env.GITHUB_REPOSITORY}/environments/npm`;
     const environment = github(path);
@@ -146,7 +187,7 @@ function main(args) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    main(process.argv.slice(2));
+    await main(process.argv.slice(2));
   } catch (error) {
     console.error(error.message);
     process.exit(1);

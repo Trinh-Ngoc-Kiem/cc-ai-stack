@@ -118,7 +118,7 @@ jobs:
   verify:
     needs: [check, publish]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       VERSION: ${{ needs.check.outputs.version }}
     steps:
@@ -130,14 +130,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Wait for the registry
-        run: |
-          for _ in $(seq 30); do
-            [ -n "$(npm view "cc-ai-stack@$VERSION" version 2>/dev/null)" ] &&
-              [ -n "$(npm view "create-cc-ai-stack@$VERSION" version 2>/dev/null)" ] && exit 0
-            sleep 10
-          done
-          echo "::error::$VERSION is not on the registry after 5 minutes"
-          exit 1
+        run: node scripts/release-check.mjs wait
       - name: Smoke test from the registry
         run: ./scripts/release-smoke.sh registry "$VERSION"
 

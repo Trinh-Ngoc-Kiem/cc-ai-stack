@@ -45,6 +45,9 @@ claude                                       # trong Claude Code:
 
 Không tương tác: `npx cc-ai-stack init my-app --preset nest-next-pg --yes`
 
+`npm create cc-ai-stack@next my-app` làm giống `init`; tuỳ chọn đặt sau `--`. Lệnh này đang ở tag `next`
+cho tới khi phát hành 0.10.0.
+
 ### Dự án đang có
 
 ```bash

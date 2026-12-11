@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 4a — Phát hành qua GitHub Actions (npm provenance) và alias `create-cc-ai-stack`
 
-- **Trạng thái:** Đã duyệt 2026-12-11; M1 đã merge (PR #47), M2 đang làm
+- **Trạng thái:** Đã duyệt 2026-12-11; M1 và M2 đã triển khai, `0.10.0-rc.0` đã phát hành; còn tắt token trên npm
 - **Ngày tạo:** 2026-12-11
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b lệnh `npm create`, mục 7 giai đoạn 4a)
 - **Plan trước:** [`plan-phase-3d.md`](plan-phase-3d.md) (CLI và `cc` 0.9.0)
@@ -196,6 +196,14 @@ Round 2–3 (trình duyệt) không áp dụng: 4a không đổi giao diện c�
 ### M2 — đang làm
 
 - PR chuẩn bị `0.10.0-rc.0` (version hai gói, lockfile, CHANGELOG). Plugin không đổi nên giữ 0.9.0.
-- README hai bản chưa thêm `npm create`: chỉ thêm sau khi publish được kiểm.
+- PR #48 merge; environment `npm`, `create-cc-ai-stack@0.0.1` và trusted publisher do người dùng thiết lập. Bước kiểm environment đã chặn đúng một lần khi thiếu reviewer.
+- Phát hành `0.10.0-rc.0` bằng [run 48730041031](https://github.com/kiemtn-98/cc-ai-stack/actions/runs/48730041031): hai gói ở tag `next` có provenance, tag `cli--v0.10.0-rc.0` trên commit `6d5b06c`, GitHub Release đánh dấu prerelease, không tạo tag plugin.
+  - Lần 1 `publish` lỗi `ENEEDAUTH`: gói chưa có trusted publisher. Khai báo xong, chạy lại job lỗi là được.
+  - Lần 2 `verify` lỗi: npm liệt kê version trước khi phục vụ `.tgz`, CDN giữ 404 trong 300 giây, lâu hơn vòng thử lại. Chạy lại sau khi cache hết hạn thì pass. Đã sửa: `release-check.mjs wait` chỉ hỏi `.tgz` sau khi version được liệt kê và đợi tối đa 15 phút, có test tái hiện.
+- Ở máy: `npm create cc-ai-stack@next` và `npx cc-ai-stack@next init` ra cùng 16 file.
+- README đã thêm `npm create cc-ai-stack@next`. **Khi phát hành `0.10.0` (4b), đổi thành `@latest`**: hiện `latest` của alias là bản giữ chỗ `0.0.1`.
+- Case: C-REL-11, 12, 13 pass trên GitHub (13: `npm audit signatures` và kiểm provenance trong `verify`; badge trên trang npm chưa xem). C-REL-10 mới pass ở unit test.
+- Còn lại (người dùng): bật "require 2FA and disallow tokens" cho hai gói và thu hồi token cũ.
+
 
 **Vận hành:** làm đúng thứ tự mục "One-time setup" trong `docs/releasing.md` trước khi chạy `dry_run: false`.
