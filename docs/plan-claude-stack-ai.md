@@ -1,6 +1,6 @@
 # Plan: Claude-stack-AI — bộ skill, workflow, sub-agent cho dự án dùng AI coding agent
 
-- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); giai đoạn 2 đã xong và phát hành 0.5.0 ([`plan-phase-2.md`](plan-phase-2.md)); giai đoạn 3 đã xong và phát hành 0.6.0 ([`plan-phase-3.md`](plan-phase-3.md)); giai đoạn 3b đã phát hành 0.7.0, còn deploy trên VPS thật ([`plan-phase-3b.md`](plan-phase-3b.md)); giai đoạn 3c đã phát hành 0.8.0 ([`plan-phase-3c.md`](plan-phase-3c.md)); giai đoạn 3d đã phát hành 0.9.0 ([`plan-phase-3d.md`](plan-phase-3d.md)); giai đoạn 4a, 4b đã duyệt 2026-12-11, chưa triển khai ([`plan-phase-4a.md`](plan-phase-4a.md), [`plan-phase-4b.md`](plan-phase-4b.md))
+- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); giai đoạn 2 đã xong và phát hành 0.5.0 ([`plan-phase-2.md`](plan-phase-2.md)); giai đoạn 3 đã xong và phát hành 0.6.0 ([`plan-phase-3.md`](plan-phase-3.md)); giai đoạn 3b đã phát hành 0.7.0, còn deploy trên VPS thật ([`plan-phase-3b.md`](plan-phase-3b.md)); giai đoạn 3c đã phát hành 0.8.0 ([`plan-phase-3c.md`](plan-phase-3c.md)); giai đoạn 3d đã phát hành 0.9.0 ([`plan-phase-3d.md`](plan-phase-3d.md)); giai đoạn 4a đã xong 2026-12-11, phát hành qua GitHub Actions ([`plan-phase-4a.md`](plan-phase-4a.md)); giai đoạn 4b đã xong và phát hành 0.10.0 ([`plan-phase-4b.md`](plan-phase-4b.md)); tiếp theo là giai đoạn 5, chưa có plan
 - **Ngày tạo:** 2026-12-08
 - **Cập nhật lần cuối:** 2026-12-11 (thêm giai đoạn 4a — phát hành qua GitHub Actions, 4b — lệnh `add`/`update`, làm trước các stack AWS + Terraform, Spring Boot, Go; các stack đó chuyển sang giai đoạn 5, phần mở rộng còn lại sang giai đoạn 6; duyệt plan 4a, 4b theo đề xuất). Trước đó: 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
 
@@ -516,3 +516,27 @@ Khi hoàn thành mỗi giai đoạn, ghi vào mục 11: số test theo từng l�
 - **Chưa test:** hành vi đầy đủ của skill (khối "Bước tiếp theo", cổng duyệt); round 2–3 (trình duyệt) không áp dụng vì giai đoạn này chưa có giao diện web.
 
 **Lưu ý vận hành:** publish npm cần bật 2FA và xác nhận trên trình duyệt, chạy trong terminal riêng; luôn dùng registry `https`. sửa skill trong repo → push → tăng `version` trong `plugin.json` → `claude plugin update cc@cc-ai-stack`. CI còn cảnh báo `actions/checkout@v4`, `setup-node@v4` dùng Node 20 đã deprecated. skill project-level chưa có (`kickoff`, `onboard`…) được đánh dấu _planned_ trong `transitions.md` để `/cc:next` không gợi ý lệnh không tồn tại; khi thêm skill nào thì chuyển dòng tương ứng lên bảng chính.
+
+### Giai đoạn 1 → 3d — kết quả ghi ở plan từng giai đoạn
+
+Xem mục "Kết quả triển khai" trong `plan-phase-1.md`, `1b`, `2`, `3`, `3b`, `3c`, `3d`.
+
+### Giai đoạn 4a (2026-12-11) — hoàn thành
+
+- Đã làm: workflow `release.yml` với trusted publishing (OIDC) và provenance, gói `create-cc-ai-stack`, `scripts/release-check.mjs`, `docs/releasing.md`. Thử bằng `0.10.0-rc.0` trên `next`.
+- Người dùng xác nhận đã tắt publish bằng token và thu hồi token cũ (không kiểm được từ repo).
+- Test ở M1: CLI 678/678 (97,89% line), script release 22/22 (77,25% line), hook 267/267. Chi tiết: [`plan-phase-4a.md`](plan-phase-4a.md) mục 11.
+- Vận hành: mỗi lần phát hành, người dùng phê duyệt job `publish` (environment `npm`); tăng version xong phải chạy `pnpm install`.
+
+### Giai đoạn 4b (2026-12-11) — hoàn thành
+
+- Đã làm: lệnh `update` và `add <module>`, skill và eval liên quan (M1–M4). Phát hành CLI, `create-cc-ai-stack` và plugin `cc` `0.10.0` (`latest`).
+- Test: CLI 868/868 (100%), coverage 96,98% statements, 92,72% branches, 98,58% lines.
+- Vận hành: dự án đã tạo chạy `npx cc-ai-stack@latest update --dry-run` trên working tree sạch; cập nhật plugin bằng `claude plugin update cc@cc-ai-stack`.
+- Còn mở: một số eval yếu của `dev-project-setup`, `dev-workflow`, `next` chưa đạt mục tiêu ≥ 90%; chưa thử `add` với FastAPI bằng toolchain thật và Windows `core.autocrlf=true`. Chi tiết: [`plan-phase-4b.md`](plan-phase-4b.md) mục 11.
+
+### Việc còn mở từ các giai đoạn trước
+
+- 3b: chưa deploy lên VPS thật.
+- 3c: chưa build thử trên EAS.
+
