@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## 0.11.0-rc.0
+
+A release candidate on the `next` tag. The AWS target has not run on a real AWS account yet (see "Not verified yet"). The `cc` plugin changes below ship with 0.11.0, not with this candidate.
+
 ### Added
 - CLI: AWS ECS Fargate with Terraform is a tested target (T1). `infra.target: aws-ecs` with `infra.iac: terraform` generates `infra/terraform` (a `bootstrap` for the state bucket and the GitHub OIDC provider, a `modules/app` with VPC, load balancer, ECS, RDS PostgreSQL, ECR, Secrets Manager and a deploy role per environment, and one `envs/<env>` directory per environment), tests of the module with a mock provider (`terraform test`, no AWS account), a deploy workflow that signs in with OIDC (no access key in GitHub), `scripts/aws-deploy.sh` (database snapshot, migration in a one-off task, services, health check) and `scripts/aws-rollback.sh`, a `terraform.yml` check workflow, and `docs/runbook-deploy.md`. New preset `nest-next-aws`.
 - CLI: `cc-ai-stack add deploy aws-ecs` adds it to a project whose `infra.target` is `none` or `auto`. `update` keeps `infra/terraform/modules`, `bootstrap` and `.tflint.hcl` up to date and never touches `infra/terraform/envs`.
