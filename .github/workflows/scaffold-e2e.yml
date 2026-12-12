@@ -167,9 +167,10 @@ jobs:
           node "$cli" init app --preset "$PRESET" --yes --lang en
           cd app
           manifest=.claude-stack/project.yaml
-          # The preset is for vps-compose unless it already names AWS.
-          sed -i 's/target: vps-compose, iac: none/target: aws-ecs, iac: terraform/' "$manifest"
-          grep -q 'target: aws-ecs, iac: terraform' "$manifest"
+          # A preset that is not for AWS deploys to a VPS: switch it. nest-next-aws needs no change.
+          sed -i -e 's/^  target: vps-compose$/  target: aws-ecs/' -e 's/^  iac: none$/  iac: terraform/' "$manifest"
+          grep -q '^  target: aws-ecs$' "$manifest"
+          grep -q '^  iac: terraform$' "$manifest"
           if [ -n "$OBSERVABILITY" ]; then
             sed -i "s/observability: none/observability: $OBSERVABILITY/" "$manifest"
             grep -q "observability: $OBSERVABILITY" "$manifest"
