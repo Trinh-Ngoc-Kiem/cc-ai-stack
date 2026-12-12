@@ -1,0 +1,45 @@
+# Checks the Terraform of infra/terraform without an AWS account: format, validation, lint and the module tests
+# (terraform test with a mock provider). It never runs plan or apply: `terraform apply` is done by a person, see docs/runbook-deploy.md.
+name: terraform
+
+on:
+  push:
+    branches: [main]
+    paths: ['infra/terraform/**', '.github/workflows/terraform.yml']
+  pull_request:
+    paths: ['infra/terraform/**', '.github/workflows/terraform.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: __TERRAFORM_VERSION__
+          terraform_wrapper: false
+      - uses: terraform-linters/setup-tflint@v6
+      - run: terraform fmt -check -recursive -diff
+      - name: Validate every root module
+        run: |
+          set -euo pipefail
+          export TF_PLUGIN_CACHE_DIR=$RUNNER_TEMP/plugin-cache
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          for dir in bootstrap modules/app envs/*/; do
+            echo "::group::$dir"
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+            echo "::endgroup::"
+          done
+      - run: tflint --recursive --config "$PWD/.tflint.hcl"
+      - run: terraform -chdir=modules/app test

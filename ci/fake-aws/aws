@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# A stand-in for the aws CLI (A5c): keeps a small state in $FAKE_AWS_DIR and logs every call to $FAKE_AWS_DIR/calls.log.
+# It understands only the calls scripts/aws-deploy.sh and scripts/aws-rollback.sh make, with the --query forms they use.
+# Failures to inject, as environment variables: FAKE_AWS_SNAPSHOT_FAIL, FAKE_AWS_SNAPSHOT_WAIT_FAIL, FAKE_AWS_RUNTASK_FAIL,
+# FAKE_AWS_STABLE_FAIL, FAKE_AWS_REGISTER_FAIL_FAMILY, FAKE_AWS_TASK_RUNNING (the migration never stops), FAKE_AWS_BREAKER (the service stays on the old task definition, as after a circuit-breaker rollback).
+set -euo pipefail
+dir=${FAKE_AWS_DIR:?FAKE_AWS_DIR is not set}
+echo "$*" >> "$dir/calls.log"
+service=${1:-}; operation=${2:-}; shift 2 || true
+
+declare -A flag
+waiter=
+if [ "$service" = "$operation" ] || [ "$operation" = wait ]; then waiter=${1:-}; shift || true; fi
+while [ $# -gt 0 ]; do
+  case $1 in
+    --*) name=${1#--}; if [ $# -gt 1 ] && [[ $2 != --* ]]; then flag[$name]=$2; shift 2; else flag[$name]=1; shift; fi ;;
+    *) shift ;;
+  esac
+done
+query=${flag[query]:-}
+account=123456789012
+arn() { echo "arn:aws:ecs:us-east-1:$account:task-definition/$1:$2"; }
+not_found() { echo "An error occurred (NotFound) when calling the $operation operation" >&2; exit 254; }
+
+# A task definition by family, family:revision or ARN -> the file.
+td_file() {
+  local ref=${1##*task-definition/} family revision
+  family=${ref%%:*}
+  if [[ $ref == *:* ]]; then revision=${ref##*:}; else revision=$(ls "$dir/td/$family" | sort -n | tail -n 1); fi
+  [ -f "$dir/td/$family/$revision" ] || not_found
+  echo "$dir/td/$family/$revision"
+}
+
+case "$service $operation" in
+  "ecr describe-images")
+    grep -qxF "${flag[repository-name]}:${flag[image-ids]#imageTag=}" "$dir/images" || not_found ;;
+  "ecs describe-services")
+    state=$(cat "$dir/svc/${flag[services]}.json")
+    case $query in
+      'services[0].taskDefinition') jq -r .taskDefinition <<< "$state" ;;
+      'services[0].desiredCount') jq -r .desiredCount <<< "$state" ;;
+      'services[0].networkConfiguration') jq -c .networkConfiguration <<< "$state" ;;
+      *) echo "fake aws: unsupported query $query" >&2; exit 2 ;;
+    esac ;;
+  "ecs describe-task-definition")
+    file=$(td_file "${flag[task-definition]}")
+    case $query in
+      taskDefinition.containerDefinitions\[0\].image) jq -r '.containerDefinitions[0].image' "$file" ;;
+      taskDefinition) jq -c . "$file" ;;
+      *) echo "fake aws: unsupported query $query" >&2; exit 2 ;;
+    esac ;;
+  "ecs register-task-definition")
+    input=${flag[cli-input-json]#file://}
+    family=$(jq -r .family "$input")
+    [ "$family" != "${FAKE_AWS_REGISTER_FAIL_FAMILY:-}" ] || { echo "An error occurred (AccessDeniedException) when calling the RegisterTaskDefinition operation" >&2; exit 254; }
+    mkdir -p "$dir/td/$family"
+    revision=$(( $(ls "$dir/td/$family" | sort -n | tail -n 1) + 1 ))
+    jq --arg arn "$(arn "$family" "$revision")" --argjson revision "$revision" '. + {taskDefinitionArn: $arn, revision: $revision}' "$input" > "$dir/td/$family/$revision"
+    arn "$family" "$revision" ;;
+  "ecs run-task")
+    if [ -n "${FAKE_AWS_RUNTASK_FAIL:-}" ]; then echo '{"tasks":[],"failures":[{"reason":"RESOURCE:FARGATE"}]}'; exit 0; fi
+    echo "${flag[network-configuration]}" > "$dir/run-task.network"
+    echo "${flag[task-definition]}" > "$dir/run-task.definition"
+    echo "{\"tasks\":[{\"taskArn\":\"arn:aws:ecs:us-east-1:$account:task/${flag[cluster]}/0123456789abcdef\"}],\"failures\":[]}" ;;
+  "ecs describe-tasks")
+    if [ "$query" = 'tasks[0].lastStatus' ]; then if [ -n "${FAKE_AWS_TASK_RUNNING:-}" ]; then echo RUNNING; else echo STOPPED; fi; else cat "$dir/migrate_exit"; fi ;;
+  "ecs update-service")
+    name=${flag[service]}
+    if [ -z "${FAKE_AWS_BREAKER:-}" ]; then
+      jq --arg td "${flag[task-definition]}" --argjson count "${flag[desired-count]}" '.taskDefinition = $td | .desiredCount = $count' "$dir/svc/$name.json" > "$dir/svc/$name.tmp"
+      mv "$dir/svc/$name.tmp" "$dir/svc/$name.json"
+    fi ;;
+  "ecs wait")
+    case $waiter in
+      services-stable) [ -z "${FAKE_AWS_STABLE_FAIL:-}" ] || { echo "Waiter ServicesStable failed: Max attempts exceeded" >&2; exit 255; } ;;
+      tasks-stopped) [ -z "${FAKE_AWS_TASK_RUNNING:-}" ] || { echo "Waiter TasksStopped failed: Max attempts exceeded" >&2; exit 255; } ;;
+      *) echo "fake aws: unsupported waiter $waiter" >&2; exit 2 ;;
+    esac ;;
+  "logs get-log-events") echo "Error: relation \"items\" already exists" ;;
+  "rds describe-db-snapshots")
+    if [ -n "${flag[db-snapshot-identifier]:-}" ]; then awk -v id="${flag[db-snapshot-identifier]}" '$1 == id { found = 1 } END { exit !found }' "$dir/snapshots" || not_found; exit 0; fi
+    awk '$3 == "manual" { printf "%s\n", $0 }' "$dir/snapshots" | jq -R -s -c 'split("\n") | map(select(length > 0) | split(" ") | [.[0], .[1]])' ;;
+  "rds create-db-snapshot")
+    [ -z "${FAKE_AWS_SNAPSHOT_FAIL:-}" ] || { echo "An error occurred (SnapshotQuotaExceeded)" >&2; exit 254; }
+    echo "${flag[db-snapshot-identifier]} 2026-12-12T00:00:$(printf '%02d' "$(wc -l < "$dir/snapshots")") manual" >> "$dir/snapshots" ;;
+  "rds wait") [ -z "${FAKE_AWS_SNAPSHOT_WAIT_FAIL:-}" ] || exit 255 ;;
+  "rds delete-db-snapshot")
+    grep -v "^${flag[db-snapshot-identifier]} " "$dir/snapshots" > "$dir/snapshots.tmp" || true
+    mv "$dir/snapshots.tmp" "$dir/snapshots" ;;
+  *) echo "fake aws: unsupported call: $service $operation" >&2; exit 2 ;;
+esac

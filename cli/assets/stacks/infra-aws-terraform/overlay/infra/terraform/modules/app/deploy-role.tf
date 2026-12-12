@@ -85,7 +85,7 @@ resource "aws_iam_role_policy" "deploy" {
       {
         Sid      = "SnapshotDatabase"
         Effect   = "Allow"
-        Action   = ["rds:CreateDBSnapshot", "rds:DeleteDBSnapshot", "rds:DescribeDBInstances", "rds:DescribeDBSnapshots"]
+        Action   = ["rds:AddTagsToResource", "rds:CreateDBSnapshot", "rds:DeleteDBSnapshot", "rds:DescribeDBInstances", "rds:DescribeDBSnapshots"]
         Resource = [aws_db_instance.main.arn, "${format(local.arn_base, "rds")}:snapshot:${local.prefix}-predeploy-*"]
       },
       {

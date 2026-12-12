@@ -181,6 +181,10 @@ jobs:
           fi
           node "$cli" scaffold
           bash "$GITHUB_WORKSPACE/ci/terraform-check.sh" "$PWD" "$TOOL"
+      # A5c: the deploy and rollback scripts of the project against a fake aws CLI. Once is enough: the scripts do not depend on the tool.
+      - name: Deploy scripts against a fake aws CLI
+        if: matrix.name == 'nest-next-aws' && matrix.tool == 'terraform'
+        run: bash ci/aws-deploy-e2e.sh "$RUNNER_TEMP/app"
 
   # C-E2E-UPD and C-E2E-ADD: a project changed in place has to keep working like a fresh one.
   upgrade:
