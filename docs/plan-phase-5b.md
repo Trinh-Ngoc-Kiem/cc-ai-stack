@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5b — Spring Boot (Java) lên T1
 
-- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); chưa triển khai
+- **Trạng thái:** Đã triển khai M1–M4 trên branch `feat/phase-5b-m1-spring-boot` (2026-12-12), chưa phát hành; còn review độc lập (M2, M4) và nhánh PR/release 0.12.0 (xem mục 11)
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, FastAPI là backend không phải TS đầu tiên), [`plan-phase-5a.md`](plan-phase-5a.md) (bảng `TARGETS`, AWS)
@@ -266,4 +266,53 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) trên dự án `spring-n
 
 ## 11. Kết quả triển khai
 
-_Chưa triển khai._
+Triển khai ngày 2026-12-12, gộp 4 mốc trên một branch (`feat/phase-5b-m1-spring-boot`, 4 commit + 1 commit làm mới golden); chưa mở PR, chưa bump version, chưa phát hành.
+
+### Đã làm
+
+- **M1:** pack `java-spring` (pom Boot 4.2.0, Java 25, Maven Wrapper only-script, Dockerfile Temurin 25 JDK → JRE alpine, Spotless palantir, JaCoCo) + `pg-jpa-flyway` (entity/repository/controller `items`, `/api/health` tự viết, `DatabaseUrl` + `EnvironmentPostProcessor` tách `DATABASE_URL`, profile `dev`/`migrate`/`e2e`, `V1__init.sql`, ITs); mục `BACKENDS['spring-boot']`; preset `spring-next-pg`; catalog (`java`, `spring-boot`, `hibernate`, `junit` T1, `java` implies `spring-boot`); `doctor` và `scaffold` kiểm `javac` ≥ 25; placeholder `API_SENTRY_DEPENDENCY` (thay `PY_SENTRY_DEPENDENCY`), `JAVA_VERSION`, `TEMURIN_VERSION`, `COVERAGE_RATIO`, `API_MEMORY`; `pack.json` có khoá `verbatim` (file không điền placeholder: `mvnw`, `mvnw.cmd` chứa `__MVNW_CMD__`); rule `detect` JUnit nhận starter test tách module của Boot 4.
+- **M2:** `ci/deploy-e2e.sh` nhận Flyway (phiên bản đã áp dụng, migration lỗi tự rollback nên không cần `repair`); runbook vi/en (VPS và AWS) thêm đoạn Flyway; `api_memory` theo backend (1024 cho Spring); `scaffold-e2e.yml` thêm Spring vào matrix scaffold, deploy (A5b) và terraform (`spring-vite-aws`, kèm A5c).
+- **M3:** `sentry-spring` (`sentry-spring-boot-4` 8.68.0, cấu hình riêng tư ở `config/application.yml`, bỏ qua lỗi 400), `cors-spring`, `ownership.json` (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/**` là tracked), dependabot theo từng thư mục app (10.7), test `add`/`update`/render-matrix cho Spring, biến thể `spring-vite-sentry` và `spring-vue-expo-sentry` trong `scaffold-e2e.yml`.
+- **M4:** skill `scaffold`, `dev-project-setup/references/stacks.md`, `infra/references/{vps-compose,aws-ecs}.md`; 3 eval (`scaffold-spring-preset`, `dev-project-setup-java-api`, `infra-spring-migrate`); README hai bản, CHANGELOG; round 2 (Claude in Chrome) và round 3 (Playwright MCP); `scripts/stacks-check.mjs` bỏ qua pin không phải gói npm.
+
+### Khác với plan
+
+- Package Java cố định `com.example.api` (đường dẫn file overlay không dùng được placeholder), không lấy từ tên dự án; C-PL-06 kiểm điều đó.
+- `actions/setup-java@v6` (tag chính, như `setup-node`), không ghim SHA: khác `setup-uv` vì action này có tag major. CI của dự án sinh ra không bật `cache: maven`, job `scaffold-e2e` cũng không cache (dự án sinh ở thư mục tạm, `cache-dependency-path` chưa tồn tại lúc setup).
+- Jackson 3 vẫn ép số/bool thành chuỗi dù tắt `allow-coercion-of-scalars`; dùng `StrictStringDeserializer` trên `title` (C-API-03).
+- `/api/docs` chuyển hướng (302) tới `/api/swagger-ui/index.html`, vẫn nằm dưới `/api` nên qua proxy web được; trả 200 sau khi theo chuyển hướng.
+- Thêm `connectTimeout=3` cho JDBC, nếu không `/api/health` treo khi DB không trả lời (kiểm khi DB bị `pause`; `stop` thì 503 ngay).
+- `.mvn/jvm.config` (`--sun-misc-unsafe-memory-access=allow`) tắt cảnh báo Unsafe của Maven trên JDK 25.
+- Không thêm fixture `detect` riêng: C-DET-01 chạy trên dự án sinh bằng `scaffold` (`scaffold-spring.test.ts`).
+- Dependabot Python đổi từ `pip` sang `uv` ở `/apps/api` (đúng với `pyproject.toml` + `uv.lock`).
+- Golden C-PL-01: hash của `docs/runbook-deploy.md` đổi ở mọi preset VPS (thêm đoạn Flyway, soát diff: 27 dòng, chỉ hash này); `dependabot.yml` không nằm trong golden vì `dependencyBot: none`.
+
+### Kiểm thử
+
+| Lớp | Kết quả |
+|---|---|
+| CLI (`cli/`, vitest) | **978/978 pass (100%)**; coverage 97,01% statements, 92,9% branches, 98,2% functions, 98,61% lines (giữ quanh 98/92); `tsc` và `eslint` sạch |
+| Java sinh ra, unit (`pnpm test`) | 33 test (38 với Sentry + CORS), 0 lỗi; JaCoCo 97,7% lines (ngưỡng 80) |
+| Java sinh ra, e2e (`pnpm test:e2e`) | 6 test pass (ApiIT 5, MigrateIT 1: DB trống, migration lỗi bị rollback, chạy lại không đổi gì; Hibernate `validate` bật) |
+| `scaffold-e2e` chạy tay (cùng `ci/exercise-project.sh`) | `spring-next-pg` và `spring-vite-sentry`: install, lint, typecheck, test, build, `test:e2e`, Playwright 3/3, `docker compose up --wait`, health qua web, Playwright lần hai trên stack compose; turbo lần hai `FULL TURBO` cho `build` và `test` |
+| A5b (VPS giả) với `spring-next-pg` | Pass trọn: deploy lần 1, lần 2, t2, rollback, backup, migration lỗi dừng và bản cũ vẫn chạy, rollback sau lỗi, deploy lại không cần `repair` |
+| Round 2 (Claude in Chrome) | Ký tự đặc biệt/Unicode lưu đúng; rỗng, toàn khoảng trắng, số, bool, NUL, 201 ký tự, JSON hỏng → 400; `/api/docs` 200; OpenAPI có `/api/items`, `/api/health`; DB `stop` → 503 rồi hồi phục sau 4 s |
+| Round 3 (Playwright MCP) | 360px không tràn ngang, tên dài 150 ký tự, double click chỉ thêm một item, chuỗi khoảng trắng bị từ chối có `alert`, reload giữ dữ liệu; không phát hiện bug mới |
+| Eval (A6) | Đã viết 3 case; **chưa chạy** (cần môi trường eval) |
+
+Docker image api: 290 MB; khởi động ≈ 3 s; ≈ 206 MiB RAM dưới giới hạn 512 MiB trong thử nghiệm.
+
+### Chưa kiểm
+
+- Job `terraform` (`fmt`, `validate`, `tflint`, `trivy`, `terraform test`) và A5c cho `spring-vite-aws`: máy này không có Terraform, chỉ có kiểm unit cho `api_memory`/lệnh task; chờ CI.
+- Biến thể `spring-vue-expo-sentry` (Expo, Vue) mới chạy ở mức unit; chưa chạy thật. `update` dự án sinh bằng bản rc chưa thử ở job `upgrade`.
+- Eval A6, Windows, AWS thật, `0.12.0-rc.0`/`0.12.0` chưa phát hành.
+- **Review độc lập (`cc:independent-reviewer`) cho M2 và M4 chưa chạy**: cần chạy trước khi mở PR.
+
+### Điểm cần chú ý khi vận hành
+
+- Máy dev cần JDK 25 (`javac -version`); Maven tự tải qua `mvnw` lần đầu (cần mạng). `.env` không có biến mới; `DATABASE_URL_TEST` dùng cho profile `e2e`.
+- Windows: script gọi `sh ./mvnw`; dùng WSL/Git Bash. Git đổi CRLF của `mvnw.cmd` thành LF khi commit (cảnh báo khi thêm vào repo); chưa có `.gitattributes`.
+- Sửa phiên bản Java/Temurin: `cli/assets/stacks/versions.json` (pom, Dockerfile, CI đọc từ đó); riêng `scaffold-e2e.yml` còn `java-version: '25'` ghi tay, giữ cùng.
+- Người dùng `update` sẽ thấy `docs/runbook-deploy.md` đổi (đoạn Flyway) và `dependabot.yml` (nếu dùng) đổi thư mục theo từng app.
+
