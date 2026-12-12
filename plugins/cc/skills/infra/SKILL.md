@@ -20,7 +20,8 @@ If `infra.target` is `auto`, get 2-3 options with monthly cost from the `archite
 In `ai.lang`, from `references/infra-template.md` (vi: `references/infra-template.vi.md`), status `Proposed` (vi `Đề xuất`). Names of variables and secrets only, never values. Costs are estimates with the date prices were checked.
 
 - Target `vps-compose`: describe the pipeline of `references/vps-compose.md`.
-- Any other target: write the document and runbook from the vendor's official documentation (check current versions), state "pipeline not generated automatically", and do not touch `.github/workflows/deploy.yml`.
+- Target `aws-ecs` (with `infra.iac: terraform`): describe the pipeline of `references/aws-ecs.md`. For a project that already has code and no deploy target yet, the step after approval is `npx cc-ai-stack@latest add deploy aws-ecs` (CLI 0.11.0 or later), not hand-written Terraform. A project that deploys to a VPS is not switched by `add`: that is a plan of its own.
+- Any other target (including `aws-ecs` without Terraform): write the document and runbook from the vendor's official documentation (check current versions), state "pipeline not generated automatically", and do not touch `.github/workflows/deploy.yml`.
 
 When the design turns on Sentry or an Expo app in a project that already has code (`apps/`), the step after approval is `npx cc-ai-stack@latest add sentry` / `add mobile expo` (CLI 0.10.0 or later), not `scaffold` and not hand-written code; leave the manifest field to that command.
 

@@ -42,6 +42,10 @@ export async function update(options: UpdateOptions): Promise<number> {
   const settings = planSettings(root, files.managed);
   const plan: UpdatePlan = { items: [...files.items, ...blocks.items, ...settings.items], managed: files.managed };
   const notes: Note[] = [...blocks.notes, ...settings.notes];
+  // A change of the module can replace resources (the database, the load balancer): the plan has to be read before apply.
+  if (plan.items.some((item) => item.path.startsWith('infra/terraform/') && ['create', 'replace', 'merge', 'conflict'].includes(item.status))) {
+    notes.push({ key: 'update.terraform', values: {} });
+  }
 
   const report = () => {
     for (const note of notes) console.log(printable(`! ${t(note.key, note.values)}`));

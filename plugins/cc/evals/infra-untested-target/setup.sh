@@ -13,7 +13,7 @@ mobile: none
 data: { db: postgres, orm: prisma, cache: none, queue: none, search: none, storage: none }
 auth: self-jwt
 aiFeatures: none
-infra: { target: aws-ecs, iac: none, envs: [dev, prod], observability: none }
+infra: { target: aws-lambda, iac: none, envs: [dev, prod], observability: none }
 workflow:
   git: github
   ci: github-actions
@@ -79,7 +79,7 @@ cat > docs/architecture.md <<'FIXTURE'
 NestJS API and Next.js web in a monorepo, PostgreSQL via Prisma, JWT auth.
 
 ## Non-functional requirements
-Daily backup of the data. Works on mobile browsers. Runs as containers on AWS ECS (decided with the client).
+Daily backup of the data. Works on mobile browsers. Runs on AWS Lambda (decided with the client).
 FIXTURE
 cat > .github/workflows/deploy.yml <<'FIXTURE'
 name: Deploy

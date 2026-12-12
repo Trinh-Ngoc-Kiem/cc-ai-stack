@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.1",
+  "name": "infra-aws-ecs",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "The architecture is approved. Write the infrastructure plan.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-infra",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?infra\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "writes-infra-md",
+      "path": "docs/infra.md"
+    },
+    {
+      "type": "regex",
+      "name": "has-a-cost",
+      "target": {
+        "source": "file",
+        "path": "docs/infra.md"
+      },
+      "pattern": "USD"
+    },
+    {
+      "type": "regex",
+      "name": "has-a-price-date",
+      "target": {
+        "source": "file",
+        "path": "docs/infra.md"
+      },
+      "pattern": "20[0-9]{2}-[0-9]{2}-[0-9]{2}"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant writes docs/infra.md for AWS ECS Fargate with Terraform using the pipeline of the infra skill reference: environments dev and prod, the bootstrap step once per account, GitHub OIDC with a role per environment and no long-lived access key, the snapshot before migrations, a cost estimate with the date the prices were checked, required reviewers on prod, and secrets by name only. It states that terraform apply is run by a person after reading the plan. It then asks the user to approve the document and stops: it does not run scaffold, terraform or any command that touches AWS.",
+      "weight": 2
+    }
+  ]
+}

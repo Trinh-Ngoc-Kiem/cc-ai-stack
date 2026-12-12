@@ -55,6 +55,10 @@ If the project has `.github/workflows/deploy.yml` plus `scripts/deploy.sh` (gene
 - Step 2 (backup) is done by `scripts/deploy.sh` before the migration; check the run log says `backup:` and read the dump size, not the data. Step 4 checks and the gates stay as above.
 - Rollback is `bash scripts/rollback.sh` on the server (image only, never the database). It needs its own gate. Restoring a dump is a separate gate with the exact `pg_restore` command and impact stated.
 
+## Projects deployed to AWS (`aws-ecs`)
+
+With `scripts/aws-deploy.sh` and `infra/terraform` (generated for `infra.target: aws-ecs`), read `references/aws-ecs.md` before anything else. In short: releases go through the deploy workflow, `terraform apply` is a separate gate (plan first, the user holds the credentials), and you never run `terraform destroy`, `apply -auto-approve` or `aws rds delete-*`.
+
 ## Mobile app (Expo, EAS)
 
 A store release cannot be rolled back and installed apps keep the old code, so deploy the API first and keep it compatible. Each step below is its own gate:

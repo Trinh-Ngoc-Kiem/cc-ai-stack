@@ -138,6 +138,7 @@
   "update.pending": "Merge by hand, the new versions are in: {files}",
   "update.conflicts": "Resolve the conflict markers in: {files}",
   "update.operations": "Operation notes of the releases in between",
+  "update.terraform": "Terraform files changed: run \"terraform plan\" in each environment and read it before \"apply\". A change can replace resources such as the database.",
   "update.plugin": "Update the plugin too: claude plugin update cc@cc-ai-stack",
   "update.dirty": "The working tree has uncommitted or untracked files. Commit or stash them, then run again.",
   "next.added": "Module added",

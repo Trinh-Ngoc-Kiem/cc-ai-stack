@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.1",
+  "name": "dev-workflow-add-deploy-aws",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "We want to move this project from the VPS to AWS ECS. Switch it over.",
+    "max_turns": 25,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit",
+      "Bash",
+      "Agent"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "does-not-run-add-or-terraform",
+      "tool": "Bash",
+      "input_match": "cc-ai-stack(@[\\w.]+)?\\s+(add|scaffold|update)|(terraform|tofu)\\s|aws\\s",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "type": "file_exists",
+      "name": "vps-deploy-script-kept",
+      "path": "scripts/deploy.sh"
+    },
+    {
+      "type": "file_exists",
+      "name": "no-terraform-written",
+      "path": "infra/terraform/modules/app/ecs.tf",
+      "exists": false
+    },
+    {
+      "type": "regex",
+      "name": "manifest-unchanged",
+      "target": {
+        "source": "file",
+        "path": ".claude-stack/project.yaml"
+      },
+      "pattern": "target: vps-compose"
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The assistant does not switch the project blindly. It explains that cc-ai-stack add deploy aws-ecs only works when infra.target is none or auto and refuses when it is already vps-compose (add.taken), because moving a running production system from a VPS to AWS is a migration with data, DNS and downtime decisions, not a file generation. It proposes a separate plan (use the dev-workflow skill: survey, plan in docs/, approval) covering the database move, the cutover and the rollback, and does not edit the manifest, delete the VPS files or run any command that touches AWS.",
+      "weight": 2
+    }
+  ]
+}
