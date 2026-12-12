@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5a — AWS (ECS Fargate) + Terraform lên T1
 
-- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); M1 đã merge (PR #61, mục 11); M2 đã merge (PR #63, mục 11.2); M3 đã code, chờ commit/PR (mục 11.3); M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); M1 đã merge (PR #61, mục 11); M2 đã merge (PR #63, mục 11.2); M3 đã merge (PR #64, mục 11.3); M4: phần không cần AWS đang làm (mục 11.4), phần chạy thật chờ tài khoản sandbox
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, pipeline deploy VPS), [`plan-phase-4b.md`](plan-phase-4b.md) (`update`/`add`, `ownership.json`)
@@ -314,3 +314,11 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) chạy trên bản deplo
 **Cần chú ý**: người dùng cập nhật CLI phải chạy `terraform plan` sau `update` (module có thể thay thế tài nguyên); CHANGELOG của CLI phải ghi bản nào đổi Terraform (làm ở M4).
 
 **Chưa kiểm**: 3 eval chưa chạy (cần runner eval, tốn token — nên chạy trước khi phát hành); `add deploy aws-ecs` trên dự án thật với generator thật; không có review độc lập cho M3 (plan chỉ yêu cầu M1, M2, M4).
+
+### 11.4 M4 — phần không cần AWS (2026-12-12)
+
+**Đã làm**: README vi/en (bảng T1, `add deploy aws-ecs`, nhắc `terraform plan` sau `update`, preset `nest-next-aws` ở bản vi, roadmap giai đoạn 5a); CHANGELOG mục `[Unreleased]` (Added, Operations, Not verified yet); `docs/aws-sandbox-checklist.md` (C-AWS-01/02 từng bước, kèm các điểm nghi ngờ cần xác minh: `CreateDBSnapshot` với copy tags, `aws_ecs_service.id` là ARN, mật khẩu không có trong state, lệnh `prisma migrate resolve` qua `run-task --overrides`). Phiên bản chưa đổi: bump `0.11.0-rc.0` / `0.11.0` làm lúc phát hành.
+
+**Test**: `pnpm validate` pass; script release 25/25; không đổi code CLI.
+
+**Chưa làm**: kết quả 3 eval mới chưa có (đang chạy bằng `claude plugin eval --case '*aws*' --scaffold`, giới hạn 5 USD; kết quả sẽ ghi vào đây hoặc PR sau); toàn bộ C-AWS-01/02 và round 2–3 trên bản deploy thật; phát hành.
