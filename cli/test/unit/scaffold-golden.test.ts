@@ -22,7 +22,7 @@ const variants: [string, string, (m: Manifest) => void][] = [
   ['nest-next-pg', 'nest-next-pg', () => {}],
   ['nest-react-pg', 'nest-react-pg', () => {}],
   ['fastapi-next-pg', 'fastapi-next-pg', () => {}],
-  ['nest-next-pg without a deploy target', 'nest-next-pg', (m) => { m.infra.target = 'aws-ecs'; }],
+  ['nest-next-pg without a deploy target', 'nest-next-pg', (m) => { m.infra.target = 'aws-lambda'; }],
 ];
 
 describe('[C-PL-01] NestJS output is unchanged', () => {

@@ -38,20 +38,29 @@ const fill = (text: string, values: Record<string, string>): string =>
     return value;
   });
 
+/** Copies the files of one asset directory under "target", filling the placeholders. */
+function copyDirectory(source: string, target: string, values: Record<string, string>): void {
+  if (!existsSync(source)) return;
+  for (const path of listFiles(source)) {
+    const destination = join(target, toTargetPath(path));
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, fill(readFileSync(join(source, path), 'utf8'), values));
+  }
+}
+
+/** Writes the "env" directory of a pack into "directory", once for one environment. */
+export function applyEnvironment(staging: string, name: string, directory: string, values: Record<string, string>): void {
+  const pack = JSON.parse(readAsset(`stacks/${name}/pack.json`)) as Pack;
+  copyDirectory(fileURLToPath(assetUrl(`stacks/${name}/env`)), join(staging, pack.target, directory), values);
+}
+
 export function applyPack(staging: string, name: string, values: Record<string, string>): void {
   const pack = JSON.parse(readAsset(`stacks/${name}/pack.json`)) as Pack;
   const target = join(staging, pack.target);
 
   for (const path of pack.remove ?? []) rmSync(join(target, path), { recursive: true, force: true });
 
-  const source = fileURLToPath(assetUrl(`stacks/${name}/overlay`));
-  if (existsSync(source)) {
-    for (const path of listFiles(source)) {
-      const destination = join(target, toTargetPath(path));
-      mkdirSync(dirname(destination), { recursive: true });
-      writeFileSync(destination, fill(readFileSync(join(source, path), 'utf8'), values));
-    }
-  }
+  copyDirectory(fileURLToPath(assetUrl(`stacks/${name}/overlay`)), target, values);
 
   if (pack.package) {
     const file = join(target, 'package.json');

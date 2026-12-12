@@ -40,6 +40,7 @@ describe('detect', () => {
     [{ 'package.json': deps('@anthropic-ai/sdk') }, 'aiFeatures', 'claude'],
     [{ 'vercel.json': '{}' }, 'infra.target', 'vercel'],
     [{ 'infra/main.tf': '' }, 'infra.iac', 'terraform'],
+    [{ 'infra/main.tf': 'resource "aws_ecs_service" "api" {}' }, 'infra.target', 'aws-ecs'],
     [{ 'bitbucket-pipelines.yml': '' }, 'workflow.ci', 'bitbucket-pipelines'],
     [{ 'pytest.ini': '' }, 'workflow.unit', 'pytest'],
     [{ 'cypress.config.ts': '' }, 'workflow.e2e', 'cypress'],

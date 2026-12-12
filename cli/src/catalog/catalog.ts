@@ -263,7 +263,7 @@ export const QUESTIONS: Question[] = [
         'vps-compose': 'VPS + Docker Compose',
         coolify: 'Coolify',
         dokploy: 'Dokploy',
-        'aws-ecs': 'AWS ECS Fargate',
+        'aws-ecs': ['AWS ECS Fargate', 'AWS ECS Fargate', { implies: { 'infra.iac': 'terraform' } }],
         'aws-lambda': 'AWS Lambda',
         'aws-eks': 'AWS EKS',
         'gcp-cloud-run': 'Google Cloud Run',
@@ -279,7 +279,7 @@ export const QUESTIONS: Question[] = [
         fly: 'Fly.io',
         digitalocean: 'DigitalOcean',
       },
-      { t1: ['vps-compose'], t2: ['coolify', 'dokploy', 'aws-ecs', 'aws-lambda', 'aws-eks'] },
+      { t1: ['vps-compose', 'aws-ecs'], t2: ['coolify', 'dokploy', 'aws-lambda', 'aws-eks'] },
     ),
   },
   {
@@ -426,7 +426,7 @@ export const QUESTIONS: Question[] = [
     default: 'none',
     extra: ALL,
     options: options(IDS.iac, { terraform: 'Terraform / OpenTofu', pulumi: 'Pulumi', cdk: 'AWS CDK' }, {
-      t2: ['terraform'],
+      t1: ['terraform'],
     }),
   },
   {

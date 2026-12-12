@@ -53,6 +53,23 @@ describe('doctor', () => {
     expect((await run({ missing, manifest: manifest((m) => (m.infra.target = 'vercel')) })).ok).toBe(true);
   });
 
+  it('[C-DOC-01] warns, without failing, when the AWS tools are missing', async () => {
+    const aws = manifest((m) => { m.infra.target = 'aws-ecs'; m.infra.iac = 'terraform'; });
+    const report = await run({ missing: ['terraform version', 'tofu version', 'aws --version'], manifest: aws });
+    expect(report.ok).toBe(true);
+    expect(report.checks.filter((c) => !c.ok).map((c) => [c.name, c.required])).toEqual([['tofu', false], ['aws', false]]);
+    expect(report.checks.find((c) => c.name === 'tofu')!.hint).toContain('Terraform');
+  });
+
+  it('[C-DOC-01] accepts OpenTofu in place of Terraform and skips both for vps-compose', async () => {
+    const aws = manifest((m) => { m.infra.target = 'aws-ecs'; m.infra.iac = 'terraform'; });
+    expect((await run({ missing: ['terraform version'], manifest: aws })).checks.map((c) => c.name)).toContain('tofu');
+    expect((await run({ manifest: aws })).checks.map((c) => c.name)).toEqual(expect.arrayContaining(['terraform', 'aws']));
+    const names = (await run({ manifest: manifest() })).checks.map((c) => c.name);
+    expect(names).not.toContain('terraform');
+    expect(names).not.toContain('aws');
+  });
+
   it('requires gh login only for GitHub issue tracking', async () => {
     const missing = ['gh auth status'];
     expect((await run({ missing, manifest: manifest() })).ok).toBe(false);

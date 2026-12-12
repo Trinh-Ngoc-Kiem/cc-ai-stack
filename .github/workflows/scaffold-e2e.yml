@@ -108,6 +108,80 @@ jobs:
           path: ${{ runner.temp }}/scaffold.log
           if-no-files-found: ignore
 
+  # C-TF-01..07: the Terraform of an AWS project is checked with Terraform and OpenTofu, without an AWS account.
+  terraform:
+    name: terraform (${{ matrix.name }}, ${{ matrix.tool }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: nest-next-aws, preset: nest-next-aws, tool: terraform }
+          - { name: nest-next-aws, preset: nest-next-aws, tool: tofu }
+          # Not a preset: the Python backend and the Vite web app, with Sentry for the optional secret.
+          - { name: fastapi-vite-aws, preset: fastapi-next-pg, tool: terraform, web: react-vite, observability: sentry }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Keep in step with "uv", "terraform", "opentofu", "tflint" and "trivy" in cli/assets/stacks/versions.json.
+      - if: startsWith(matrix.preset, 'fastapi')
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.13'
+      - if: matrix.tool == 'terraform'
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: '1.17.3'
+          terraform_wrapper: false
+      - if: matrix.tool == 'tofu'
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: '1.13.11'
+          tofu_wrapper: false
+      - if: matrix.tool == 'terraform'
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: 'v0.66.0'
+      - if: matrix.tool == 'terraform'
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: 'v0.77.0'
+      - name: Build the CLI
+        run: pnpm install --frozen-lockfile && pnpm build
+      - name: Generate the project and check its Terraform
+        env:
+          PRESET: ${{ matrix.preset }}
+          TOOL: ${{ matrix.tool }}
+          OBSERVABILITY: ${{ matrix.observability }}
+          WEB: ${{ matrix.web }}
+        run: |
+          set -euo pipefail
+          cli="$PWD/cli/dist/index.js"
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          cd "$RUNNER_TEMP"
+          node "$cli" init app --preset "$PRESET" --yes --lang en
+          cd app
+          manifest=.claude-stack/project.yaml
+          # A preset that is not for AWS deploys to a VPS: switch it. nest-next-aws needs no change.
+          sed -i -e 's/^  target: vps-compose$/  target: aws-ecs/' -e 's/^  iac: none$/  iac: terraform/' "$manifest"
+          grep -q '^  target: aws-ecs$' "$manifest"
+          grep -q '^  iac: terraform$' "$manifest"
+          if [ -n "$OBSERVABILITY" ]; then
+            sed -i "s/observability: none/observability: $OBSERVABILITY/" "$manifest"
+            grep -q "observability: $OBSERVABILITY" "$manifest"
+          fi
+          if [ -n "$WEB" ]; then
+            sed -i "s/framework: nextjs/framework: $WEB/" "$manifest"
+            grep -q "framework: $WEB" "$manifest"
+          fi
+          node "$cli" scaffold
+          bash "$GITHUB_WORKSPACE/ci/terraform-check.sh" "$PWD" "$TOOL"
+
   # C-E2E-UPD and C-E2E-ADD: a project changed in place has to keep working like a fresh one.
   upgrade:
     name: upgrade (${{ matrix.name }})

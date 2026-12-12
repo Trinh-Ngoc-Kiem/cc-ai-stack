@@ -216,3 +216,20 @@ export const MOBILES: Record<string, MobilePack> = {
     }),
   },
 };
+
+/** What a deploy target adds to the project. A target missing from TARGETS has no tested pipeline. */
+export type DeployTarget = {
+  /** Set when the target works with one infrastructure-as-code tool only: any other value is unsupported. */
+  requiresIac?: string;
+  /** Applied after the local compose pack, in this order. */
+  packs: string[];
+  /** Added when the project runs its CI on GitHub Actions: the deploy workflow and its script. */
+  githubPacks: string[];
+  /** Files of this target that are written once per environment, from stacks/<pack>/env. */
+  envPack?: string;
+};
+
+export const TARGETS: Record<string, DeployTarget> = {
+  'vps-compose': { packs: ['deploy-vps-compose'], githubPacks: ['deploy-github-vps'] },
+  'aws-ecs': { requiresIac: 'terraform', packs: ['infra-aws-terraform'], githubPacks: [], envPack: 'infra-aws-terraform' },
+};

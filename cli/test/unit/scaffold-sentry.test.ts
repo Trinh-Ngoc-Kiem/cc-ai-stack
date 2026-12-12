@@ -93,7 +93,7 @@ describe.each(STACKS)('%s with %s', (name, web, apiPack, webPack, variable) => {
 describe('another target', () => {
   it('still gets the SDK', () => {
     const manifest = manifestFor('nest-next-pg', 'sentry');
-    manifest.infra.target = 'aws-ecs';
+    manifest.infra.target = 'aws-lambda';
     expect(planScaffold(manifest).packs).toContain('sentry-nestjs');
   });
 

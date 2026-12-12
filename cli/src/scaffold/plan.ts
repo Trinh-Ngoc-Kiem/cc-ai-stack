@@ -1,7 +1,7 @@
 // Decides, from the manifest alone, whether a tested stack pack covers the project and what will run.
 import { readAsset } from '../assets-dir';
 import type { Manifest } from '../manifest/schema';
-import { BACKENDS, MOBILES, WEBS, type Generator } from './stacks';
+import { BACKENDS, MOBILES, TARGETS, WEBS, type Generator } from './stacks';
 
 export type Step = { app: 'api' | 'web' | 'mobile'; command: string; args: string[] };
 
@@ -52,6 +52,9 @@ function corsValues(enabled: boolean): { ENV_CORS: string; API_COMPOSE_ENV: stri
   };
 }
 
+/** A YAML flow list of quoted words as a Terraform list. A value a backend forgot stays empty: its own placeholder reports it. */
+const hclList = (yaml: string | undefined): string => (yaml ?? '').replaceAll("'", '"');
+
 export function planScaffold(manifest: Manifest): Plan {
   const { layout, backend, frontend, data, workflow } = manifest;
   // An untested framework still gets the other fields checked, against NestJS and Next.js.
@@ -59,6 +62,7 @@ export function planScaffold(manifest: Manifest): Plan {
   const web = WEBS[frontend.framework] ?? WEBS.nextjs!;
   const mobile = MOBILES[manifest.mobile];
   const webMobile = manifest.type === 'web-mobile';
+  const target = TARGETS[manifest.infra.target];
   const required: [string, unknown, string[]][] = [
     ['type', manifest.type, ['fullstack', 'web-mobile']],
     ['layout.kind', layout.kind, ['monorepo']],
@@ -75,6 +79,8 @@ export function planScaffold(manifest: Manifest): Plan {
     ['workflow.e2e', workflow.e2e, ['playwright']],
     ['workflow.lint', workflow.lint, ['eslint-prettier']],
   ];
+  // A target tied to one IaC tool has no tested pipeline for another one.
+  if (target?.requiresIac) required.push(['infra.iac', manifest.infra.iac, [target.requiresIac]]);
   const unsupported = required
     .filter(([, value, allowed]) => !allowed.includes(String(value)))
     .map(([field, value, allowed]) => {
@@ -83,8 +89,7 @@ export function planScaffold(manifest: Manifest): Plan {
     });
 
   const github = workflow.git === 'github' && workflow.ci === 'github-actions';
-  // The deploy pipeline is only tested for one target; others keep the local compose file and the disabled deploy.yml.
-  const vps = manifest.infra.target === 'vps-compose';
+  // The deploy pipeline is only tested for the targets of TARGETS; others keep the local compose file and the disabled deploy.yml.
   const sentry = manifest.infra.observability === 'sentry';
   const optional: [string, string[]][] = [
     ['auth', [manifest.auth]],
@@ -95,8 +100,8 @@ export function planScaffold(manifest: Manifest): Plan {
     ['frontend.ui', frontend.ui.filter((id) => id !== 'tailwind' || frontend.framework !== 'nextjs')],
     ['frontend.state', frontend.state.filter((id) => id !== 'tanstack-query')],
     ['aiFeatures', [manifest.aiFeatures]],
-    ['infra.target (no deploy pipeline is generated)', vps ? [] : [manifest.infra.target]],
-    ['infra.iac', [manifest.infra.iac]],
+    ['infra.target (no deploy pipeline is generated)', target ? [] : [manifest.infra.target]],
+    ['infra.iac', target?.requiresIac ? [] : [manifest.infra.iac]],
     ['infra.observability', sentry ? [] : [manifest.infra.observability]],
     ['workflow.ci', github ? [] : [workflow.ci]],
     ['workflow.loadTest', [workflow.loadTest]],
@@ -129,6 +134,9 @@ export function planScaffold(manifest: Manifest): Plan {
       // Backend values may themselves name the pinned uv version.
       ...Object.fromEntries(Object.entries(api.values).map(([key, value]) => [key, value.replaceAll('__UV_VERSION__', pinned.uv!)])),
       UV_VERSION: pinned.uv!,
+      // The same commands as a Terraform list, for the ECS task definitions.
+      API_COMMAND_HCL: hclList(api.values.API_COMMAND),
+      MIGRATE_COMMAND_HCL: hclList(api.values.MIGRATE_COMMAND),
       WEB_PRETTIER_IGNORES: web.ignores?.prettier ?? '',
       WEB_DOCKER_IGNORES: web.ignores?.docker ?? '',
       EAS_CLI_VERSION: pinned['eas-cli']!,
@@ -153,9 +161,9 @@ export function planScaffold(manifest: Manifest): Plan {
       ...(mobile ? [mobile.pack] : []),
       'infra-vps-compose',
       ...(sentry ? [api.sentry.pack, web.sentry.pack, ...(mobile ? [mobile.sentry.pack] : [])] : []),
-      ...(vps ? ['deploy-vps-compose'] : []),
+      ...(target?.packs ?? []),
       ...(github ? ['ci-github'] : []),
-      ...(github && vps ? ['deploy-github-vps'] : []),
+      ...(github ? (target?.githubPacks ?? []) : []),
       ...(release ? [release.pack] : []),
     ],
   };

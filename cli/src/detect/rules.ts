@@ -158,6 +158,7 @@ export const RULES: Rule[] = [
   file('infra.target', 'railway', named('railway\\.(toml|json)')),
   file('infra.target', 'kubernetes', /(^|\/)(k8s|helm|charts)\//, { confidence: 'medium' }),
   file('infra.iac', 'terraform', /\.tf$/),
+  text('infra.target', 'aws-ecs', /\.tf$/, /resource\s{1,10}"aws_ecs_service"/, { confidence: 'medium' }),
   file('infra.iac', 'pulumi', named('Pulumi\\.ya?ml')),
   file('infra.iac', 'cdk', named('cdk\\.json')),
   dep('infra.observability', 'sentry', '@sentry/node', '@sentry/nextjs', '@sentry/react', '@sentry/vue', '@sentry/nuxt', '@sentry/nestjs', 'sentry-sdk'),
