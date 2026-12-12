@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5c — Go lên T1
 
-- **Trạng thái:** Đã triển khai 2026-12-12 trên branch `feat/phase-5c-m1-go-gin` (M1–M4 là các nhóm commit); version `0.13.0` đã nâng, **chưa phát hành** (chờ PR, CI xanh và workflow 4a). Chi tiết ở mục 11
+- **Trạng thái:** Đã triển khai 2026-12-12 trên branch `feat/phase-5c-m1-go-gin` (M1–M4 là các nhóm commit); PR #72 đã merge; **đã phát hành `0.13.0` 2026-12-12** qua workflow 4a ([run 48984638866](https://github.com/kiemtn-98/cc-ai-stack/actions/runs/48984638866)). Chi tiết ở mục 11
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, FastAPI), [`plan-phase-5a.md`](plan-phase-5a.md) (`TARGETS`, AWS), [`plan-phase-5b.md`](plan-phase-5b.md) (Spring Boot: khuôn gần nhất, các bài học ở mục 11 của nó)
@@ -324,12 +324,12 @@ Image api: **36,2 MB**, user `app` không root; chạy bằng `wget` của busyb
 
 ### Chưa kiểm
 
-- **Job `terraform` (fmt, validate, tflint, trivy, `tofu`) cho `gin-vite-aws`:** máy dev không có Terraform; chỉ A5c đã chạy. Cần CI xanh trước khi phát hành.
+- ~~Job `terraform` cho `gin-vite-aws`~~: đã xanh trên CI (PR #72).
 - Biến thể `gin-vite-sentry` và `gin-nuxt-expo-sentry` chưa chạy trọn `exercise-project.sh` (chưa chạy Expo `doctor`, `actionlint`, build Nuxt, Playwright) — chỉ phần api; CI sẽ chạy.
 - Job `upgrade` (C-UPD) với dự án Go sinh ra bằng bản rc; `update` chỉ kiểm bằng unit test.
 - Eval A6 (3 case mới đã viết, chưa chạy); Windows; AWS thật.
 - `adopt` round-trip chỉ kiểm qua `detect().manifest`, chưa chạy lệnh `adopt` trên dự án Go.
-- **Chưa phát hành:** chưa có `0.13.0-rc.0`/`0.13.0`, chưa mở PR, chưa tạo tag.
+- **Phát hành:** bỏ qua `0.13.0-rc.0`; dry run rồi bản thật `0.13.0` (`latest`, có provenance), tag `cli--v0.13.0` và `cc--v0.13.0`, GitHub Release. `scaffold-e2e` xanh trên PR #72 gồm `gin-*`, deploy `gin-next-pg`, `terraform (gin-vite-aws)`.
 
 ### Điểm cần chú ý khi vận hành
 
