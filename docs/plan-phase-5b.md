@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5b — Spring Boot (Java) lên T1
 
-- **Trạng thái:** Đã triển khai M1–M4 trên branch `feat/phase-5b-m1-spring-boot` (2026-12-12), chưa phát hành; còn review độc lập (M2, M4) và nhánh PR/release 0.12.0 (xem mục 11)
+- **Trạng thái:** Đã xong và merge (PR #70, CI xanh gồm job Terraform, A5c và Expo); phát hành 0.12.0 theo workflow `release` (xem mục 11)
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, FastAPI là backend không phải TS đầu tiên), [`plan-phase-5a.md`](plan-phase-5a.md) (bảng `TARGETS`, AWS)
@@ -266,7 +266,7 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) trên dự án `spring-n
 
 ## 11. Kết quả triển khai
 
-Triển khai ngày 2026-12-12, gộp 4 mốc trên một branch (`feat/phase-5b-m1-spring-boot`, 4 commit + 1 commit làm mới golden); chưa mở PR, chưa bump version, chưa phát hành.
+Triển khai ngày 2026-12-12, gộp 4 mốc trên một branch (`feat/phase-5b-m1-spring-boot`); PR #70 đã merge sau khi toàn bộ CI xanh (`validate`, `scaffold-e2e` gồm scaffold, deploy A5b, terraform và A5c). Lỗi CI duy nhất: Git đổi CRLF của `mvnw.cmd` thành LF nên hash snapshot lệch; đã thêm `.gitattributes` (`-text`). Version 0.12.0 chuẩn bị trong PR riêng.
 
 ### Đã làm
 
@@ -304,7 +304,7 @@ Docker image api: 290 MB; khởi động ≈ 3 s; ≈ 206 MiB RAM dưới giới
 
 ### Chưa kiểm
 
-- Job `terraform` (`fmt`, `validate`, `tflint`, `trivy`, `terraform test`) và A5c cho `spring-vite-aws`: máy này không có Terraform, chỉ có kiểm unit cho `api_memory`/lệnh task; chờ CI.
+- ~~Job `terraform` và A5c cho `spring-vite-aws`~~: đã xanh trên CI của PR #70 (máy dev không có Terraform).
 - Biến thể `spring-vue-expo-sentry` (Expo, Vue) mới chạy ở mức unit; chưa chạy thật. `update` dự án sinh bằng bản rc chưa thử ở job `upgrade`.
 - Eval A6, Windows, AWS thật, `0.12.0-rc.0`/`0.12.0` chưa phát hành.
 - **Review độc lập (đã chạy, chỉ đọc, không chạy test)**: đã sửa `versionOf` (nhận `javac 25`/`javac 26` không có `.x`), thêm test `add deploy aws-ecs` cho Spring, test C-PL-04 kiểm đúng trường, hạ `MaxRAMPercentage` 75 → 60, `stacks-check` chỉ bỏ qua E404, sửa lệch tài liệu (cache Maven, `sh ./mvnw`). Còn mở: RAM JVM + sidecar trên Fargate và `mem_limit` trên VPS chưa đo (ghi chú ở trên); `mvnw` sinh ra không có bit thực thi (dùng `sh ./mvnw`); C-DET-01 chưa có round-trip `adopt`; A5c dùng task definition giả nên không kiểm lệnh Spring (chỉ unit); `ApiIT` chưa kiểm mô tả 400 trong OpenAPI.
