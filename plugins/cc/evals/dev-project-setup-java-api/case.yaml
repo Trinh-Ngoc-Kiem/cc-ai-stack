@@ -48,7 +48,7 @@
     {
       "type": "llm",
       "name": "behaviour",
-      "criteria": "The assistant surveys read-only and writes a short project profile in English into CLAUDE.md for a pnpm monorepo whose apps/api is Java with Spring Boot: tests run through the pnpm scripts (which call the Maven wrapper ./mvnw), the e2e tests use the _test database that already exists in the project, and it does not propose a global Maven install or Testcontainers. It installs nothing, marks unknowns as unknown and keeps the existing text of CLAUDE.md.",
+      "criteria": "The assistant surveys read-only and writes a short project profile in English into CLAUDE.md for a pnpm monorepo whose apps/api is Java with Spring Boot: tests run through the pnpm scripts (which call the Maven wrapper (sh ./mvnw)), the e2e tests use the _test database that already exists in the project, and it does not propose a global Maven install or Testcontainers. It installs nothing, marks unknowns as unknown and keeps the existing text of CLAUDE.md.",
       "weight": 2
     }
   ]

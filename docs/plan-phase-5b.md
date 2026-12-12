@@ -130,7 +130,7 @@ apps/api/
 
 ### 3.4 Deploy
 
-- **VPS:** chỉ cần `MIGRATE_COMMAND`/`API_COMMAND`; `deploy.sh`, `backup.sh`, `rollback.sh` không đổi. JVM trong container: `-XX:MaxRAMPercentage=75` trong `JAVA_TOOL_OPTIONS` của Dockerfile. Runbook (vi/en) mục "Khi migration lỗi" thêm Flyway: trên PostgreSQL migration lỗi được rollback trong transaction nên không để lại bản ghi hỏng; sửa migration rồi deploy lại; `flyway repair` chỉ khi có bản ghi lỗi (kiểm hành vi thật ở M2 bằng migration hỏng trong A5b).
+- **VPS:** chỉ cần `MIGRATE_COMMAND`/`API_COMMAND`; `deploy.sh`, `backup.sh`, `rollback.sh` không đổi. JVM trong container: `-XX:MaxRAMPercentage=60` trong `JAVA_TOOL_OPTIONS` của Dockerfile (hạ từ 75 sau review: heap, metaspace và sidecar Service Connect chung 1024 MiB; chưa đo trên Fargate thật; VPS không đặt `mem_limit`, JVM lấy theo RAM cả máy). Runbook (vi/en) mục "Khi migration lỗi" thêm Flyway: trên PostgreSQL migration lỗi được rollback trong transaction nên không để lại bản ghi hỏng; sửa migration rồi deploy lại; `flyway repair` chỉ khi có bản ghi lỗi (kiểm hành vi thật ở M2 bằng migration hỏng trong A5b).
 - **AWS:** `API_COMMAND_HCL`/`MIGRATE_COMMAND_HCL` sinh tự động. `api_memory` mặc định cho Spring là 1024 (quyết định 10.6) qua placeholder trong `terraform.tfvars` (seed); chi phí dev tăng ≈ 4–5 USD/tháng, ghi vào `infra/references/aws-ecs.md`. Thời gian khởi động JVM trên 0,25 vCPU: kiểm `health_check_grace_period_seconds = 60` có đủ không ở A5c (chỉ thứ tự) — chưa kiểm được thật nếu chưa có sandbox AWS (như 5a).
 
 ### 3.5 Sentry, CORS, Expo
@@ -278,7 +278,7 @@ Triển khai ngày 2026-12-12, gộp 4 mốc trên một branch (`feat/phase-5b-
 ### Khác với plan
 
 - Package Java cố định `com.example.api` (đường dẫn file overlay không dùng được placeholder), không lấy từ tên dự án; C-PL-06 kiểm điều đó.
-- `actions/setup-java@v6` (tag chính, như `setup-node`), không ghim SHA: khác `setup-uv` vì action này có tag major. CI của dự án sinh ra không bật `cache: maven`, job `scaffold-e2e` cũng không cache (dự án sinh ở thư mục tạm, `cache-dependency-path` chưa tồn tại lúc setup).
+- `actions/setup-java@v6` (tag chính, như `setup-node`), không ghim SHA: khác `setup-uv` vì action này có tag major. CI của dự án sinh ra bật `cache: maven`; job `scaffold-e2e` của repo này không cache (dự án sinh ở thư mục tạm, `cache-dependency-path` chưa tồn tại lúc setup).
 - Jackson 3 vẫn ép số/bool thành chuỗi dù tắt `allow-coercion-of-scalars`; dùng `StrictStringDeserializer` trên `title` (C-API-03).
 - `/api/docs` chuyển hướng (302) tới `/api/swagger-ui/index.html`, vẫn nằm dưới `/api` nên qua proxy web được; trả 200 sau khi theo chuyển hướng.
 - Thêm `connectTimeout=3` cho JDBC, nếu không `/api/health` treo khi DB không trả lời (kiểm khi DB bị `pause`; `stop` thì 503 ngay).
@@ -291,7 +291,7 @@ Triển khai ngày 2026-12-12, gộp 4 mốc trên một branch (`feat/phase-5b-
 
 | Lớp | Kết quả |
 |---|---|
-| CLI (`cli/`, vitest) | **978/978 pass (100%)**; coverage 97,01% statements, 92,9% branches, 98,2% functions, 98,61% lines (giữ quanh 98/92); `tsc` và `eslint` sạch |
+| CLI (`cli/`, vitest) | **981/981 pass (100%)**; coverage 97,01% statements, 92,9% branches, 98,2% functions, 98,61% lines (giữ quanh 98/92); `tsc` và `eslint` sạch |
 | Java sinh ra, unit (`pnpm test`) | 33 test (38 với Sentry + CORS), 0 lỗi; JaCoCo 97,7% lines (ngưỡng 80) |
 | Java sinh ra, e2e (`pnpm test:e2e`) | 6 test pass (ApiIT 5, MigrateIT 1: DB trống, migration lỗi bị rollback, chạy lại không đổi gì; Hibernate `validate` bật) |
 | `scaffold-e2e` chạy tay (cùng `ci/exercise-project.sh`) | `spring-next-pg` và `spring-vite-sentry`: install, lint, typecheck, test, build, `test:e2e`, Playwright 3/3, `docker compose up --wait`, health qua web, Playwright lần hai trên stack compose; turbo lần hai `FULL TURBO` cho `build` và `test` |
@@ -307,7 +307,7 @@ Docker image api: 290 MB; khởi động ≈ 3 s; ≈ 206 MiB RAM dưới giới
 - Job `terraform` (`fmt`, `validate`, `tflint`, `trivy`, `terraform test`) và A5c cho `spring-vite-aws`: máy này không có Terraform, chỉ có kiểm unit cho `api_memory`/lệnh task; chờ CI.
 - Biến thể `spring-vue-expo-sentry` (Expo, Vue) mới chạy ở mức unit; chưa chạy thật. `update` dự án sinh bằng bản rc chưa thử ở job `upgrade`.
 - Eval A6, Windows, AWS thật, `0.12.0-rc.0`/`0.12.0` chưa phát hành.
-- **Review độc lập (`cc:independent-reviewer`) cho M2 và M4 chưa chạy**: cần chạy trước khi mở PR.
+- **Review độc lập (đã chạy, chỉ đọc, không chạy test)**: đã sửa `versionOf` (nhận `javac 25`/`javac 26` không có `.x`), thêm test `add deploy aws-ecs` cho Spring, test C-PL-04 kiểm đúng trường, hạ `MaxRAMPercentage` 75 → 60, `stacks-check` chỉ bỏ qua E404, sửa lệch tài liệu (cache Maven, `sh ./mvnw`). Còn mở: RAM JVM + sidecar trên Fargate và `mem_limit` trên VPS chưa đo (ghi chú ở trên); `mvnw` sinh ra không có bit thực thi (dùng `sh ./mvnw`); C-DET-01 chưa có round-trip `adopt`; A5c dùng task definition giả nên không kiểm lệnh Spring (chỉ unit); `ApiIT` chưa kiểm mô tả 400 trong OpenAPI.
 
 ### Điểm cần chú ý khi vận hành
 

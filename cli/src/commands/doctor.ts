@@ -17,7 +17,7 @@ export const execRunner: Runner = async (command, args) => {
   return { ok: result.exitCode === 0, output: String(result.stdout ?? '') };
 };
 
-export const versionOf = (output: string): string => output.match(/\d+\.\d+(\.\d+)?/)?.[0] ?? '';
+export const versionOf = (output: string): string => output.match(/\d+(?:\.\d+)*/)?.[0] ?? '';
 
 export const atLeast = (version: string, minimum: string): boolean =>
   version.localeCompare(minimum, 'en', { numeric: true }) >= 0;

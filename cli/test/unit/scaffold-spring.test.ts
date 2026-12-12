@@ -76,8 +76,9 @@ describe('Spring Boot scaffold plan', () => {
   it.each([
     ['gin', (m: Manifest) => { m.backend.framework = 'gin'; }],
     ['no ORM', (m: Manifest) => { m.data.orm = 'none'; }],
-  ])('[C-PL-04] refuses Java with %s', (_, mutate) => {
-    expect(planScaffold(preset(mutate)).unsupported.length).toBeGreaterThan(0);
+  ])('[C-PL-04] refuses Java with %s', (field, mutate) => {
+    const unsupported = planScaffold(preset(mutate)).unsupported;
+    expect(unsupported.join('\n')).toContain(field === 'gin' ? 'backend.framework = gin' : 'data.orm = none');
   });
 
   it('[C-PL-05] fails on a placeholder the backend does not provide and writes nothing', async () => {
@@ -276,7 +277,7 @@ describe('[C-DOC-01] doctor with a Spring Boot manifest', () => {
     expect(java).toMatchObject({ ok: false, required: true, hint: expect.stringContaining('older than 25') });
   });
 
-  it.each(['25.0.5.1', '26.0.1'])('accepts JDK %s', async (version) => {
+  it.each(['25', '25.0.5.1', '26', '26.0.1'])('accepts JDK %s', async (version) => {
     const { report, java } = await check({ ok: true, output: `javac ${version}` });
     expect(report.ok).toBe(true);
     expect(java).toMatchObject({ ok: true });

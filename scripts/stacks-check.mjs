@@ -19,9 +19,10 @@ for (const [name, pinned] of [...pins].sort()) {
   // Tools that are not npm packages (uv, terraform, java...) have to be checked by hand.
   let latest;
   try {
-    latest = execFileSync('npm', ['view', name, 'version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch {
-    continue;
+    latest = execFileSync('npm', ['view', name, 'version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch (error) {
+    if (String(error.stderr ?? '').includes('E404')) continue;
+    throw error;
   }
   if (latest !== pinned) console.log(`${name.padEnd(32)} ${pinned.padEnd(12)} latest ${latest}`);
 }

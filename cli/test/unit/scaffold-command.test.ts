@@ -74,8 +74,10 @@ describe('scaffold command', () => {
     uv = javac;
     await expect(scaffold({ dir, lang: 'en' })).rejects.toThrow('needs a JDK (not only a JRE) 25 or newer');
     expect(runScaffold).not.toHaveBeenCalled();
-    uv = { ok: true, output: 'javac 25.0.5.1' };
-    expect(await scaffold({ dir, lang: 'en' })).toBe(0);
+    for (const output of ['javac 25.0.5.1', 'javac 25']) {
+      uv = { ok: true, output };
+      expect(await scaffold({ dir, lang: 'en' })).toBe(0);
+    }
   });
 
   it('does not ask for a JDK when the project is not a Spring one', async () => {
