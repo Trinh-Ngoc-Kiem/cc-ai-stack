@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5a — AWS (ECS Fargate) + Terraform lên T1
 
-- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); M1 đã merge (PR #61, mục 11); M2 đã merge (PR #63, mục 11.2); M3 đã merge (PR #64, mục 11.3); M4: phần không cần AWS đang làm (mục 11.4), phần chạy thật chờ tài khoản sandbox
+- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); M1 đã merge (PR #61, mục 11); M2 đã merge (PR #63, mục 11.2); M3 đã merge (PR #64, mục 11.3); M4: phần không cần AWS đã merge (mục 11.4); phần chạy thật trên AWS **hoãn** (quyết định 2026-12-12: phát hành `0.11.0` với ghi chú "chưa test trên AWS thật"; làm tiếp khi có sandbox, theo `docs/aws-sandbox-checklist.md`, sửa lỗi ở `0.11.x`)
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, pipeline deploy VPS), [`plan-phase-4b.md`](plan-phase-4b.md) (`update`/`add`, `ownership.json`)
@@ -335,3 +335,10 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) chạy trên bản deplo
 **Phát hiện thật từ eval**: skill `infra` tự thêm vào `docs/infra.md` những thứ module không có (mật khẩu "do RDS quản lý", sao lưu sang vùng thứ hai, retention 14 ngày). Đã sửa `skills/infra/SKILL.md` và `references/aws-ecs.md`: chỉ mô tả đúng module (mật khẩu write-only trong Secrets Manager, backup 7 ngày, không copy vùng, không cảnh báo); phần ngoài đó là "tuỳ chọn" trong "Risks and open items". Sau sửa, bản trả lời đúng với module và còn nêu thêm một lỗ hổng thật: module không tạo `JWT_SECRET` (auth `self-jwt` chưa được scaffold sinh). Tiêu chí LLM của `infra-aws-ecs` được thu gọn vào đúng thứ judge thấy được (câu trả lời cuối); nội dung tài liệu (OIDC, bootstrap, snapshot, chi phí, ngày giá) kiểm bằng regex trên file.
 
 **Còn lại**: `infra-aws-ecs` chưa ổn định 100% (judge `haiku` dao động); xem xét `--runs 3` và judge mạnh hơn trước khi coi là cổng phát hành.
+
+### 11.5 Phát hành 0.11.0 (2026-12-12)
+
+- Quyết định của người dùng: phát hành `0.11.0` khi chưa chạy thật trên AWS; C-AWS-01/02 và round 2–3 trên bản deploy **hoãn**. Điều kiện làm tiếp: có tài khoản sandbox, người dùng tự chạy `terraform apply/destroy`, làm theo `docs/aws-sandbox-checklist.md`.
+- Cảnh báo "chưa chạy trên AWS thật" nằm ở CHANGELOG, README (en/vi) và `docs/runbook-deploy.md` sinh ra cho dự án.
+- Rủi ro còn mở khi dùng thật: xem danh sách "Chưa kiểm" ở 11.1–11.4 (quyền IAM `CreateDBSnapshot`, `id` của `aws_ecs_service`, `run-task` với network config của service, `ecs wait` thật).
+- Phiên bản: CLI, `create-cc-ai-stack` và plugin `cc` cùng `0.11.0`. Không có review độc lập riêng cho M4 vì chưa có thay đổi mới từ lần chạy thật.

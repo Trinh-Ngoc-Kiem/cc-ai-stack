@@ -74,7 +74,7 @@ Both need a clean git working tree, work on their own branch, merge your edits (
 where they overlap) and commit nothing. A file that cannot be merged is left as it is, and the new version is put in
 `.claude-stack/pending/` for you to merge. `update` leaves your code and `package.json` alone; `add sentry` and
 `add mobile expo` need a project built by `scaffold`, and only change what the module needs. From 0.10.0.
-`add deploy aws-ecs` (from 0.11.0) only works while `infra.target` is `none` or `auto`; a project that deploys to a VPS is not switched. After `update`, run `terraform plan` in each environment before `apply`: a change of the Terraform module can replace resources such as the database. `infra/terraform/envs/**` is yours and is never overwritten.
+The AWS target (0.11.0) has not run on a real AWS account yet: try it in a sandbox first (`docs/aws-sandbox-checklist.md`). `add deploy aws-ecs` (from 0.11.0) only works while `infra.target` is `none` or `auto`; a project that deploys to a VPS is not switched. After `update`, run `terraform plan` in each environment before `apply`: a change of the Terraform module can replace resources such as the database. `infra/terraform/envs/**` is yours and is never overwritten.
 
 ### Plugin only (skills without the CLI)
 

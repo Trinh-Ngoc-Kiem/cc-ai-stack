@@ -2,6 +2,8 @@
 
 Generated for `infra.target: aws-ecs` (ECS Fargate, RDS PostgreSQL, Terraform). The environments, secrets and approvals of this project are in `docs/infra.md`; the general parts of `docs/runbook.md` still apply.
 
+> **Not yet run on a real AWS account.** The Terraform and the scripts are checked without AWS (`validate`, `terraform test`, a fake `aws` CLI). Run the first `terraform apply` in a sandbox account and read every plan; report anything that fails.
+
 Two separate things, on purpose:
 
 - **Infrastructure** (`infra/terraform`): a person runs `terraform apply`, after reading the plan. CI never applies.

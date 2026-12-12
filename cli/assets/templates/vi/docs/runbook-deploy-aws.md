@@ -2,6 +2,8 @@
 
 Sinh cho `infra.target: aws-ecs` (ECS Fargate, RDS PostgreSQL, Terraform). Môi trường, secret và người duyệt của dự án nằm ở `docs/infra.md`; phần chung trong `docs/runbook.md` vẫn áp dụng.
 
+> **Chưa chạy trên tài khoản AWS thật.** Terraform và các script mới được kiểm tra không cần AWS (`validate`, `terraform test`, `aws` CLI giả). Hãy chạy `terraform apply` đầu tiên trên tài khoản sandbox và đọc kỹ từng plan; báo lại nếu có gì lỗi.
+
 Hai việc tách biệt, có chủ ý:
 
 - **Hạ tầng** (`infra/terraform`): người chạy `terraform apply` sau khi đọc plan. CI không bao giờ apply.
