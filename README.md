@@ -67,13 +67,14 @@ It needs a git repository with a clean working tree, commits on its own branch a
 ```bash
 npx cc-ai-stack@latest update --dry-run      # newer CI, deploy scripts and other managed files
 npx cc-ai-stack@latest add                   # list the modules
-npx cc-ai-stack@latest add sentry            # or: add mobile expo | add agent codex | add dependency-bot renovate
+npx cc-ai-stack@latest add sentry            # or: add mobile expo | add agent codex | add dependency-bot renovate | add deploy aws-ecs
 ```
 
 Both need a clean git working tree, work on their own branch, merge your edits (conflict markers and exit code `2`
 where they overlap) and commit nothing. A file that cannot be merged is left as it is, and the new version is put in
 `.claude-stack/pending/` for you to merge. `update` leaves your code and `package.json` alone; `add sentry` and
 `add mobile expo` need a project built by `scaffold`, and only change what the module needs. From 0.10.0.
+`add deploy aws-ecs` (from 0.11.0) only works while `infra.target` is `none` or `auto`; a project that deploys to a VPS is not switched. After `update`, run `terraform plan` in each environment before `apply`: a change of the Terraform module can replace resources such as the database. `infra/terraform/envs/**` is yours and is never overwritten.
 
 ### Plugin only (skills without the CLI)
 
@@ -193,8 +194,8 @@ Only T1 has a tested overlay today. The T2 reference docs are _(planned)_; T2 an
 
 | Tier | Meaning | Examples |
 |---|---|---|
-| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), GitHub Actions, Expo (React Native) next to the web app with a manual EAS build workflow, Sentry (API, web and mobile) |
-| **T2** (beta) | Reference docs for skills; overlay planned | Go, Spring Boot, Fastify/Hono, Drizzle, AWS, Terraform |
+| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), AWS ECS Fargate + RDS with Terraform (OIDC deploy workflow, snapshot before each migration, rollback script; verified without an AWS account, not yet on a real one), GitHub Actions, Expo (React Native) next to the web app with a manual EAS build workflow, Sentry (API, web and mobile) |
+| **T2** (beta) | Reference docs for skills; overlay planned | Go, Spring Boot, Fastify/Hono, Drizzle, AWS Lambda, Pulumi |
 | **T3** (AI-guided) | Selectable; scaffolded with the official generator | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 
 ## Repository layout
@@ -234,7 +235,8 @@ Testing strategy (unit → integration → nightly scaffold E2E → skill evals)
 - [ ] Phase 3b — FastAPI as a tested stack, Sentry wiring (done), first deploy to a real VPS (still open)
 - [x] Phase 3c — Expo as a tested stack (released in 0.8.0; no build has run on EAS yet)
 - [x] Phase 3d — Vue + Vite and Nuxt as tested stacks (from 0.9.0)
-- [ ] Next stacks, one phase each: AWS + Terraform, Spring Boot, Go
+- [ ] Phase 5a — AWS ECS Fargate + Terraform as a tested target (code done; first run on a real AWS account still open)
+- [ ] Next stacks, one phase each: Spring Boot, Go
 - [x] Phase 4a/4b — releases from GitHub Actions, `add`/`update`
 - [ ] Phase 6 — npm release `v1.0`, parallel agents
 

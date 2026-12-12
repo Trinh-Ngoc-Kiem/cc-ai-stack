@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+- CLI: AWS ECS Fargate with Terraform is a tested target (T1). `infra.target: aws-ecs` with `infra.iac: terraform` generates `infra/terraform` (a `bootstrap` for the state bucket and the GitHub OIDC provider, a `modules/app` with VPC, load balancer, ECS, RDS PostgreSQL, ECR, Secrets Manager and a deploy role per environment, and one `envs/<env>` directory per environment), tests of the module with a mock provider (`terraform test`, no AWS account), a deploy workflow that signs in with OIDC (no access key in GitHub), `scripts/aws-deploy.sh` (database snapshot, migration in a one-off task, services, health check) and `scripts/aws-rollback.sh`, a `terraform.yml` check workflow, and `docs/runbook-deploy.md`. New preset `nest-next-aws`.
+- CLI: `cc-ai-stack add deploy aws-ecs` adds it to a project whose `infra.target` is `none` or `auto`. `update` keeps `infra/terraform/modules`, `bootstrap` and `.tflint.hcl` up to date and never touches `infra/terraform/envs`.
+- CLI: `doctor` checks for `terraform` (or `tofu`) and `aws` when the target is `aws-ecs`; `detect` recognises an `aws_ecs_service` in `*.tf`.
+- `cc` plugin: `infra` and `dev-deploy` know the AWS pipeline (`terraform apply` is a gate of its own; the agent holds no AWS credentials); `infra-reviewer` has an AWS checklist; the guard hook asks before `terraform destroy`, `apply -auto-approve`, `aws rds delete-db-*` and similar; three new eval cases.
+
+### Operations
+- **Terraform changes**: a new CLI can change `infra/terraform/modules`. After `update`, run `terraform plan` in each environment and read it before `apply`: a change can replace resources, the database included. `update` prints a reminder.
+- First time on AWS: `docs/runbook-deploy.md` lists the order (bootstrap, `terraform apply` per environment, GitHub Environment variables, required reviewers on `prod`). Costs are about 45-55 USD a month for `dev`; `prod` with a NAT gateway costs more.
+- Non-dev environments refuse plain HTTP unless `allow_plain_http = true` or a `domain` is set; `prod` has deletion protection, a final snapshot and `prevent_destroy` on the database.
+
+### Not verified yet
+- Nothing here has run on a real AWS account: the Terraform is checked with `fmt`, `validate`, `tflint`, `trivy` and `terraform test` on Terraform and OpenTofu, and the deploy scripts against a fake `aws` CLI. In particular the IAM permissions of the deploy role (for example `CreateDBSnapshot` with copied tags) are unproven.
+
 ## 0.10.0
 
 Projects that already exist can now take later fixes and new parts.
