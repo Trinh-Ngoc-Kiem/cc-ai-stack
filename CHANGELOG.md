@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.12.0
+
 ### Added
 - CLI: Spring Boot (Java 25, Maven) is a tested backend (T1). `language: java` with `backend.framework: spring-boot` generates `apps/api` with Spring Data JPA / Hibernate, Flyway, JUnit and JaCoCo, springdoc at `/api/docs`, and the same `/api/health` and `/api/items` contract as the NestJS and FastAPI backends (invalid input answers 400 with the same body, a number or boolean title is refused). New preset `spring-next-pg`. It works with every web app, Expo, Sentry (`sentry-spring-boot-4`), `vps-compose` and `aws-ecs`; `add sentry`, `add mobile expo`, `add deploy aws-ecs` and `update` work on it.
 - Spring: `DATABASE_URL` keeps its `postgresql://user:password@host:port/db` form; the app turns it into the JDBC settings itself, so compose, Terraform and the deploy scripts are unchanged. Flyway runs only as its own step (`java -jar app.jar --spring.profiles.active=migrate`: the `migrate` service on a VPS, the one-off task on AWS), never when the production app starts; `pnpm dev` migrates on start. A failed migration is rolled back on PostgreSQL and needs no repair.
