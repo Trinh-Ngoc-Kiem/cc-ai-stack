@@ -39,7 +39,7 @@ Commands:
     --dry-run               Only show what would change
                             Exit code 2: some files have conflicts to resolve
   add [module] [id]       Add a part to an existing project; without a module, list them
-                            sentry | mobile expo | agent <id> | dependency-bot <renovate|dependabot>
+                            sentry | mobile expo | agent <id> | dependency-bot <renovate|dependabot> | deploy aws-ecs
     --dir <path>            Project directory (default: the current one)
     --yes, --dry-run, --no-branch   As for update
   remove [dir]            Undo what init or adopt added

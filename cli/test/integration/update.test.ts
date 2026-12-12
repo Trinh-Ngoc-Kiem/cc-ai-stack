@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { execa } from 'execa';
 import { describe, expect, it } from 'vitest';
 import { hashOf } from '../../src/fs/writer';
+import { MODULES } from '../../src/update/modules';
 import { tempDir } from '../unit/helpers';
 import { commit, git, gitEnv, has, managedOf, read } from '../unit/update-helpers';
 
@@ -58,5 +59,14 @@ describe('cc-ai-stack update of a project made by CLI 0.9.0', () => {
 
   it('is listed in the help', async () => {
     expect((await run(current, ['--help'], tempDir())).stdout).toContain('update [dir]');
+  });
+
+  it('lists every module of add in the help', async () => {
+    const help = (await run(current, ['--help'], tempDir())).stdout;
+    const line = help.split('\n').find((l) => l.includes('sentry |')) ?? '';
+    for (const [module, ids] of Object.entries(MODULES)) {
+      expect(line, module).toContain(module === 'mobile' ? 'mobile expo' : module);
+      for (const id of module === 'agent' || module === 'dependency-bot' ? [] : ids) expect(line, id).toContain(id);
+    }
   });
 });
