@@ -1,5 +1,6 @@
 {
   "@nestjs/cli": "12.0.15",
+  "alpine": "3.24",
   "create-expo-app": "5.0.0",
   "create-next-app": "16.5.1",
   "create-nuxt": "4.1.1",
@@ -7,6 +8,7 @@
   "create-vue": "3.24.0",
   "eas-cli": "28.2.0",
   "expo-template-default": "58.0.39",
+  "go": "1.27.5",
   "java": "25",
   "opentofu": "1.13.11",
   "pnpm": "12.23.0",

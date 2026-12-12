@@ -55,7 +55,7 @@ describe('catalog', () => {
     const dir = new URL('../../assets/presets/', import.meta.url);
     const names = readdirSync(dir).sort();
     expect(names).toEqual([
-      'fastapi-next-pg.yaml', 'nest-next-aws.yaml', 'nest-next-expo-pg.yaml', 'nest-next-pg.yaml', 'nest-nuxt-pg.yaml', 'nest-react-pg.yaml', 'nest-vue-pg.yaml', 'spring-next-pg.yaml',
+      'fastapi-next-pg.yaml', 'gin-next-pg.yaml', 'nest-next-aws.yaml', 'nest-next-expo-pg.yaml', 'nest-next-pg.yaml', 'nest-nuxt-pg.yaml', 'nest-react-pg.yaml', 'nest-vue-pg.yaml', 'spring-next-pg.yaml',
     ]);
     for (const name of names) {
       const result = parseManifest(parse(readFileSync(new URL(name, dir), 'utf8')));

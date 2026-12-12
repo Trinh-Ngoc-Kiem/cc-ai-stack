@@ -15,7 +15,11 @@ for (const entry of readdirSync(stacks, { withFileTypes: true }).filter((e) => e
 }
 collect(JSON.parse(readFileSync(join(stacks, 'monorepo-turbo/overlay/package.json'), 'utf8').replace(/__[A-Z_]+__/g, 'x')));
 
+// Pins that share their name with an unrelated npm package (npm has a "go" and a "java"): npm would report the wrong "latest".
+const NOT_NPM = new Set(['alpine', 'go', 'java', 'opentofu', 'temurin', 'terraform', 'tflint', 'trivy', 'uv']);
+
 for (const [name, pinned] of [...pins].sort()) {
+  if (NOT_NPM.has(name)) continue;
   // Tools that are not npm packages (uv, terraform, java...) have to be checked by hand.
   let latest;
   try {

@@ -130,7 +130,7 @@ export const QUESTIONS: Question[] = [
           'Python',
           { implies: { 'backend.framework': 'fastapi', 'data.orm': 'sqlalchemy', 'workflow.unit': 'pytest' } },
         ],
-        go: ['Go', 'Go', { implies: { 'data.orm': 'gorm', 'workflow.unit': 'go-test' } }],
+        go: ['Go', 'Go', { implies: { 'backend.framework': 'gin', 'data.orm': 'gorm', 'workflow.unit': 'go-test' } }],
         java: [
           'Java',
           'Java',
@@ -142,7 +142,7 @@ export const QUESTIONS: Question[] = [
         rust: ['Rust', 'Rust', { implies: { 'data.orm': 'none', 'workflow.unit': 'cargo-test' } }],
         ruby: ['Ruby', 'Ruby', { implies: { 'data.orm': 'none', 'workflow.unit': 'rspec' } }],
       },
-      { t1: ['typescript', 'python', 'java'] },
+      { t1: ['typescript', 'python', 'java', 'go'] },
     ),
   },
   {
@@ -172,7 +172,7 @@ export const QUESTIONS: Question[] = [
         rails: ['Ruby on Rails', 'Ruby on Rails', lang('ruby')],
         elysia: ['Elysia (Bun)', 'Elysia (Bun)', { ...lang('typescript'), implies: { 'workflow.unit': 'bun-test' } }],
       },
-      { t1: ['nestjs', 'fastapi', 'spring-boot'], t2: ['fastify', 'hono', 'express', 'gin', 'echo', 'chi'] },
+      { t1: ['nestjs', 'fastapi', 'spring-boot', 'gin'], t2: ['fastify', 'hono', 'express', 'echo', 'chi'] },
     ),
   },
   {
@@ -334,7 +334,7 @@ export const QUESTIONS: Question[] = [
         'ef-core': ['EF Core', 'EF Core', lang('csharp')],
         eloquent: ['Eloquent', 'Eloquent', lang('php')],
       },
-      { t1: ['prisma', 'sqlalchemy', 'hibernate'], t2: ['drizzle'] },
+      { t1: ['prisma', 'sqlalchemy', 'hibernate', 'gorm'], t2: ['drizzle'] },
     ),
   },
   {
@@ -539,7 +539,7 @@ export const QUESTIONS: Question[] = [
         rspec: ['RSpec', 'RSpec', lang('ruby')],
         'bun-test': ['bun test', 'bun test', lang('typescript')],
       },
-      { t1: ['jest', 'vitest', 'pytest', 'junit'] },
+      { t1: ['jest', 'vitest', 'pytest', 'junit', 'go-test'] },
     ),
   },
   {

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { detectLang, translate } from '../i18n/i18n';
-import { atLeast, execRunner, JDK_HINT, UV_HINT, versionOf } from './doctor';
+import { atLeast, execRunner, GO_HINT, JDK_HINT, UV_HINT, versionOf } from './doctor';
 import { loadManifest, MANIFEST_PATH } from '../manifest/io';
 import { nodeSatisfies, planScaffold, versions } from '../scaffold/plan';
 import { runScaffold } from '../scaffold/run';
@@ -47,6 +47,14 @@ export async function scaffold(options: { dir?: string; dryRun?: boolean; lang?:
     const minimum = versions().java!;
     if (!javac.ok || !atLeast(versionOf(javac.output), minimum)) {
       throw new Error(t('scaffold.java', { version: minimum, url: JDK_HINT }));
+    }
+  }
+  // "go mod tidy" runs after the packs are written, and go.mod names this version.
+  if (manifest.backend.framework === 'gin') {
+    const go = await execRunner('go', ['version']);
+    const minimum = versions().go!;
+    if (!go.ok || !atLeast(versionOf(go.output), minimum)) {
+      throw new Error(t('scaffold.go', { version: minimum, url: GO_HINT }));
     }
   }
   const result = await runScaffold(root, manifest);

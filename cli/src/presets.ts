@@ -3,7 +3,7 @@ import { readAsset } from './assets-dir';
 import type { Lang } from './catalog/catalog';
 import { parseManifest, type Manifest } from './manifest/schema';
 
-export const PRESETS = ['nest-next-pg', 'nest-react-pg', 'nest-vue-pg', 'nest-nuxt-pg', 'fastapi-next-pg', 'spring-next-pg', 'nest-next-expo-pg', 'nest-next-aws'] as const;
+export const PRESETS = ['nest-next-pg', 'nest-react-pg', 'nest-vue-pg', 'nest-nuxt-pg', 'fastapi-next-pg', 'spring-next-pg', 'gin-next-pg', 'nest-next-expo-pg', 'nest-next-aws'] as const;
 
 export function loadPreset(preset: string, values: { name: string; lang: Lang }): Manifest {
   if (!(PRESETS as readonly string[]).includes(preset)) {

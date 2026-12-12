@@ -20,7 +20,7 @@ const HELP = `Usage: cc-ai-stack <command> [options]
 Commands:
   init [dir]              Set up a project by answering questions
     --preset <name>         nest-next-pg | nest-react-pg | nest-vue-pg | nest-nuxt-pg
-                            | fastapi-next-pg | spring-next-pg
+                            | fastapi-next-pg | spring-next-pg | gin-next-pg
                             | nest-next-expo-pg | nest-next-aws
     --config <file>         Use an existing project.yaml
     --yes                   Do not ask anything

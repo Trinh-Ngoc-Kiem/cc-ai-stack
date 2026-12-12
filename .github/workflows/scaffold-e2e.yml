@@ -55,6 +55,10 @@ jobs:
           - { name: fastapi-nuxt-sentry, preset: fastapi-next-pg, observability: sentry, web: nuxt }
           # Vue next to Expo: CORS and Sentry in all three apps.
           - { name: fastapi-vue-expo-sentry, preset: fastapi-next-pg, observability: sentry, web: vue-vite, mobile: expo }
+          - { name: gin-next-pg, preset: gin-next-pg }
+          # Not presets: Sentry in the Go api and the Vite web app, then CORS, Expo and Sentry next to Nuxt.
+          - { name: gin-vite-sentry, preset: gin-next-pg, observability: sentry, web: react-vite }
+          - { name: gin-nuxt-expo-sentry, preset: gin-next-pg, observability: sentry, web: nuxt, mobile: expo }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -72,6 +76,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # Keep in step with "go" in cli/assets/stacks/versions.json. No cache: the project is generated in a temporary directory.
+      - if: startsWith(matrix.preset, 'gin')
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
       - name: Build the CLI
         run: pnpm install --frozen-lockfile && pnpm build
       - name: Generate and exercise the project
@@ -133,6 +142,8 @@ jobs:
           - { name: fastapi-vite-aws, preset: fastapi-next-pg, tool: terraform, web: react-vite, observability: sentry }
           # Not a preset: the Java backend (1024 MiB for the api task) and the Vite web app.
           - { name: spring-vite-aws, preset: spring-next-pg, tool: terraform, web: react-vite }
+          # Not a preset: the Go backend (512 MiB for the api task) and the Vite web app.
+          - { name: gin-vite-aws, preset: gin-next-pg, tool: terraform, web: react-vite }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -150,6 +161,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # Keep in step with "go" in cli/assets/stacks/versions.json. No cache: the project is generated in a temporary directory.
+      - if: startsWith(matrix.preset, 'gin')
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
       - if: matrix.tool == 'terraform'
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
@@ -201,7 +217,7 @@ jobs:
           bash "$GITHUB_WORKSPACE/ci/terraform-check.sh" "$PWD" "$TOOL"
       # A5c: the deploy and rollback scripts of the project against a fake aws CLI. Once is enough: the scripts do not depend on the tool.
       - name: Deploy scripts against a fake aws CLI
-        if: (matrix.name == 'nest-next-aws' || matrix.name == 'spring-vite-aws') && matrix.tool == 'terraform'
+        if: (matrix.name == 'nest-next-aws' || matrix.name == 'spring-vite-aws' || matrix.name == 'gin-vite-aws') && matrix.tool == 'terraform'
         run: bash ci/aws-deploy-e2e.sh "$RUNNER_TEMP/app"
 
   # C-E2E-UPD and C-E2E-ADD: a project changed in place has to keep working like a fresh one.
@@ -275,7 +291,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [nest-next-pg, nest-nuxt-pg, fastapi-next-pg, spring-next-pg]
+        preset: [nest-next-pg, nest-nuxt-pg, fastapi-next-pg, spring-next-pg, gin-next-pg]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -293,6 +309,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # Keep in step with "go" in cli/assets/stacks/versions.json. No cache: the project is generated in a temporary directory.
+      - if: startsWith(matrix.preset, 'gin')
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
       - name: Build the CLI
         run: pnpm install --frozen-lockfile && pnpm build
       - name: Generate the project

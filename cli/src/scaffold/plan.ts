@@ -22,6 +22,14 @@ export type Plan = {
 
 export const versions = (): Record<string, string> => JSON.parse(readAsset('stacks/versions.json'));
 
+/** Every pinned tool as a placeholder: "uv" is UV_VERSION, "eas-cli" is EAS_CLI_VERSION. Scoped npm packages have none. */
+export const versionValues = (pinned: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(pinned)
+      .filter(([name]) => /^[a-z][a-z0-9-]*$/.test(name))
+      .map(([name, version]) => [`${name.toUpperCase().replaceAll('-', '_')}_VERSION`, version]),
+  );
+
 /** The NestJS schematics have the narrowest range: ^22.22.3 || ^24.15.0 || >=26. */
 export function nodeSatisfies(version: string): boolean {
   const [major = 0, minor = 0, patch = 0] = version.split('.').map(Number);
@@ -114,6 +122,7 @@ export function planScaffold(manifest: Manifest): Plan {
   });
 
   const pinned = versions();
+  const versionNumbers = versionValues(pinned);
   const sentryWiring = sentryValues(sentry, web.sentry.dsnVariable);
   const cors = corsValues(Boolean(mobile));
   const npx = (app: Step['app'], { name, args }: Generator): Step => ({
@@ -131,19 +140,16 @@ export function planScaffold(manifest: Manifest): Plan {
     steps: [...api.generators.map((g) => npx('api', g)), npx('web', web.generator), ...(mobile ? [npx('mobile', mobile.generator)] : [])],
     postSteps: api.postSteps.map((step) => ({ app: 'api', ...step })),
     values: {
-      // Backend values may themselves name the pinned uv or Java version.
+      // Backend values may themselves name a pinned version (uv, Java, Go).
       ...Object.fromEntries(
-        Object.entries(api.values).map(([key, value]) => [key, value.replaceAll('__UV_VERSION__', pinned.uv!).replaceAll('__JAVA_VERSION__', pinned.java!)]),
+        Object.entries(api.values).map(([key, value]) => [key, value.replace(/__([A-Z][A-Z_]*_VERSION)__/g, (whole, name: string) => versionNumbers[name] ?? whole)]),
       ),
-      UV_VERSION: pinned.uv!,
-      JAVA_VERSION: pinned.java!,
-      TEMURIN_VERSION: pinned.temurin!,
+      ...versionNumbers,
       // The same commands as a Terraform list, for the ECS task definitions.
       API_COMMAND_HCL: hclList(api.values.API_COMMAND),
       MIGRATE_COMMAND_HCL: hclList(api.values.MIGRATE_COMMAND),
       WEB_PRETTIER_IGNORES: web.ignores?.prettier ?? '',
       WEB_DOCKER_IGNORES: web.ignores?.docker ?? '',
-      EAS_CLI_VERSION: pinned['eas-cli']!,
       TEST_RUNNER: api.testRunner,
       WEB_CONTAINER_PORT: web.port,
       ...sentryWiring,

@@ -169,6 +169,38 @@ export const BACKENDS: Record<string, BackendPack> = {
       ].join('\n'),
     },
   },
+  gin: {
+    language: 'go',
+    orm: 'gorm',
+    unit: 'go-test',
+    // There is no official generator: the overlays write every file of apps/api.
+    generators: [],
+    testRunner: 'go test',
+    // Writes go.sum, and the entries of the Sentry packages when they were added.
+    postSteps: [{ command: 'go', args: ['-C', 'api', 'mod', 'tidy'] }],
+    packs: ['go-gin', 'pg-gorm-goose'],
+    cors: 'cors-gin',
+    sentry: {
+      pack: 'sentry-gin',
+      values: { API_SENTRY_DEPENDENCY: '\n\tgithub.com/getsentry/sentry-go v0.50.1\n\tgithub.com/getsentry/sentry-go/gin v0.50.1' },
+    },
+    values: {
+      API_SENTRY_DEPENDENCY: '',
+      API_MEMORY: '512',
+      // goose runs as its own step ("api migrate"), never when the server starts.
+      MIGRATE_COMMAND: "['/app/api', 'migrate']",
+      API_COMMAND: "['/app/api', 'serve']",
+      PRETTIER_IGNORES: '\napps/api',
+      DOCKER_IGNORES: '\n**/bin\n**/coverage.out\n**/coverage.filtered.out',
+      CI_BACKEND_SETUP: [
+        '',
+        '      - uses: actions/setup-go@v6',
+        '        with:',
+        '          go-version-file: apps/api/go.mod',
+        '          cache-dependency-path: apps/api/go.sum',
+      ].join('\n'),
+    },
+  },
 };
 
 export const WEBS: Record<string, WebPack> = {
