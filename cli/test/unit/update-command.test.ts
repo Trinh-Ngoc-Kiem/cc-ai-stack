@@ -433,6 +433,28 @@ describe('cc-ai-stack update of an adopted project', () => {
   });
 });
 
+describe('cc-ai-stack update on a Go project', () => {
+  const MODULE = 'apps/api/go.mod';
+  const HANDLER = 'apps/api/internal/items/handler.go';
+  const DOCKERFILE = 'apps/api/Dockerfile';
+
+  it('[C-UPD-01] leaves go.mod and the code the user changed alone and brings the Dockerfile up to date', async () => {
+    const root = await project({ manifest: loadPreset('gin-next-pg', { name: 'demo', lang: 'en' }) });
+    const latest = read(root, DOCKERFILE);
+    asOlder(root, DOCKERFILE, (c) => `${c}# old line\n`);
+    const module = `${read(root, MODULE)}// mine\n`;
+    const handler = `${read(root, HANDLER)}// mine\n`;
+    write(root, MODULE, module);
+    write(root, HANDLER, handler);
+    commit(root);
+
+    expect(await run(root)).toBe(0);
+    expect(read(root, DOCKERFILE)).toBe(latest);
+    expect(read(root, MODULE)).toBe(module);
+    expect(read(root, HANDLER)).toBe(handler);
+  });
+});
+
 describe('cc-ai-stack update on a Spring Boot project', () => {
   const POM = 'apps/api/pom.xml';
   const CONTROLLER = 'apps/api/src/main/java/com/example/api/items/ItemController.java';

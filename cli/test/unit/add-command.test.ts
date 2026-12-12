@@ -60,7 +60,7 @@ async function expectScaffolded(root: string, manifest: Manifest): Promise<void>
 }
 
 describe('cc-ai-stack add sentry', () => {
-  it.each(['nest-next-pg', 'nest-react-pg', 'nest-vue-pg', 'nest-nuxt-pg', 'fastapi-next-pg', 'spring-next-pg', 'nest-next-expo-pg'])(
+  it.each(['nest-next-pg', 'nest-react-pg', 'nest-vue-pg', 'nest-nuxt-pg', 'fastapi-next-pg', 'spring-next-pg', 'gin-next-pg', 'nest-next-expo-pg'])(
     '[C-ADD-01] gives %s the files of a scaffold with Sentry',
     async (name) => {
       const root = await project({ manifest: preset(name) });
@@ -71,6 +71,7 @@ describe('cc-ai-stack add sentry', () => {
       expect(text()).toContain('pnpm install');
       expect(text()).toContain('SENTRY_DSN');
       if (name.startsWith('fastapi')) expect(text()).toContain('uv lock --directory api');
+      if (name.startsWith('gin')) expect(text()).toContain('go -C api mod tidy');
     },
   );
 
@@ -265,6 +266,8 @@ describe('cc-ai-stack add mobile expo', () => {
     ['fastapi-next-pg', false],
     ['spring-next-pg', false],
     ['spring-next-pg', true],
+    ['gin-next-pg', false],
+    ['gin-next-pg', true],
     ['nest-vue-pg', true],
   ])('[C-ADD-04] gives %s (Sentry: %s) the files of a scaffold with Expo', async (name, sentry) => {
     const observe = (m: Manifest) => void (m.infra.observability = sentry ? 'sentry' : 'none');

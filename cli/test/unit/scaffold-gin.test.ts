@@ -189,8 +189,8 @@ describe('Gin generated project', () => {
 });
 
 describe('[C-DEP-03] the runbook explains goose only for Gin', () => {
-  it.each([['vps-compose', 'none'], ['aws-ecs', 'terraform']])('has the goose paragraph on %s, and not in a Spring project', async (target, iac) => {
-    const setup = (m: Manifest) => { m.infra.target = target; m.infra.iac = iac as Manifest['infra']['iac']; };
+  it.each([['vps-compose', 'none'], ['aws-ecs', 'terraform']] as [Manifest['infra']['target'], Manifest['infra']['iac']][])('has the goose paragraph on %s, and not in a Spring project', async (target, iac) => {
+    const setup = (m: Manifest) => { m.infra.target = target; m.infra.iac = iac; };
     const { root } = await scaffolded(setup);
     const runbook = read(root, 'docs/runbook-deploy.md');
     expect(runbook).toMatch(/^- goose \(Gin\):.*NO TRANSACTION/m);
@@ -336,5 +336,12 @@ describe('[C-DET-01] detect on a generated Gin project', () => {
       expect(fields[field]!.evidence.join(), field).toContain('apps/api/');
     }
     expect(fields.language!.value).toBe('go');
+  });
+
+  it('adopt would write a manifest that names the same Go stack', async () => {
+    const { root } = await scaffolded();
+    const { manifest, apps } = detect(diskRepo(root), { name: 'demo', lang: 'en' });
+    expect([manifest.language, manifest.backend.framework, manifest.data.orm, manifest.data.db]).toEqual(['go', 'gin', 'gorm', 'postgres']);
+    expect(apps.find((app) => app.path === 'apps/api')).toMatchObject({ language: 'go', frameworks: ['gin'] });
   });
 });

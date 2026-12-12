@@ -55,6 +55,7 @@ describe('dependency bot files', () => {
   it.each([
     ['java', ['npm /', 'maven /apps/api', 'github-actions /']],
     ['python', ['npm /', 'uv /apps/api', 'github-actions /']],
+    ['go', ['npm /', 'gomod /apps/api', 'github-actions /']],
     ['typescript', ['npm /', 'github-actions /']],
   ])('[C-BOT-01] dependabot for a %s monorepo', (language, expected) => {
     const config = parse(dependabotConfig(manifest({ ci: 'github-actions' }, language))!);
