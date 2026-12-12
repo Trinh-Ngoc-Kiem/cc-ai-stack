@@ -10,6 +10,8 @@ export type Check = { name: string; ok: boolean; required: boolean; detail: stri
 
 export const MIN_NODE = '20.12.0';
 
+export const GO_HINT = 'https://go.dev/doc/install';
+
 export const UV_HINT = 'https://docs.astral.sh/uv/getting-started/installation/';
 
 export const execRunner: Runner = async (command, args) => {
@@ -89,6 +91,14 @@ export async function runDoctor(options: {
         ? { ...uv, ok: false, required: false, hint: `uv ${uv.detail} is older than ${minimum}: uv self update` }
         : uv,
     );
+  }
+
+  // go.mod names this version, and "go mod tidy" runs while scaffolding.
+  if (manifest?.backend.framework === 'gin') {
+    const minimum = versions().go!;
+    const go = await probe('go', 'go version', true, `Go ${minimum}+: ${GO_HINT}`);
+    const current = go.ok && atLeast(go.detail, minimum);
+    checks.push(go.ok && !current ? { ...go, ok: false, hint: `Go ${go.detail} is older than ${minimum}: ${GO_HINT}` } : go);
   }
 
   // Maven comes with the project (the wrapper downloads it); the JDK has to be installed. A JRE has no javac.

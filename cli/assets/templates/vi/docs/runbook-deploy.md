@@ -41,7 +41,8 @@ Deploy dừng trước khi container mới được chạy, nên bản cũ vẫn
   Nếu lỗi ở ngay lần deploy đầu tiên thì chưa có `.deploy/env`: chạy `export IMAGE_PREFIX=ghcr.io/<owner>/<repo> IMAGE_TAG=<tag>` trước và bỏ `. .deploy/env;`.
 - Alembic (FastAPI): migration chạy trong một transaction nên được hoàn tác. Sửa rồi deploy lại. Ngoại lệ là câu lệnh không chạy được trong transaction (ví dụ `CREATE INDEX CONCURRENTLY`): phải kiểm bằng tay.
 - Flyway (Spring Boot): trên PostgreSQL migration chạy trong transaction nên được hoàn tác và không ghi nhận gì, không cần `repair`. Sửa file rồi deploy lại. Ngoại lệ là câu lệnh không chạy được trong transaction (như `CREATE INDEX CONCURRENTLY`): kiểm tra tay. Không sửa migration đã áp dụng (checksum lệch và các lần deploy sau bị từ chối): thêm file `V<n>__ten.sql` mới.
-
+{{#if goose}}- goose (Gin): trên PostgreSQL mỗi migration chạy trong transaction nên được hoàn tác và không ghi nhận gì vào `goose_db_version`, không cần sửa bảng đó. Sửa file rồi deploy lại. Câu lệnh không chạy được trong transaction (như `CREATE INDEX CONCURRENTLY`) cần `-- +goose NO TRANSACTION` và là ngoại lệ: kiểm tra tay. goose không so nội dung migration đã áp dụng nên không được sửa nó: thêm file `<số>_ten.sql` mới (số kế tiếp, năm chữ số). Migration chỉ đi tới, không có `Down`.
+{{/if}}
 ## Backup và khôi phục
 
 - Mỗi lần deploy tạo `backups/<timestamp>.dump` (giữ `BACKUP_KEEP` bản gần nhất) và kiểm tra bản dump đọc được. Chạy `bash scripts/backup.sh` bất cứ lúc nào. Đặt `BACKUP_REMOTE` trong `.env` để chép dump ra ngoài server, và hẹn giờ `backup.sh` bằng cron.

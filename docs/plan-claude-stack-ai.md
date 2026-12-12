@@ -399,7 +399,7 @@ Plan chi tiết: [`plan-phase-4b.md`](plan-phase-4b.md) (đã duyệt 2026-12-11
 Mỗi stack một plan riêng, theo thứ tự ưu tiên, dùng bảng pack làm ở 3b; mỗi stack mới phải `update`/`add` được như 4b.
 - 5a — AWS (ECS Fargate) + Terraform (kèm Terraform skeleton chuyển từ giai đoạn 3). Plan chi tiết: [`plan-phase-5a.md`](plan-phase-5a.md) (đã duyệt 2026-12-12 theo đề xuất, ≈7,5 ngày).
 - 5b — Spring Boot (Java, Maven, JPA + Flyway). Plan chi tiết: [`plan-phase-5b.md`](plan-phase-5b.md) (đã duyệt 2026-12-12 theo đề xuất, ≈6,5 ngày).
-- 5c — Go.
+- 5c — Go (Gin, GORM + goose). Plan chi tiết: [`plan-phase-5c.md`](plan-phase-5c.md) (đã duyệt 2026-12-12 theo đề xuất, ≈5,5 ngày). Đã triển khai 2026-12-12 (chưa phát hành `0.13.0`, còn CI Terraform).
 
 ### Giai đoạn 6 — Mở rộng (khi cần)
 - Statusline hiện bước hiện tại + model gợi ý.

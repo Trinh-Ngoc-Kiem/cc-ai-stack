@@ -1,0 +1,17 @@
+{
+  "target": "apps/api",
+  "package": {
+    "name": "api",
+    "private": true,
+    "scripts": {
+      "dev": "go run . migrate && go run . serve",
+      "start:prod": "./bin/api serve",
+      "lint": "test -z \"$(gofmt -l .)\" && go tool staticcheck -tags e2e ./...",
+      "format": "gofmt -w .",
+      "typecheck": "go vet ./... && go vet -tags e2e ./...",
+      "test": "go test -coverprofile=coverage.out ./... && sh scripts/coverage.sh",
+      "test:e2e": "go test -tags e2e -count=1 -p 1 ./...",
+      "build": "go build -trimpath -o bin/api ."
+    }
+  }
+}

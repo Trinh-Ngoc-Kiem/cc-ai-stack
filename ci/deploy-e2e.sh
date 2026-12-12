@@ -77,8 +77,8 @@ running_tag() { ssh_vps "cd $DEPLOY_PATH && docker inspect --format '{{index .Co
 
 # One value from the production database.
 sql() { ssh_vps "cd $DEPLOY_PATH && docker compose -f docker-compose.prod.yml exec -T db psql -U app -d app -tAc '$1'"; }
-# The newest applied migration; the table differs per backend (Alembic, Flyway or Prisma).
-# Alembic and Flyway run a migration in one transaction on PostgreSQL, so a failed one leaves nothing behind.
+# The newest applied migration; the table differs per backend (Alembic, Flyway, goose or Prisma).
+# Alembic, Flyway and goose run a migration in one transaction on PostgreSQL, so a failed one leaves nothing behind.
 transactional=false
 if [ -f apps/api/alembic.ini ]; then
   transactional=true
@@ -86,6 +86,9 @@ if [ -f apps/api/alembic.ini ]; then
 elif [ -f apps/api/pom.xml ]; then
   transactional=true
   applied_migration() { sql 'SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank DESC LIMIT 1'; }
+elif [ -f apps/api/go.mod ]; then
+  transactional=true
+  applied_migration() { sql 'SELECT version_id FROM goose_db_version WHERE is_applied ORDER BY id DESC LIMIT 1'; }
 else
   applied_migration() { sql 'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 1'; }
 fi
@@ -133,6 +136,9 @@ if [ -f apps/api/alembic.ini ]; then
 elif [ -f apps/api/pom.xml ]; then
   broken=apps/api/src/main/resources/db/migration/V999__e2e_broken.sql
   printf '%s\n' 'CREATE TABLE e2e_half_applied (id int);' 'SELECT * FROM e2e_no_such_table;' > "$broken"
+elif [ -f apps/api/go.mod ]; then
+  broken=apps/api/migrations/00999_e2e_broken.sql
+  printf '%s\n' '-- +goose Up' 'CREATE TABLE e2e_half_applied (id int);' 'SELECT * FROM e2e_no_such_table;' > "$broken"
 else
   broken=apps/api/prisma/migrations/99999999999999_e2e_broken
   mkdir -p "$broken"
@@ -162,7 +168,7 @@ ssh_vps "cd $DEPLOY_PATH && bash scripts/rollback.sh"
 [ "$(running_tag)" = t1 ] || fail "the running api image is not t1 after the second rollback"
 [ "$(items)" = "$before" ] || fail "records changed after the second rollback"
 
-# Alembic and Flyway run in one transaction, so nothing is left behind. Prisma records the failure and refuses
+# Alembic, Flyway and goose run in one transaction, so nothing is left behind. Prisma records the failure and refuses
 # every later deploy until it is resolved with the command given in the runbook.
 if [ "$transactional" = true ]; then
   # A count, so a failing ssh or psql (empty output) cannot pass.

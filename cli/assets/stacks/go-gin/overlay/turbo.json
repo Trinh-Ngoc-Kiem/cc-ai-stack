@@ -1,0 +1,10 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": { "outputs": ["bin/**"], "passThroughEnv": ["GO*", "HOME"] },
+    "lint": { "passThroughEnv": ["GO*", "HOME"] },
+    "typecheck": { "passThroughEnv": ["GO*", "HOME"] },
+    "test": { "outputs": ["coverage.out"], "passThroughEnv": ["GO*", "HOME"] },
+    "dev": { "cache": false, "persistent": true, "passThroughEnv": ["GO*", "HOME", "DATABASE_URL", "PORT"] }
+  }
+}

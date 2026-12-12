@@ -47,6 +47,7 @@
   "scaffold.packs": "Overlay",
   "scaffold.later": "Đã khai báo nhưng chưa sinh (thêm thành task)",
   "scaffold.uv": "Scaffold dự án FastAPI cần uv {version} trở lên: {url}",
+  "scaffold.go": "Scaffold dự án Gin cần Go {version} trở lên: {url}",
   "scaffold.java": "Scaffold dự án Spring Boot cần JDK (không chỉ JRE) {version} trở lên: {url}",
   "scaffold.node": "Node {version} quá cũ cho generator. Dùng 22.22.3+, 24.15+ hoặc 26+.",
   "scaffold.noCommands": "CLAUDE.md không còn dòng \"Lệnh\" mẫu; hãy tự thêm lệnh của dự án vào đó.",

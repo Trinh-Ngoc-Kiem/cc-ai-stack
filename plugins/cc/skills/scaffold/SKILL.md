@@ -12,8 +12,9 @@ Tested stack packs cover only a fullstack monorepo (pnpm + Turborepo) with Postg
 | NestJS | typescript | prisma | jest | |
 | FastAPI | python | sqlalchemy | pytest | `uv` (it downloads Python itself); CLI 0.7.0 or later |
 | Spring Boot | java | hibernate | junit | A JDK 25 (not only a JRE; Maven comes with the project); CLI 0.12.0 or later |
+| Gin | go | gorm | go-test | Go 1.27.5 or newer (`go version`); CLI 0.13.0 or later |
 
-The root commands are the same for all of them: the Python API is a package of the pnpm workspace whose scripts call `uv` (do not install anything with `pip`), and the Java API is one whose scripts call the Maven wrapper `./mvnw` (do not install Maven, and do not call Spring Initializr or write the Java files by hand). Flyway runs as its own step (`pnpm db:migrate`, profile `migrate`), never when the production API starts; `pnpm dev` migrates on its own.
+The root commands are the same for all of them: the Python API is a package of the pnpm workspace whose scripts call `uv` (do not install anything with `pip`), and the Java API is one whose scripts call the Maven wrapper `./mvnw` (do not install Maven, and do not call Spring Initializr or write the Java files by hand). Flyway runs as its own step (`pnpm db:migrate`, profile `migrate`), never when the production API starts; `pnpm dev` migrates on its own. The Go API is one whose scripts call `go` (do not run `go mod init` or write the Go files by hand; the CLI runs `go mod tidy` itself, which needs network access and, behind a proxy, `GOPROXY`); goose runs as its own step (`pnpm db:migrate`, which is `api migrate`) and GORM never creates tables (`AutoMigrate` is not used).
 
 `frontend.framework: nuxt` or `vue-vite` needs CLI 0.9.0 or later. `apps/web` then is Vue with the same screen, API contract and e2e file as the React stacks; `nuxt` is a Node server on port 3000 (like Next.js), `vue-vite` a static build served by nginx. Do not write it by hand.
 

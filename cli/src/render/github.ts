@@ -21,7 +21,7 @@ const ECOSYSTEM: Record<string, string> = {
 };
 
 /** Backends that live in their own directory of the monorepo, next to the pnpm workspace of the web apps. */
-const API_ECOSYSTEM: Record<string, string> = { python: 'uv', java: 'maven' };
+const API_ECOSYSTEM: Record<string, string> = { python: 'uv', java: 'maven', go: 'gomod' };
 
 type Update = { ecosystem: string; directory: string };
 

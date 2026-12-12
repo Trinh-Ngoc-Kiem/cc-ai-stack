@@ -1,0 +1,9 @@
+{
+  "target": "apps/api",
+  "package": {
+    "scripts": {
+      "db:migrate": "go run . migrate",
+      "db:deploy": "go run . migrate"
+    }
+  }
+}

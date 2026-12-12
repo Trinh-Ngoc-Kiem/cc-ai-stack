@@ -13,6 +13,7 @@ Only a starting point. Tools the project already uses win, and check the current
 | Vue + Vite | Vitest + Vue Test Utils, not React Testing Library | Mock the API at network level | Playwright | `vue-tsc --build` |
 | Nuxt (`nuxt.config.ts`) | Vitest + Vue Test Utils; `@nuxt/test-utils` only for components that rely on auto-imports or Nuxt runtime | Mock the API at network level | Playwright | `nuxt typecheck` (needs `vue-tsc`) |
 | Go | `go test` | `go test` + testcontainers | Playwright | `go vet` |
+| Go API in a pnpm monorepo (`apps/api/go.mod` + `package.json`) | `go test` through the package scripts (`pnpm test`, coverage threshold in `scripts/coverage.sh`), never a global golangci-lint (`pnpm lint` is gofmt + staticcheck through `go tool`) | `pnpm test:e2e` (`go test -tags e2e`) against the `_test` database that `pnpm db:up` starts, so no Testcontainers | Playwright | `pnpm typecheck` (`go vet`), `pnpm lint` |
 | Java, Spring | JUnit 5 | Spring Boot Test + Testcontainers | Playwright | Compiler |
 | Java API in a pnpm monorepo (`apps/api/pom.xml` + `package.json`) | JUnit through the package scripts (`pnpm test`, JaCoCo threshold), Maven only through the wrapper (`sh ./mvnw`; the file is not executable), never a global install | `pnpm test:e2e` (`*IT` classes, failsafe) against the `_test` database that `pnpm db:up` starts, so no Testcontainers | Playwright | `pnpm typecheck` (compile), `pnpm lint` (Spotless) |
 | PHP, Laravel | PHPUnit or Pest | Laravel HTTP tests | Playwright or Dusk | PHPStan |

@@ -74,11 +74,11 @@ describe('Spring Boot scaffold plan', () => {
   });
 
   it.each([
-    ['gin', (m: Manifest) => { m.backend.framework = 'gin'; }],
+    ['echo', (m: Manifest) => { m.backend.framework = 'echo'; }],
     ['no ORM', (m: Manifest) => { m.data.orm = 'none'; }],
   ])('[C-PL-04] refuses Java with %s', (field, mutate) => {
     const unsupported = planScaffold(preset(mutate)).unsupported;
-    expect(unsupported.join('\n')).toContain(field === 'gin' ? 'backend.framework = gin' : 'data.orm = none');
+    expect(unsupported.join('\n')).toContain(field === 'echo' ? 'backend.framework = echo' : 'data.orm = none');
   });
 
   it('[C-PL-05] fails on a placeholder the backend does not provide and writes nothing', async () => {
