@@ -194,6 +194,44 @@ describe('[C-TF-01] Spring Boot on AWS', () => {
   });
 });
 
+describe('Spring Boot with Sentry and Expo', () => {
+  const sentry = (m: Manifest) => { m.infra.observability = 'sentry'; };
+  const expo = (m: Manifest) => { m.type = 'web-mobile'; m.mobile = 'expo'; };
+
+  it('[C-SEN-03] has no Sentry dependency or settings without Sentry', async () => {
+    const { root } = await scaffolded();
+    expect(read(root, 'apps/api/pom.xml')).not.toContain('sentry');
+    expect(existsSync(join(root, 'apps/api/src/main/resources/config/application.yml'))).toBe(false);
+  });
+
+  it('[C-SEN-01] adds the Sentry starter, its private settings and the DSN wiring', async () => {
+    const { root } = await scaffolded(sentry);
+    expect(read(root, 'apps/api/pom.xml')).toContain('<artifactId>sentry-spring-boot-4</artifactId>');
+    const settings = read(root, 'apps/api/src/main/resources/config/application.yml');
+    expect(settings).toContain('dsn: ${SENTRY_DSN:}');
+    expect(settings).toContain('send-default-pii: false');
+    expect(settings).toContain('max-breadcrumbs: 0');
+    expect(read(root, '.env.example')).toContain('SENTRY_DSN=');
+    expect(parseYaml(read(root, 'docker-compose.yml')).services.api.environment.SENTRY_DSN).toBe('${SENTRY_DSN:-}');
+    expect(existsSync(join(root, 'apps/api/src/test/java/com/example/api/observability/SentryReportingTest.java'))).toBe(true);
+  });
+
+  it('[C-COR-01] adds CORS_ORIGINS handling only with a mobile app', async () => {
+    const without = await scaffolded();
+    expect(existsSync(join(without.root, 'apps/api/src/main/java/com/example/api/config/CorsConfig.java'))).toBe(false);
+    const { root } = await scaffolded(expo);
+    expect(read(root, 'apps/api/src/main/java/com/example/api/config/CorsConfig.java')).toContain('CORS_ORIGINS');
+    expect(read(root, '.env.example')).toContain('CORS_ORIGINS=');
+    expect(parseYaml(read(root, 'docker-compose.yml')).services.api.environment.CORS_ORIGINS).toBe('${CORS_ORIGINS:-}');
+  });
+
+  it('builds every combination without a placeholder left over', async () => {
+    const { root, result } = await scaffolded((m) => { sentry(m); expo(m); });
+    const text = result.written.filter((p) => !/mvnw/.test(p)).map((p) => read(root, p)).join('\n');
+    expect(text).not.toMatch(/__[A-Z][A-Z_]+__/);
+  });
+});
+
 const question = (field: string) => QUESTIONS.find((q) => q.field === field)!;
 
 describe('Spring Boot in the catalog', () => {

@@ -60,7 +60,7 @@ async function expectScaffolded(root: string, manifest: Manifest): Promise<void>
 }
 
 describe('cc-ai-stack add sentry', () => {
-  it.each(['nest-next-pg', 'nest-react-pg', 'nest-vue-pg', 'nest-nuxt-pg', 'fastapi-next-pg', 'nest-next-expo-pg'])(
+  it.each(['nest-next-pg', 'nest-react-pg', 'nest-vue-pg', 'nest-nuxt-pg', 'fastapi-next-pg', 'spring-next-pg', 'nest-next-expo-pg'])(
     '[C-ADD-01] gives %s the files of a scaffold with Sentry',
     async (name) => {
       const root = await project({ manifest: preset(name) });
@@ -263,6 +263,8 @@ describe('cc-ai-stack add mobile expo', () => {
   it.each([
     ['nest-next-pg', false],
     ['fastapi-next-pg', false],
+    ['spring-next-pg', false],
+    ['spring-next-pg', true],
     ['nest-vue-pg', true],
   ])('[C-ADD-04] gives %s (Sentry: %s) the files of a scaffold with Expo', async (name, sentry) => {
     const observe = (m: Manifest) => void (m.infra.observability = sentry ? 'sentry' : 'none');

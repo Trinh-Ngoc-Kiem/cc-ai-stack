@@ -47,8 +47,18 @@ describe('dependency bot files', () => {
 
   it('[G-04] dependabot skips GitHub Actions without that CI and has no entry for an unsupported language', () => {
     expect(dependabotConfig(manifest({ ci: 'gitlab-ci' }, 'python'))).not.toContain('github-actions');
-    expect(dependabotConfig(manifest({ ci: 'gitlab-ci' }, 'java'))).toBeUndefined();
-    expect(dependencyBotFiles(manifest({ git: 'github', ci: 'gitlab-ci', dependencyBot: 'dependabot' }, 'java'))).toEqual([]);
+    expect(dependabotConfig(manifest({ ci: 'gitlab-ci' }, 'kotlin'))).toBeUndefined();
+    expect(dependencyBotFiles(manifest({ git: 'github', ci: 'gitlab-ci', dependencyBot: 'dependabot' }, 'kotlin'))).toEqual([]);
+  });
+
+  // Each place that holds a dependency file gets its own entry, with the directory the bot has to look in.
+  it.each([
+    ['java', ['npm /', 'maven /apps/api', 'github-actions /']],
+    ['python', ['npm /', 'uv /apps/api', 'github-actions /']],
+    ['typescript', ['npm /', 'github-actions /']],
+  ])('[C-BOT-01] dependabot for a %s monorepo', (language, expected) => {
+    const config = parse(dependabotConfig(manifest({ ci: 'github-actions' }, language))!);
+    expect(config.updates.map((u: { 'package-ecosystem': string; directory: string }) => `${u['package-ecosystem']} ${u.directory}`)).toEqual(expected);
   });
 
   it('[G-05] renovate writes renovate.json on any host', () => {

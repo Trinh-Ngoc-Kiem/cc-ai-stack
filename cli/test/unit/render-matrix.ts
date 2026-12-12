@@ -11,7 +11,7 @@ export const fakeGenerate: Generate = async (step, cwd) => {
   writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'generated', scripts: {} }));
 };
 
-const PRESETS = ['nest-next-pg', 'nest-react-pg', 'nest-vue-pg', 'nest-nuxt-pg', 'fastapi-next-pg'] as const;
+const PRESETS = ['nest-next-pg', 'nest-react-pg', 'nest-vue-pg', 'nest-nuxt-pg', 'fastapi-next-pg', 'spring-next-pg'] as const;
 
 const build = (preset: string, lang: 'en' | 'vi', mutate: (m: Manifest) => void): Manifest => {
   const manifest = loadPreset(preset, { name: 'demo', lang });

@@ -20,15 +20,32 @@ const ECOSYSTEM: Record<string, string> = {
   typescript: 'npm', python: 'pip', go: 'gomod', rust: 'cargo', csharp: 'nuget', php: 'composer', ruby: 'bundler',
 };
 
+/** Backends that live in their own directory of the monorepo, next to the pnpm workspace of the web apps. */
+const API_ECOSYSTEM: Record<string, string> = { python: 'uv', java: 'maven' };
+
+type Update = { ecosystem: string; directory: string };
+
+/** One entry per place a dependency file lives: the pnpm workspace at the root, the API in apps/api, the workflows. */
+function dependabotUpdates(manifest: Manifest): Update[] {
+  const api = API_ECOSYSTEM[manifest.language];
+  const monorepo = manifest.layout.kind === 'monorepo' && manifest.layout.packageManager === 'pnpm';
+  const updates: Update[] = [];
+  if (api && monorepo) {
+    // The workspace holds the web and mobile apps; a TypeScript API is part of it, so it needs no entry of its own.
+    updates.push({ ecosystem: 'npm', directory: '/' }, { ecosystem: api, directory: '/apps/api' });
+  } else if (ECOSYSTEM[manifest.language] || api) {
+    updates.push({ ecosystem: ECOSYSTEM[manifest.language] ?? api!, directory: '/' });
+  }
+  if (manifest.workflow.ci === 'github-actions') updates.push({ ecosystem: 'github-actions', directory: '/' });
+  return updates;
+}
+
 export function dependabotConfig(manifest: Manifest): string | undefined {
-  const ecosystems = [
-    ECOSYSTEM[manifest.language],
-    ...(manifest.workflow.ci === 'github-actions' ? ['github-actions'] : []),
-  ].filter(Boolean);
-  if (!ecosystems.length) return undefined;
-  const entries = ecosystems.map(
-    (ecosystem) => `  - package-ecosystem: ${ecosystem}
-    directory: /
+  const updates = dependabotUpdates(manifest);
+  if (!updates.length) return undefined;
+  const entries = updates.map(
+    ({ ecosystem, directory }) => `  - package-ecosystem: ${ecosystem}
+    directory: ${directory}
     schedule:
       interval: weekly
     groups:

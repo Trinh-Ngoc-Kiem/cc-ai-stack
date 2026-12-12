@@ -149,7 +149,7 @@ export const BACKENDS: Record<string, BackendPack> = {
     postSteps: [],
     packs: ['java-spring', 'pg-jpa-flyway'],
     cors: 'cors-spring',
-    sentry: { pack: 'sentry-spring', values: { API_SENTRY_DEPENDENCY: '' } },
+    sentry: { pack: 'sentry-spring', values: { API_SENTRY_DEPENDENCY: '\n    <dependency>\n      <groupId>io.sentry</groupId>\n      <artifactId>sentry-spring-boot-4</artifactId>\n      <version>8.68.0</version>\n    </dependency>' } },
     values: {
       API_SENTRY_DEPENDENCY: '',
       // The JVM and the Service Connect proxy do not fit 512 MiB.

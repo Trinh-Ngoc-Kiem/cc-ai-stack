@@ -42,6 +42,9 @@ jobs:
           - { name: nest-nuxt-pg, preset: nest-nuxt-pg }
           - { name: fastapi-next-pg, preset: fastapi-next-pg }
           - { name: spring-next-pg, preset: spring-next-pg }
+          # Not presets: Sentry in the Java api and the Vite web app, then CORS, Expo and Sentry next to Vue.
+          - { name: spring-vite-sentry, preset: spring-next-pg, observability: sentry, web: react-vite }
+          - { name: spring-vue-expo-sentry, preset: spring-next-pg, observability: sentry, web: vue-vite, mobile: expo }
           # Not presets: together they build every Sentry pack.
           - { name: nest-next-sentry, preset: nest-next-pg, observability: sentry }
           - { name: fastapi-vite-sentry, preset: fastapi-next-pg, observability: sentry, web: react-vite }
