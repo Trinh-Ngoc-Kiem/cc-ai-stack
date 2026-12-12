@@ -74,7 +74,7 @@ Cả hai cần working tree git sạch, làm trên nhánh riêng, ghép chỗ b�
 khi chồng lấn) và không commit gì. File không ghép được thì giữ nguyên, bản mới nằm trong
 `.claude-stack/pending/` để bạn tự ghép. `update` không đụng tới code và `package.json` của bạn; `add sentry` và
 `add mobile expo` cần dự án tạo bằng `scaffold`, và chỉ đổi những gì module cần. Có từ 0.10.0.
-`add deploy aws-ecs` (từ 0.11.0) chỉ chạy khi `infra.target` là `none` hoặc `auto`; dự án đang deploy lên VPS không bị chuyển. Sau `update`, chạy `terraform plan` ở từng môi trường trước khi `apply`: đổi module Terraform có thể thay thế tài nguyên như database. `infra/terraform/envs/**` là của bạn và không bao giờ bị ghi đè.
+Target AWS (0.11.0) chưa chạy trên tài khoản AWS thật: hãy thử trên sandbox trước (`docs/aws-sandbox-checklist.md`). `add deploy aws-ecs` (từ 0.11.0) chỉ chạy khi `infra.target` là `none` hoặc `auto`; dự án đang deploy lên VPS không bị chuyển. Sau `update`, chạy `terraform plan` ở từng môi trường trước khi `apply`: đổi module Terraform có thể thay thế tài nguyên như database. `infra/terraform/envs/**` là của bạn và không bao giờ bị ghi đè.
 
 ### Chỉ dùng plugin (không cần CLI)
 
