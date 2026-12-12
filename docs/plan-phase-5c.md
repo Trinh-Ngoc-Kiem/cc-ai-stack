@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5c — Go lên T1
 
-- **Trạng thái:** Đã duyệt 2026-12-12 (quyết định mục 10 chốt theo đề xuất), chưa triển khai
+- **Trạng thái:** Đã triển khai 2026-12-12 trên branch `feat/phase-5c-m1-go-gin` (M1–M4 là các nhóm commit); version `0.13.0` đã nâng, **chưa phát hành** (chờ PR, CI xanh và workflow 4a). Chi tiết ở mục 11
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, FastAPI), [`plan-phase-5a.md`](plan-phase-5a.md) (`TARGETS`, AWS), [`plan-phase-5b.md`](plan-phase-5b.md) (Spring Boot: khuôn gần nhất, các bài học ở mục 11 của nó)
@@ -281,4 +281,60 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) trên dự án `gin-next
 
 ## 11. Kết quả triển khai
 
-_Chưa triển khai._
+### Đã làm
+
+- **M1:** Go 1.27.5 cài ở `~/.local/sdk` của máy dev. Pack `go-gin` (main, `config`, `server`: router, health, lỗi, docs, hook CORS, `observability` no-op, `scripts/coverage.sh`, Dockerfile alpine, turbo, package scripts) và `pg-gorm-goose` (`db`, `items`, `app`, `migrations` nhúng, `openapi`, e2e tag `e2e`). Mục `BACKENDS.gin`; `versionValues()` biến mọi khoá của `versions.json` thành `__X_VERSION__` (golden 8 preset cũ không đổi); catalog (`go`, `gin`, `gorm`, `go-test` T1, `go` implies `gin`); preset `gin-next-pg`; `doctor` và `scaffold` kiểm `go version` ≥ bản ghim; `ci.yml` dùng `actions/setup-go@v6`.
+- **M2:** nhánh goose trong `ci/deploy-e2e.sh`; đoạn goose trong runbook vi/en (VPS và AWS) qua `{{#if goose}}`, chỉ khi Gin; job `scaffold-e2e` thêm `setup-go`, `gin-next-pg`, `gin-vite-sentry`, `gin-nuxt-expo-sentry`, A5b `gin-next-pg`, Terraform + A5c `gin-vite-aws`. Review độc lập đã chạy (xem bên dưới).
+- **M3:** `sentry-gin` (middleware `sentrygin`, `BeforeSend` xoá header/cookie/body/query/user, `MaxBreadcrumbs` tắt), `cors-gin`; test `add sentry`/`add mobile expo`/`update`/dependabot `gomod`/detect cho Go; `scripts/stacks-check.mjs` bỏ qua pin không phải gói npm.
+- **M4:** skill `scaffold`, `infra` (vps-compose, aws-ecs), `dev-project-setup` cập nhật; 3 eval mới (`scaffold-go-preset`, `dev-project-setup-go-api`, `infra-go-migrate`); README hai bản, `cli/README.md`, CHANGELOG `0.13.0`; version `0.13.0` ở `cli`, `create-cc-ai-stack`, `cc` và lockfile.
+
+### Khác với plan
+
+- `openapi.yaml` nằm ở `apps/api/openapi/openapi.yaml` (package `openapi`, `//go:embed` không đọc được file ở thư mục cha của package).
+- `serve` luôn chạy Gin ở chế độ release (không phân biệt dev); log JSON ở mọi chế độ.
+- Test đối chiếu route ↔ OpenAPI nằm ở `apps/api/main_test.go` (gốc module), vì `diskRepo` của `detect` chỉ quét sâu 4 cấp và không thấy `internal/*/_test.go`; `main_test.go` giúp `detect` nhận `go-test`.
+- `api migrate` chạy dưới khoá advisory của PostgreSQL (`goose.WithSessionLocker`): thêm sau review.
+- Validation lỗi `413` cho body > 1 MiB (NestJS cũng trả 413).
+- `go.mod` ghim `go 1.27.5` đầy đủ; image build `golang:1.27.5-alpine3.24`, runtime `alpine:3.24` (Alpine 3.23 chưa có tag Go 1.27.5).
+
+### Kiểm thử
+
+| Lớp | Kết quả |
+|---|---|
+| CLI (`cli/`, vitest) | **1036/1036 pass (100%)**; coverage 96,89% statements, 92,66% branches, 98,21% functions, **98,43% lines** (giữ quanh 98/92); `tsc` và `eslint` sạch; golden 8 preset cũ giữ nguyên; snapshot ma trận render chỉ thêm các biến thể `gin-*` |
+| Test release và hook | 25/25 và 302/302 pass; `validate.sh` pass |
+| Go sinh ra, unit (`pnpm test`) | 5 package có test, 0 lỗi; coverage 88,3% (ngưỡng 80; không tính `main.go`); với Sentry + CORS 90,0% |
+| Go sinh ra, e2e (`pnpm test:e2e`) | 9 test pass: health, tạo/liệt kê, 400 + không lưu gì, 50 mới nhất, docs, model ↔ schema, migrate DB trống/đã migrate, migration lỗi không để lại gì. Thử thêm `00002` có khoá ngoại: vẫn pass sau khi sửa review |
+| Đột biến C-API-07 | Đổi tên cột trong model → test fail đúng cột; đổi kiểu → không biên dịch |
+| `scaffold-e2e` chạy tay (cùng `ci/exercise-project.sh`) | `gin-next-pg`: install, lint, typecheck, test, build, turbo lần 2 `FULL TURBO`, `db:up`, `test:e2e`, Playwright 3/3, `docker compose up --wait`, health qua web, Playwright 3/3 với `E2E_BASE_URL`. `gin-nuxt-expo-sentry`: scaffold, lint, typecheck, test (90,0%) |
+| A5b (VPS giả) `gin-next-pg` | Pass trọn: deploy lần 1, lần 2, t2, rollback, backup, migration lỗi dừng và bản cũ vẫn chạy, không có bảng nửa vời, rollback sau lỗi, deploy lại không cần sửa tay |
+| A5c (AWS giả) `gin-vite-aws` | Pass trọn; `api_memory` = 512, lệnh `/app/api migrate` và `/app/api serve` trong `ecs.tf` |
+| Round 2 (Claude in Chrome) | Tiêu đề tiếng Việt, HTML, emoji hiển thị đúng; chuỗi trắng, JSON hỏng, 201 ký tự → 400; 200 ký tự nhiều byte → 201; `/api/docs` 200; route lạ 404; DB `pause` → 503 sau 2,0 s, `stop` → 503, hồi phục → 200; `SIGTERM` vào container: log `shutting down`, thoát 0 |
+| Round 3 (Playwright MCP) | 360px không tràn ngang, tên dài 150 ký tự, double click chỉ thêm một item, reload giữ dữ liệu, chuỗi trắng bị bỏ qua, không lỗi console; không phát hiện bug mới |
+| Review độc lập (M2) | Chạy bằng subagent: 1 điểm vừa, 3 thấp, đã sửa 3 (xem dưới), 1 ghi nhận |
+
+Image api: **36,2 MB**, user `app` không root; chạy bằng `wget` của busybox cho healthcheck.
+
+### Phát hiện của review và cách xử lý
+
+1. `[Vừa]` e2e `TestMigrate...` chỉ `DROP` hai bảng nên hỏng khi người dùng thêm migration thứ 2 (bảng đã tồn tại, hoặc khoá ngoại): đổi sang `DROP SCHEMA public CASCADE`, và `TRUNCATE items CASCADE` (lỗi cùng loại lộ ra khi thử migration có khoá ngoại). Đã thử lại với `00002_orders.sql`.
+2. `[Thấp]` test model ↔ schema chỉ biết `text`, `timestamptz`, `bigint`: thêm `bool`, `bytea`, `int16/32/64`, `float`, danh sách `models` và thông báo rõ khi gặp kiểu chưa map.
+3. `[Thấp]` thiếu khoá khi hai `api migrate` chạy cùng lúc: thêm `goose.WithSessionLocker(lock.NewPostgresSessionLocker())`.
+4. `[Thấp]` A5c không kiểm lệnh migrate của task, chỉ test đơn vị kiểm `ecs.tf`: giữ nguyên (đủ cho plan; ghi nhận).
+
+### Chưa kiểm
+
+- **Job `terraform` (fmt, validate, tflint, trivy, `tofu`) cho `gin-vite-aws`:** máy dev không có Terraform; chỉ A5c đã chạy. Cần CI xanh trước khi phát hành.
+- Biến thể `gin-vite-sentry` và `gin-nuxt-expo-sentry` chưa chạy trọn `exercise-project.sh` (chưa chạy Expo `doctor`, `actionlint`, build Nuxt, Playwright) — chỉ phần api; CI sẽ chạy.
+- Job `upgrade` (C-UPD) với dự án Go sinh ra bằng bản rc; `update` chỉ kiểm bằng unit test.
+- Eval A6 (3 case mới đã viết, chưa chạy); Windows; AWS thật.
+- `adopt` round-trip chỉ kiểm qua `detect().manifest`, chưa chạy lệnh `adopt` trên dự án Go.
+- **Chưa phát hành:** chưa có `0.13.0-rc.0`/`0.13.0`, chưa mở PR, chưa tạo tag.
+
+### Điểm cần chú ý khi vận hành
+
+- Máy dev cần Go ≥ 1.27.5 (`go version`); `scaffold` chạy `go mod tidy` (cần mạng, dùng `GOPROXY` nếu sau proxy); staticcheck tải qua `go tool` lần đầu. `.env` không có biến mới.
+- Đổi phiên bản Go/Alpine: sửa `versions.json` (go.mod, Dockerfile, CI đọc từ đó); riêng `scaffold-e2e.yml` ghi tay `go-version: '1.27.5'`, giữ cùng.
+- Người dùng `update` sẽ thấy `docs/runbook-deploy.md` đổi chỉ khi dự án là Gin; dự án khác không đổi hash. `dependabot.yml` thêm `gomod` ở `/apps/api` cho Go.
+- Windows: script dùng `sh`/`test`; dùng WSL hoặc Git Bash.
+- Cổng 5433 trên máy dev đang bị một Postgres khác chiếm: khi chạy tay đã đặt `DB_TEST_PORT=55433` và sửa `DATABASE_URL_TEST` trong `.env`.

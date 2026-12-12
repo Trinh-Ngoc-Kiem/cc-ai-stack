@@ -30,6 +30,7 @@ Discovery → Architecture & infra → Scaffold → Backlog → Plan → Code �
 | Docker + Docker Compose | local DB, tests, deploy (T1 stack) |
 | [uv](https://docs.astral.sh/uv/) 0.13.13+ | FastAPI projects only; it downloads Python itself |
 | JDK 25 (e.g. [Temurin](https://adoptium.net/)) | Spring Boot projects only; Maven comes with the project (`mvnw`) |
+| [Go](https://go.dev/doc/install) 1.27.5+ | Gin projects only; `go mod tidy` runs while scaffolding and needs the network |
 
 Run `npx cc-ai-stack doctor` to check them.
 
@@ -107,7 +108,7 @@ The AWS target (0.11.0) has not run on a real AWS account yet: try it in a sandb
 | `update [dir]` | Bring the files this tool manages up to this version, keeping your edits. Flags: `--dry-run`, `--yes`, `--no-branch` |
 | `remove` | Remove everything cc-ai-stack added (asks about files you changed) |
 
-Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` and `nest-vue-pg` (`nest-react-pg` with Nuxt or Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `spring-next-pg` (Spring Boot + Next.js + PostgreSQL/JPA + Flyway, needs JDK 25), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`), `nest-next-aws` (`nest-next-pg` deployed to AWS ECS Fargate with Terraform).
+Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` and `nest-vue-pg` (`nest-react-pg` with Nuxt or Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `spring-next-pg` (Spring Boot + Next.js + PostgreSQL/JPA + Flyway, needs JDK 25), `gin-next-pg` (Gin + Next.js + PostgreSQL/GORM + goose, needs Go 1.27.5), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`), `nest-next-aws` (`nest-next-pg` deployed to AWS ECS Fargate with Terraform).
 
 ## Claude Code commands (`/cc:*`)
 
@@ -195,8 +196,8 @@ Only T1 has a tested overlay today. The T2 reference docs are _(planned)_; T2 an
 
 | Tier | Meaning | Examples |
 |---|---|---|
-| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. Java 25: Spring Boot, PostgreSQL/JPA + Flyway, JUnit, Maven. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), AWS ECS Fargate + RDS with Terraform (OIDC deploy workflow, snapshot before each migration, rollback script; verified without an AWS account, not yet on a real one), GitHub Actions, Expo (React Native) next to the web app with a manual EAS build workflow, Sentry (API, web and mobile) |
-| **T2** (beta) | Reference docs for skills; overlay planned | Go, Spring Boot, Fastify/Hono, Drizzle, AWS Lambda, Pulumi |
+| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. Java 25: Spring Boot, PostgreSQL/JPA + Flyway, JUnit, Maven. Go 1.27: Gin, PostgreSQL/GORM + goose, go test, staticcheck. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), AWS ECS Fargate + RDS with Terraform (OIDC deploy workflow, snapshot before each migration, rollback script; verified without an AWS account, not yet on a real one), GitHub Actions, Expo (React Native) next to the web app with a manual EAS build workflow, Sentry (API, web and mobile) |
+| **T2** (beta) | Reference docs for skills; overlay planned | Echo/chi, Fastify/Hono, Drizzle, AWS Lambda, Pulumi |
 | **T3** (AI-guided) | Selectable; scaffolded with the official generator | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 
 ## Repository layout
@@ -237,7 +238,8 @@ Testing strategy (unit → integration → nightly scaffold E2E → skill evals)
 - [x] Phase 3c — Expo as a tested stack (released in 0.8.0; no build has run on EAS yet)
 - [x] Phase 3d — Vue + Vite and Nuxt as tested stacks (from 0.9.0)
 - [ ] Phase 5a — AWS ECS Fargate + Terraform as a tested target (code done; first run on a real AWS account still open)
-- [ ] Next stacks, one phase each: Spring Boot, Go
+- [x] Phase 5b — Spring Boot as a tested stack (from 0.12.0)
+- [x] Phase 5c — Go with Gin, GORM and goose as a tested stack (from 0.13.0)
 - [x] Phase 4a/4b — releases from GitHub Actions, `add`/`update`
 - [ ] Phase 6 — npm release `v1.0`, parallel agents
 

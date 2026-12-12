@@ -23,6 +23,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/pressly/goose/v3"
+	"gorm.io/gorm"
 	"gorm.io/gorm/schema"
 )
 
@@ -60,7 +61,7 @@ func newStack(t *testing.T) *stack {
 	if err := database.Migrate(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := database.SQL().ExecContext(ctx, "TRUNCATE items"); err != nil {
+	if _, err := database.SQL().ExecContext(ctx, "TRUNCATE items CASCADE"); err != nil {
 		t.Fatal(err)
 	}
 	engine := server.New(server.Options{
@@ -180,45 +181,69 @@ func TestServesTheDocs(t *testing.T) {
 	}
 }
 
-// [C-API-07] GORM does not check the schema, so this does: the model has the columns, types and
+// models lists every model of the API. Add a new one here: GORM does not check the schema itself.
+var models = []any{&items.Item{}}
+
+// columnType is the PostgreSQL type a field of a model must have in the migrated schema.
+func columnType(field *schema.Field) (string, bool) {
+	switch field.DataType {
+	case schema.String:
+		return "text", true
+	case schema.Bool:
+		return "boolean", true
+	case schema.Time:
+		return "timestamp with time zone", true
+	case schema.Bytes:
+		return "bytea", true
+	case schema.Int, schema.Uint:
+		return map[int]string{16: "smallint", 32: "integer", 64: "bigint"}[field.Size], field.Size == 16 || field.Size == 32 || field.Size == 64
+	case schema.Float:
+		return map[int]string{32: "real", 64: "double precision"}[field.Size], field.Size == 32 || field.Size == 64
+	}
+	return "", false
+}
+
+// [C-API-07] GORM does not check the schema, so this does: every model has the columns, types and
 // nullability the migrations created.
-func TestTheModelMatchesTheMigratedSchema(t *testing.T) {
+func TestTheModelsMatchTheMigratedSchema(t *testing.T) {
 	s := newStack(t)
-	statement := s.database.Gorm().Statement
-	if err := statement.Parse(&items.Item{}); err != nil {
-		t.Fatal(err)
-	}
-	type column struct{ dataType, nullable string }
-	actual := map[string]column{}
-	rows, err := s.database.SQL().Query("SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = $1", statement.Schema.Table)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var name string
-		var c column
-		if err := rows.Scan(&name, &c.dataType, &c.nullable); err != nil {
+	for _, model := range models {
+		statement := &gorm.Statement{DB: s.database.Gorm()}
+		if err := statement.Parse(model); err != nil {
 			t.Fatal(err)
 		}
-		actual[name] = c
-	}
-	expectedTypes := map[schema.DataType]string{schema.String: "text", schema.Time: "timestamp with time zone"}
-	if len(actual) != len(statement.Schema.DBNames) {
-		t.Errorf("the table has the columns %v, the model has %v", actual, statement.Schema.DBNames)
-	}
-	for _, field := range statement.Schema.Fields {
-		want := expectedTypes[field.DataType]
-		if field.DataType == schema.Int && field.Size == 64 {
-			want = "bigint"
+		type column struct{ dataType, nullable string }
+		actual := map[string]column{}
+		rows, err := s.database.SQL().Query("SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = $1", statement.Schema.Table)
+		if err != nil {
+			t.Fatal(err)
 		}
-		nullable := "YES"
-		if field.NotNull || field.PrimaryKey {
-			nullable = "NO"
+		for rows.Next() {
+			var name string
+			var c column
+			if err := rows.Scan(&name, &c.dataType, &c.nullable); err != nil {
+				t.Fatal(err)
+			}
+			actual[name] = c
 		}
-		got, found := actual[field.DBName]
-		if !found || got.dataType != want || got.nullable != nullable {
-			t.Errorf("column %s: the table has %+v (found %v), the model expects %s %s", field.DBName, got, found, want, nullable)
+		rows.Close()
+		if len(actual) != len(statement.Schema.DBNames) {
+			t.Errorf("%s: the table has the columns %v, the model has %v", statement.Schema.Table, actual, statement.Schema.DBNames)
+		}
+		for _, field := range statement.Schema.Fields {
+			want, known := columnType(field)
+			if !known {
+				t.Errorf("%s.%s: add the type %s (size %d) to columnType in this test", statement.Schema.Table, field.DBName, field.DataType, field.Size)
+				continue
+			}
+			nullable := "YES"
+			if field.NotNull || field.PrimaryKey {
+				nullable = "NO"
+			}
+			got, found := actual[field.DBName]
+			if !found || got.dataType != want || got.nullable != nullable {
+				t.Errorf("%s.%s: the table has %+v (found %v), the model expects %s %s", statement.Schema.Table, field.DBName, got, found, want, nullable)
+			}
 		}
 	}
 }
@@ -231,7 +256,7 @@ func TestMigrateOnAnEmptyAndOnAMigratedDatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer database.Close()
-	if _, err := database.SQL().Exec("DROP TABLE IF EXISTS items, goose_db_version"); err != nil {
+	if _, err := database.SQL().Exec("DROP SCHEMA public CASCADE; CREATE SCHEMA public"); err != nil {
 		t.Fatal(err)
 	}
 	options := Options{Getenv: func(key string) string { return map[string]string{"DATABASE_URL": url}[key] }, Stdout: os.Stderr, Stderr: os.Stderr}

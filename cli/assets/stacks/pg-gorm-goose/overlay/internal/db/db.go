@@ -14,6 +14,7 @@ import (
 	"api/migrations"
 
 	"github.com/pressly/goose/v3"
+	"github.com/pressly/goose/v3/lock"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -75,7 +76,12 @@ func (d *DB) Items() items.Store { return items.NewRepository(d.gorm) }
 
 // Migrate applies the pending migrations of the binary.
 func (d *DB) Migrate(ctx context.Context) error {
-	return Migrate(ctx, d.sql, migrations.FS)
+	// The advisory lock keeps two "api migrate" runs (a deploy and a manual one) from applying the same migration twice.
+	locker, err := lock.NewPostgresSessionLocker()
+	if err != nil {
+		return err
+	}
+	return Migrate(ctx, d.sql, migrations.FS, goose.WithSessionLocker(locker))
 }
 
 // Migrate applies the pending migrations found in fsys, each in its own transaction: a migration that fails

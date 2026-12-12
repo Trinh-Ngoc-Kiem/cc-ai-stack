@@ -23,7 +23,7 @@ npx cc-ai-stack@latest doctor                                   # check the tool
 
 | Option | Effect |
 |---|---|
-| `--preset <name>` | `nest-next-pg`, `nest-react-pg`, `nest-nuxt-pg`, `nest-vue-pg`, `fastapi-next-pg`, `spring-next-pg` or `nest-next-expo-pg` (adds `apps/mobile`) |
+| `--preset <name>` | `nest-next-pg`, `nest-react-pg`, `nest-nuxt-pg`, `nest-vue-pg`, `fastapi-next-pg`, `spring-next-pg`, `gin-next-pg` or `nest-next-expo-pg` (adds `apps/mobile`) |
 | `--config <file>` | Use an existing `project.yaml` |
 | `--yes` | Do not ask anything |
 | `--force` | Add missing files to a non-empty directory; nothing is overwritten |

@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## 0.13.0
+
+### Added
+- CLI: Go with Gin is a tested backend (T1). `language: go` with `backend.framework: gin` generates `apps/api` with GORM (pgx) and goose migrations embedded in the binary, `go test` with a coverage threshold from the manifest, gofmt + `go vet` + staticcheck (through `go tool`), an OpenAPI file served at `/api/docs` and compared with the routes by a test, and an alpine image running as a non-root user. New preset `gin-next-pg`.
+- Go: `api migrate` applies goose migrations as its own step (compose `migrate` service, ECS task) under an advisory lock; `api serve` never migrates. Each migration runs in a transaction, so a failed one leaves nothing behind. The API shuts down on SIGTERM after finishing running requests.
+- Go: the same contract as the other APIs (`/api/health`, `/api/items`, 400 for invalid input with the NestJS body, 404 and 500 in the same format). A test compares the GORM models with the migrated schema, since GORM does not check it; `AutoMigrate` is not used.
+- Go with Sentry and with Expo: `sentry-go` (private by default: no headers, cookies, body, query or user) and a small CORS middleware driven by `CORS_ORIGINS`.
+- CLI: `doctor` and `scaffold` check for Go (`go version`, 1.27.5 or newer) when the backend is Gin. `go mod tidy` runs after the packs are written.
+- CLI: every pinned tool of `versions.json` is a version placeholder (`__GO_VERSION__`, `__ALPINE_VERSION__`, ...) without code per tool.
+- CI: `scaffold-e2e` generates `gin-next-pg`, `gin-vite-sentry` and `gin-nuxt-expo-sentry`, deploys `gin-next-pg` to the fake VPS (A5b, with a broken goose migration) and checks the Terraform and the deploy scripts of `gin-vite-aws` (A5c).
+- `cc` plugin: `scaffold`, `infra` and `dev-project-setup` know the Go API; three new eval cases.
+
+### Changed
+- `docs/runbook-deploy.md` (and the AWS one) explain goose, only in Gin projects: the files of the other stacks do not change.
+- CLI: `dependabot.yml` lists `gomod` at `/apps/api` for a Go monorepo.
+- `scripts/stacks-check.mjs` skips pins that are not npm packages (`go`, `alpine`, `java`, ...), which npm would report against unrelated packages.
+
+### Operations
+- Gin projects need Go 1.27.5 on the machine for `pnpm dev/test/build` (Docker images build with their own); staticcheck is downloaded by `go tool` on first use. `.env` gains no variable.
+- Windows: the `pnpm` scripts of the Go API use `sh` and `test`; use WSL or Git Bash.
+
 ## 0.12.0
 
 ### Added

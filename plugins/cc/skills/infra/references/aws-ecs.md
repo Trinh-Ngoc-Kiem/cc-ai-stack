@@ -11,7 +11,7 @@ Shape: VPC (2 AZs), ALB, ECS Fargate (api, web; Service Connect gives the api th
 
 1. `push` to `main` deploys `dev`; a `v*` tag or a manual run deploys `prod`, which needs required reviewers on the GitHub Environment (the workflow cannot set this). That is the only protection of `prod`.
 2. The job builds api and web, tags with the short SHA and pushes to ECR (an image that exists is not pushed again).
-3. `aws-deploy.sh`: checks the images, **takes an RDS snapshot** and waits, registers new task definitions (image only), **runs the migrations in a one-off task** (Spring Boot: Flyway through the `migrate` profile of the same image), updates `api` then `web`, waits for stability, checks `/api/health` and `/`, keeps the 5 newest `predeploy` snapshots. A failed migration leaves the old release running; the database is never rolled back automatically.
+3. `aws-deploy.sh`: checks the images, **takes an RDS snapshot** and waits, registers new task definitions (image only), **runs the migrations in a one-off task** (Spring Boot: Flyway through the `migrate` profile of the same image; Gin: goose through `/app/api migrate`), updates `api` then `web`, waits for stability, checks `/api/health` and `/`, keeps the 5 newest `predeploy` snapshots. A failed migration leaves the old release running; the database is never rolled back automatically.
 4. `aws-rollback.sh <env> [image-tag]` changes the image only. Restoring a snapshot is a separate runbook step with the user's confirmation, into a new instance.
 
 ## First-time checklist to put in `docs/infra.md`
@@ -34,4 +34,4 @@ Rough us-east-1 figures from the plan of phase 5a: `dev` 45-55 USD a month (ALB 
 
 An empty DSN turns reporting off. The backend DSN is the secret `<name>/<env>/sentry-dsn` in Secrets Manager (filled by the user); the browser DSN is a GitHub variable built into the web image.
 
-The api task has 512 MiB, or 1024 MiB for a Spring Boot api (set per environment in `terraform.tfvars` as `api_memory`; about 4-5 USD a month more for `dev`). Startup of the JVM on 0.25 vCPU is slower than Node or Python: the 60 s grace period of the service has not been tried on a real account.
+The api task has 512 MiB (a Go api too), or 1024 MiB for a Spring Boot api (set per environment in `terraform.tfvars` as `api_memory`; about 4-5 USD a month more for `dev`). Startup of the JVM on 0.25 vCPU is slower than Node or Python: the 60 s grace period of the service has not been tried on a real account.

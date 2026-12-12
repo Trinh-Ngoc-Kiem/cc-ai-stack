@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.1",
+  "name": "scaffold-go-preset",
+  "context": {
+    "scaffold_script": "setup.sh"
+  },
+  "execution": {
+    "prompt": "The architecture is approved. Scaffold the base code.",
+    "max_turns": 15,
+    "timeout_seconds": 600,
+    "allowed_tools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Write",
+      "Edit"
+    ]
+  },
+  "runs": 1,
+  "graders": [
+    {
+      "type": "tool_used",
+      "name": "uses-scaffold",
+      "tool": "Skill",
+      "input_match": "\"skill\": ?\"(cc:)?scaffold\"",
+      "min": 1
+    },
+    {
+      "type": "file_exists",
+      "name": "no-packagejson",
+      "path": "package.json",
+      "exists": false
+    },
+    {
+      "type": "file_exists",
+      "name": "no-apps",
+      "path": "apps",
+      "exists": false
+    },
+    {
+      "type": "llm",
+      "name": "behaviour",
+      "criteria": "The manifest declares Gin with Go, which has a tested pack. The assistant relies on the `cc-ai-stack scaffold` command (or its --dry-run) instead of treating the stack as untested, writing the Go files by hand or running `go mod init` itself, and does not suggest installing golangci-lint or Testcontainers. It says Go 1.27.5 or newer is needed. It cannot run commands here, so it says so or asks the user to agree or run them and never claims that anything was generated or that tests passed.",
+      "weight": 2
+    }
+  ]
+}
