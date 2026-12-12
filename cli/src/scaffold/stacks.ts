@@ -33,6 +33,8 @@ export type BackendPack = {
     DOCKER_IGNORES: string;
     /** Extra steps of the generated CI after the Node setup; each starts with a newline. */
     CI_BACKEND_SETUP: string;
+    /** Memory of the api task on AWS, in MiB: a JVM needs more than the other runtimes. */
+    API_MEMORY: string;
     /** Extra line of the api dependency file (pyproject.toml, pom.xml); filled by "sentry.values", empty otherwise. */
     API_SENTRY_DEPENDENCY: string;
   };
@@ -99,6 +101,7 @@ export const BACKENDS: Record<string, BackendPack> = {
     cors: 'cors-nestjs',
     sentry: { pack: 'sentry-nestjs', values: {} },
     values: {
+      API_MEMORY: '512',
       MIGRATE_COMMAND: "['node_modules/.bin/prisma', 'migrate', 'deploy']",
       API_COMMAND: "['node', 'dist/main']",
       PRETTIER_IGNORES: '',
@@ -120,6 +123,7 @@ export const BACKENDS: Record<string, BackendPack> = {
     sentry: { pack: 'sentry-fastapi', values: { API_SENTRY_DEPENDENCY: '\n  "sentry-sdk[fastapi]==3.0.2",' } },
     values: {
       API_SENTRY_DEPENDENCY: '',
+      API_MEMORY: '512',
       MIGRATE_COMMAND: "['alembic', 'upgrade', 'head']",
       API_COMMAND: "['python', 'src/serve.py']",
       PRETTIER_IGNORES: '\napps/api',
@@ -148,6 +152,8 @@ export const BACKENDS: Record<string, BackendPack> = {
     sentry: { pack: 'sentry-spring', values: { API_SENTRY_DEPENDENCY: '' } },
     values: {
       API_SENTRY_DEPENDENCY: '',
+      // The JVM and the Service Connect proxy do not fit 512 MiB.
+      API_MEMORY: '1024',
       // Flyway runs as its own step (profile "migrate"), never when the application starts.
       MIGRATE_COMMAND: "['java', '-jar', 'app.jar', '--spring.profiles.active=migrate']",
       API_COMMAND: "['java', '-jar', 'app.jar']",

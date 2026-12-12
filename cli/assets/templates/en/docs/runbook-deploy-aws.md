@@ -52,6 +52,7 @@ The deploy stops before the services change, so the old release keeps running. T
 
 - Prisma (NestJS): every later deploy is refused (error `P3009`) until the failure is resolved. Undo by hand anything the migration changed, then mark it rolled back with a one-off task of the `migrate` family and the command `node_modules/.bin/prisma migrate resolve --rolled-back <migration-name>` (`aws ecs run-task --overrides` on the `migrate` container), or from a machine that can reach the database.
 - Alembic (FastAPI): the migration runs in a transaction and is undone. Fix it and deploy again. Statements that cannot run in a transaction (such as `CREATE INDEX CONCURRENTLY`) are the exception: check them by hand.
+- Flyway (Spring Boot): on PostgreSQL the migration runs in a transaction and is undone, and nothing is recorded, so no repair is needed. Fix the file and deploy again. Statements that cannot run in a transaction (such as `CREATE INDEX CONCURRENTLY`) are the exception: check them by hand. Never edit a migration that was already applied (the checksum no longer matches and the next deploy is refused): add a new `V<n>__name.sql`.
 
 ## Backup and restore
 

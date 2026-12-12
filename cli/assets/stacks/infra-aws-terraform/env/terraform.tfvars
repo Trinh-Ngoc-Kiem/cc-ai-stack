@@ -16,7 +16,7 @@ allow_plain_http = false
 nat_gateway = __ENV_IS_PROD__
 
 api_cpu           = 256
-api_memory        = 512
+api_memory        = __API_MEMORY__
 web_cpu           = 256
 web_memory        = 512
 desired_count     = 1

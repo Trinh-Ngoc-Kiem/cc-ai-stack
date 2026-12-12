@@ -169,6 +169,31 @@ describe('Spring Boot generated project', () => {
   });
 });
 
+describe('[C-TF-01] Spring Boot on AWS', () => {
+  const aws = (m: Manifest) => { m.infra.target = 'aws-ecs'; m.infra.iac = 'terraform'; };
+
+  it('gives the api task 1024 MiB, and the other backends keep 512', async () => {
+    const { root } = await scaffolded(aws);
+    expect(read(root, 'infra/terraform/envs/dev/terraform.tfvars')).toMatch(/^api_memory\s+= 1024$/m);
+    const nest = loadPreset('nest-next-pg', { name: 'demo', lang: 'en' });
+    aws(nest);
+    const nestRoot = tempDir();
+    writeFiles(nestRoot, projectFiles(nest));
+    await runScaffold(nestRoot, nest, async (step, cwd) => {
+      mkdirSync(join(cwd, step.app), { recursive: true });
+      writeFileSync(join(cwd, step.app, 'package.json'), '{"name":"g","scripts":{}}');
+    });
+    expect(read(nestRoot, 'infra/terraform/envs/dev/terraform.tfvars')).toMatch(/^api_memory\s+= 512$/m);
+  });
+
+  it('runs the api and the migration as two commands of the same image', async () => {
+    const { root } = await scaffolded(aws);
+    const tasks = read(root, 'infra/terraform/modules/app/ecs.tf');
+    expect(tasks).toContain('["java", "-jar", "app.jar", "--spring.profiles.active=migrate"]');
+    expect(tasks).toContain('["java", "-jar", "app.jar"]');
+  });
+});
+
 const question = (field: string) => QUESTIONS.find((q) => q.field === field)!;
 
 describe('Spring Boot in the catalog', () => {

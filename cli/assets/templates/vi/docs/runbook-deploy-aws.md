@@ -52,6 +52,7 @@ Deploy dừng trước khi service đổi, nên bản cũ vẫn chạy. Lỗi v�
 
 - Prisma (NestJS): mọi lần deploy sau bị từ chối (lỗi `P3009`) cho tới khi xử lý xong. Hoàn tác tay những gì migration đã đổi, rồi đánh dấu rolled back bằng một task riêng của family `migrate` với lệnh `node_modules/.bin/prisma migrate resolve --rolled-back <tên-migration>` (`aws ecs run-task --overrides` trên container `migrate`), hoặc từ máy kết nối được tới database.
 - Alembic (FastAPI): migration chạy trong transaction và được hoàn tác. Sửa rồi deploy lại. Ngoại lệ là câu lệnh không chạy được trong transaction (như `CREATE INDEX CONCURRENTLY`): kiểm tra tay.
+- Flyway (Spring Boot): trên PostgreSQL migration chạy trong transaction nên được hoàn tác và không ghi nhận gì, không cần `repair`. Sửa file rồi deploy lại. Ngoại lệ là câu lệnh không chạy được trong transaction (như `CREATE INDEX CONCURRENTLY`): kiểm tra tay. Không sửa migration đã áp dụng (checksum lệch và các lần deploy sau bị từ chối): thêm file `V<n>__ten.sql` mới.
 
 ## Backup và khôi phục
 
