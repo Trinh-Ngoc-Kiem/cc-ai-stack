@@ -1,8 +1,8 @@
 # Plan: Claude-stack-AI — bộ skill, workflow, sub-agent cho dự án dùng AI coding agent
 
-- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); giai đoạn 2 đã xong và phát hành 0.5.0 ([`plan-phase-2.md`](plan-phase-2.md)); giai đoạn 3 đã xong và phát hành 0.6.0 ([`plan-phase-3.md`](plan-phase-3.md)); giai đoạn 3b đã phát hành 0.7.0, còn deploy trên VPS thật ([`plan-phase-3b.md`](plan-phase-3b.md)); giai đoạn 3c đã phát hành 0.8.0 ([`plan-phase-3c.md`](plan-phase-3c.md)); giai đoạn 3d đã phát hành 0.9.0 ([`plan-phase-3d.md`](plan-phase-3d.md)); giai đoạn 4a đã xong 2026-12-11, phát hành qua GitHub Actions ([`plan-phase-4a.md`](plan-phase-4a.md)); giai đoạn 4b đã xong và phát hành 0.10.0 ([`plan-phase-4b.md`](plan-phase-4b.md)); tiếp theo là giai đoạn 5, chưa có plan
+- **Trạng thái:** Giai đoạn 0 và 1 đã xong ([`plan-phase-1.md`](plan-phase-1.md)); giai đoạn 1b đã xong và phát hành 0.4.0 ([`plan-phase-1b.md`](plan-phase-1b.md)); giai đoạn 2 đã xong và phát hành 0.5.0 ([`plan-phase-2.md`](plan-phase-2.md)); giai đoạn 3 đã xong và phát hành 0.6.0 ([`plan-phase-3.md`](plan-phase-3.md)); giai đoạn 3b đã phát hành 0.7.0, còn deploy trên VPS thật ([`plan-phase-3b.md`](plan-phase-3b.md)); giai đoạn 3c đã phát hành 0.8.0 ([`plan-phase-3c.md`](plan-phase-3c.md)); giai đoạn 3d đã phát hành 0.9.0 ([`plan-phase-3d.md`](plan-phase-3d.md)); giai đoạn 4a đã xong 2026-12-11, phát hành qua GitHub Actions ([`plan-phase-4a.md`](plan-phase-4a.md)); giai đoạn 4b đã xong và phát hành 0.10.0 ([`plan-phase-4b.md`](plan-phase-4b.md)); tiếp theo là giai đoạn 5a, plan đã duyệt, chưa triển khai ([`plan-phase-5a.md`](plan-phase-5a.md))
 - **Ngày tạo:** 2026-12-08
-- **Cập nhật lần cuối:** 2026-12-11 (thêm giai đoạn 4a — phát hành qua GitHub Actions, 4b — lệnh `add`/`update`, làm trước các stack AWS + Terraform, Spring Boot, Go; các stack đó chuyển sang giai đoạn 5, phần mở rộng còn lại sang giai đoạn 6; duyệt plan 4a, 4b theo đề xuất). Trước đó: 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
+- **Cập nhật lần cuối:** 2026-12-12 (thêm plan giai đoạn 5a — AWS ECS Fargate + Terraform, duyệt theo đề xuất). Trước đó: 2026-12-11 (thêm giai đoạn 4a — phát hành qua GitHub Actions, 4b — lệnh `add`/`update`, làm trước các stack AWS + Terraform, Spring Boot, Go; các stack đó chuyển sang giai đoạn 5, phần mở rộng còn lại sang giai đoạn 6; duyệt plan 4a, 4b theo đề xuất). Trước đó: 2026-12-08 (thêm mục 4b: CLI một lệnh `init`; chốt stack T1, mở rộng catalog lựa chọn, tên gói `cc-ai-stack`, public, song ngữ; thêm mục 8b chiến lược kiểm thử; chốt license MIT, infra T1, tài khoản publish; thêm mục 4c tích hợp dự án có sẵn `adopt`; thêm mục 6b gợi ý bước tiếp theo; gộp plugin thành `cc` (lệnh `/cc:<skill>`), rút gọn tên skill; tạo README.md + README.vi.md; duyệt mục 4c, 6b)
 
 ## 1. Mục tiêu
 
@@ -397,7 +397,7 @@ Plan chi tiết: [`plan-phase-4b.md`](plan-phase-4b.md) (đã duyệt 2026-12-11
 
 ### Giai đoạn 5 — Các stack T2 còn lại lên T1
 Mỗi stack một plan riêng, theo thứ tự ưu tiên, dùng bảng pack làm ở 3b; mỗi stack mới phải `update`/`add` được như 4b.
-- 5a — AWS + Terraform (kèm Terraform skeleton chuyển từ giai đoạn 3).
+- 5a — AWS (ECS Fargate) + Terraform (kèm Terraform skeleton chuyển từ giai đoạn 3). Plan chi tiết: [`plan-phase-5a.md`](plan-phase-5a.md) (đã duyệt 2026-12-12 theo đề xuất, ≈7,5 ngày).
 - 5b — Spring Boot.
 - 5c — Go.
 
