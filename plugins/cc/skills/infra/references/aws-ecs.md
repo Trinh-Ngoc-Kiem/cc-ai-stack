@@ -22,6 +22,10 @@ Shape: VPC (2 AZs), ALB, ECS Fargate (api, web; Service Connect gives the api th
 - GitHub Environment variables from `terraform output -json github_variables`; required reviewers on `prod`.
 - DNS and ACM when there is a domain; the Sentry DSN secret when Sentry is on.
 
+## What the module does not do (list as options, not as facts)
+
+No cross-region backup copy, no retention beyond the 7 days of RDS automated backups plus the `predeploy` snapshots, no CloudWatch alarms or alerting, no WAF, no autoscaling, no custom JWT or application secret (add the secret and its IAM policy yourself). Tested restore: nobody has run one until the project's own restore test is dated in `docs/infra.md`.
+
 ## Cost table (write it with the date the prices were checked)
 
 Rough us-east-1 figures from the plan of phase 5a: `dev` 45-55 USD a month (ALB about 18, two small tasks about 18, RDS `db.t4g.micro` with 20 GB about 15, logs, ECR and secrets a few); `prod` adds a NAT gateway (about 33) and Multi-AZ RDS if enabled (about +15). Check the current prices before writing the table.

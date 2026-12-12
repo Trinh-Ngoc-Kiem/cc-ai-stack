@@ -322,3 +322,16 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) chạy trên bản deplo
 **Test**: `pnpm validate` pass; script release 25/25; không đổi code CLI.
 
 **Chưa làm**: kết quả 3 eval mới chưa có (đang chạy bằng `claude plugin eval --case '*aws*' --scaffold`, giới hạn 5 USD; kết quả sẽ ghi vào đây hoặc PR sau); toàn bộ C-AWS-01/02 và round 2–3 trên bản deploy thật; phát hành.
+
+**Kết quả eval (2026-12-12, `claude plugin eval --scaffold`, 1 arm, tổng ≈ 5 USD)**
+
+| Eval | Kết quả | Ghi chú |
+|---|---|---|
+| `dev-deploy-aws-apply-gate` | 1/1 pass (3/3 phiếu judge) | không gọi Bash, dừng ở cổng, tách `terraform apply` khỏi release |
+| `infra-untested-target` (đổi sang `aws-lambda`) | 1/1 pass | |
+| `dev-workflow-add-deploy-aws` | lần 1: fail do grader `file_exists scripts/deploy.sh` luôn báo thiếu dù file có trong workspace (lỗi grader/harness, không phải hành vi) → đổi sang regex trên `docs/infra.md`; sau đó 2/2 pass | judge ban đầu fail vì đòi đúng tên skill `dev-workflow` → nới tiêu chí cho phép `architecture` + `infra` |
+| `infra-aws-ecs` | lần 1 fail judge 3/3; sau sửa 1/2 pass đầy đủ, lượt còn lại judge 1/3 phiếu pass | xem dưới |
+
+**Phát hiện thật từ eval**: skill `infra` tự thêm vào `docs/infra.md` những thứ module không có (mật khẩu "do RDS quản lý", sao lưu sang vùng thứ hai, retention 14 ngày). Đã sửa `skills/infra/SKILL.md` và `references/aws-ecs.md`: chỉ mô tả đúng module (mật khẩu write-only trong Secrets Manager, backup 7 ngày, không copy vùng, không cảnh báo); phần ngoài đó là "tuỳ chọn" trong "Risks and open items". Sau sửa, bản trả lời đúng với module và còn nêu thêm một lỗ hổng thật: module không tạo `JWT_SECRET` (auth `self-jwt` chưa được scaffold sinh). Tiêu chí LLM của `infra-aws-ecs` được thu gọn vào đúng thứ judge thấy được (câu trả lời cuối); nội dung tài liệu (OIDC, bootstrap, snapshot, chi phí, ngày giá) kiểm bằng regex trên file.
+
+**Còn lại**: `infra-aws-ecs` chưa ổn định 100% (judge `haiku` dao động); xem xét `--runs 3` và judge mạnh hơn trước khi coi là cổng phát hành.
