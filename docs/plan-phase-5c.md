@@ -326,9 +326,9 @@ Image api: **36,2 MB**, user `app` không root; chạy bằng `wget` của busyb
 
 - ~~Job `terraform` cho `gin-vite-aws`~~: đã xanh trên CI (PR #72).
 - Biến thể `gin-vite-sentry` và `gin-nuxt-expo-sentry` chưa chạy trọn `exercise-project.sh` (chưa chạy Expo `doctor`, `actionlint`, build Nuxt, Playwright) — chỉ phần api; CI sẽ chạy.
-- Job `upgrade` (C-UPD) với dự án Go sinh ra bằng bản rc; `update` chỉ kiểm bằng unit test.
-- Eval A6 (3 case mới đã viết, chưa chạy); Windows; AWS thật.
-- `adopt` round-trip chỉ kiểm qua `detect().manifest`, chưa chạy lệnh `adopt` trên dự án Go.
+- Nâng cấp `update` thật cho dự án Go (cần một bản Go sau `0.13.0`; hiện chỉ có một bản có Go). Đã thử sau phát hành: sửa tay `go.mod`, `handler.go`, `Dockerfile` rồi `update` → báo up to date, không đụng file nào.
+- Windows; AWS thật.
+- ~~`adopt` round-trip~~: đã chạy sau phát hành (xem "Kiểm sau phát hành").
 - **Phát hành:** bỏ qua `0.13.0-rc.0`; dry run rồi bản thật `0.13.0` (`latest`, có provenance), tag `cli--v0.13.0` và `cc--v0.13.0`, GitHub Release. `scaffold-e2e` xanh trên PR #72 gồm `gin-*`, deploy `gin-next-pg`, `terraform (gin-vite-aws)`.
 
 ### Điểm cần chú ý khi vận hành
@@ -338,3 +338,19 @@ Image api: **36,2 MB**, user `app` không root; chạy bằng `wget` của busyb
 - Người dùng `update` sẽ thấy `docs/runbook-deploy.md` đổi chỉ khi dự án là Gin; dự án khác không đổi hash. `dependabot.yml` thêm `gomod` ở `/apps/api` cho Go.
 - Windows: script dùng `sh`/`test`; dùng WSL hoặc Git Bash.
 - Cổng 5433 trên máy dev đang bị một Postgres khác chiếm: khi chạy tay đã đặt `DB_TEST_PORT=55433` và sửa `DATABASE_URL_TEST` trong `.env`.
+
+### Kiểm sau phát hành (2026-12-12, trên `0.13.0` từ npm)
+
+- `init --preset gin-next-pg --yes` + `scaffold`: 72 file; `gofmt`, `go vet` (cả tag `e2e`), `staticcheck` sạch; `go test` pass, coverage 88,3% (ngưỡng 80); `go build` ra `bin/api`.
+- `detect`/`adopt`/`update`/`remove` trên dự án Go: `detect` nhận `go`, `gin`, `gorm`, `go-test`; `adopt --yes` tạo 8 thay đổi, commit trên branch `chore/adopt-cc-ai-stack`; `update` báo up to date; `remove --yes` gỡ sạch.
+- Provenance (`npm publish` và SLSA v1) có trên cả hai gói `0.13.0`; plugin `cc` cập nhật lên 0.13.0.
+- Eval A6 (`claude plugin eval`, 3 lần mỗi case, tổng $7,66):
+
+| Case | Có plugin | Không có plugin |
+|---|---|---|
+| `scaffold-go-preset` | 1,00 | 0,25 |
+| `infra-go-migrate` | 0,93 (1,00 / 0,78 / 1,00) | 0,22 |
+| `dev-project-setup-go-api` | **0,83** (1,00 / 0,50 / 1,00) | 0,50 |
+
+  Mọi grader cứng qua ở mọi lần; chỉ phiếu của LLM-judge `behaviour` lệch (kết quả không ghi lý do). `dev-project-setup-go-api` dưới mục tiêu 90%, cùng kiểu với các case yếu của `dev-project-setup` từ 4b: ghi nhận, chưa sửa (task chung cho skill này, không riêng Go).
+- Lệch nhỏ của `detect`: bảng mặc định không hiện dòng `workflow.unit` (có trong `--json`); chưa kiểm với dự án không phải Go.
