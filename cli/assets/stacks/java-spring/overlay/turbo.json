@@ -1,0 +1,10 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": { "outputs": ["target/app.jar"], "passThroughEnv": ["JAVA_HOME", "JAVA_TOOL_OPTIONS", "MAVEN_*"] },
+    "lint": { "passThroughEnv": ["JAVA_HOME", "JAVA_TOOL_OPTIONS", "MAVEN_*"] },
+    "typecheck": { "passThroughEnv": ["JAVA_HOME", "JAVA_TOOL_OPTIONS", "MAVEN_*"] },
+    "test": { "outputs": ["target/site/jacoco/**"], "passThroughEnv": ["JAVA_HOME", "JAVA_TOOL_OPTIONS", "MAVEN_*"] },
+    "dev": { "cache": false, "persistent": true, "passThroughEnv": ["JAVA_HOME", "JAVA_TOOL_OPTIONS", "MAVEN_*", "DATABASE_URL", "PORT"] }
+  }
+}

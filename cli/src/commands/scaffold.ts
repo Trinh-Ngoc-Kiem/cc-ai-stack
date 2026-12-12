@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { detectLang, translate } from '../i18n/i18n';
-import { atLeast, execRunner, UV_HINT, versionOf } from './doctor';
+import { atLeast, execRunner, JDK_HINT, UV_HINT, versionOf } from './doctor';
 import { loadManifest, MANIFEST_PATH } from '../manifest/io';
 import { nodeSatisfies, planScaffold, versions } from '../scaffold/plan';
 import { runScaffold } from '../scaffold/run';
@@ -39,6 +39,14 @@ export async function scaffold(options: { dir?: string; dryRun?: boolean; lang?:
     const minimum = versions().uv!;
     if (!uv.ok || !atLeast(versionOf(uv.output), minimum)) {
       throw new Error(t('scaffold.uv', { version: minimum, url: UV_HINT }));
+    }
+  }
+  // The generated project is built with the JDK on this machine until it goes into an image.
+  if (manifest.backend.framework === 'spring-boot') {
+    const javac = await execRunner('javac', ['-version']);
+    const minimum = versions().java!;
+    if (!javac.ok || !atLeast(versionOf(javac.output), minimum)) {
+      throw new Error(t('scaffold.java', { version: minimum, url: JDK_HINT }));
     }
   }
   const result = await runScaffold(root, manifest);

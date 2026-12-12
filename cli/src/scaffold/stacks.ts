@@ -33,8 +33,8 @@ export type BackendPack = {
     DOCKER_IGNORES: string;
     /** Extra steps of the generated CI after the Node setup; each starts with a newline. */
     CI_BACKEND_SETUP: string;
-    /** Extra line of the Python dependencies; filled by "sentry.values", empty otherwise. */
-    PY_SENTRY_DEPENDENCY: string;
+    /** Extra line of the api dependency file (pyproject.toml, pom.xml); filled by "sentry.values", empty otherwise. */
+    API_SENTRY_DEPENDENCY: string;
   };
 };
 
@@ -104,7 +104,7 @@ export const BACKENDS: Record<string, BackendPack> = {
       PRETTIER_IGNORES: '',
       DOCKER_IGNORES: '',
       CI_BACKEND_SETUP: '',
-      PY_SENTRY_DEPENDENCY: '',
+      API_SENTRY_DEPENDENCY: '',
     },
   },
   fastapi: {
@@ -117,9 +117,9 @@ export const BACKENDS: Record<string, BackendPack> = {
     postSteps: [{ command: 'uv', args: ['lock', '--directory', 'api'] }],
     packs: ['py-fastapi', 'pg-sqlalchemy'],
     cors: 'cors-fastapi',
-    sentry: { pack: 'sentry-fastapi', values: { PY_SENTRY_DEPENDENCY: '\n  "sentry-sdk[fastapi]==3.0.2",' } },
+    sentry: { pack: 'sentry-fastapi', values: { API_SENTRY_DEPENDENCY: '\n  "sentry-sdk[fastapi]==3.0.2",' } },
     values: {
-      PY_SENTRY_DEPENDENCY: '',
+      API_SENTRY_DEPENDENCY: '',
       MIGRATE_COMMAND: "['alembic', 'upgrade', 'head']",
       API_COMMAND: "['python', 'src/serve.py']",
       PRETTIER_IGNORES: '\napps/api',
@@ -131,6 +131,35 @@ export const BACKENDS: Record<string, BackendPack> = {
         '        with:',
         "          version: '__UV_VERSION__'",
         '          enable-cache: true',
+      ].join('\n'),
+    },
+  },
+  'spring-boot': {
+    language: 'java',
+    orm: 'hibernate',
+    unit: 'junit',
+    // There is no official generator that can be pinned: the overlays write every file of apps/api.
+    generators: [],
+    testRunner: 'JUnit',
+    // Maven has no lockfile to create.
+    postSteps: [],
+    packs: ['java-spring', 'pg-jpa-flyway'],
+    cors: 'cors-spring',
+    sentry: { pack: 'sentry-spring', values: { API_SENTRY_DEPENDENCY: '' } },
+    values: {
+      API_SENTRY_DEPENDENCY: '',
+      // Flyway runs as its own step (profile "migrate"), never when the application starts.
+      MIGRATE_COMMAND: "['java', '-jar', 'app.jar', '--spring.profiles.active=migrate']",
+      API_COMMAND: "['java', '-jar', 'app.jar']",
+      PRETTIER_IGNORES: '\napps/api',
+      DOCKER_IGNORES: '\n**/target',
+      CI_BACKEND_SETUP: [
+        '',
+        '      - uses: actions/setup-java@v6',
+        '        with:',
+        '          distribution: temurin',
+        "          java-version: '__JAVA_VERSION__'",
+        '          cache: maven',
       ].join('\n'),
     },
   },

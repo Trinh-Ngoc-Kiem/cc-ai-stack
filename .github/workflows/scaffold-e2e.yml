@@ -41,6 +41,7 @@ jobs:
           - { name: nest-vue-pg, preset: nest-vue-pg }
           - { name: nest-nuxt-pg, preset: nest-nuxt-pg }
           - { name: fastapi-next-pg, preset: fastapi-next-pg }
+          - { name: spring-next-pg, preset: spring-next-pg }
           # Not presets: together they build every Sentry pack.
           - { name: nest-next-sentry, preset: nest-next-pg, observability: sentry }
           - { name: fastapi-vite-sentry, preset: fastapi-next-pg, observability: sentry, web: react-vite }
@@ -62,6 +63,12 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.13'
+      # Keep in step with "java" in cli/assets/stacks/versions.json.
+      - if: startsWith(matrix.preset, 'spring')
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the CLI
         run: pnpm install --frozen-lockfile && pnpm build
       - name: Generate and exercise the project

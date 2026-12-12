@@ -106,7 +106,7 @@ The AWS target (0.11.0) has not run on a real AWS account yet: try it in a sandb
 | `update [dir]` | Bring the files this tool manages up to this version, keeping your edits. Flags: `--dry-run`, `--yes`, `--no-branch` |
 | `remove` | Remove everything cc-ai-stack added (asks about files you changed) |
 
-Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` and `nest-vue-pg` (`nest-react-pg` with Nuxt or Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`), `nest-next-aws` (`nest-next-pg` deployed to AWS ECS Fargate with Terraform).
+Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` and `nest-vue-pg` (`nest-react-pg` with Nuxt or Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `spring-next-pg` (Spring Boot + Next.js + PostgreSQL/JPA + Flyway, needs JDK 25), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`), `nest-next-aws` (`nest-next-pg` deployed to AWS ECS Fargate with Terraform).
 
 ## Claude Code commands (`/cc:*`)
 

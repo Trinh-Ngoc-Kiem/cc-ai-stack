@@ -131,9 +131,13 @@ export function planScaffold(manifest: Manifest): Plan {
     steps: [...api.generators.map((g) => npx('api', g)), npx('web', web.generator), ...(mobile ? [npx('mobile', mobile.generator)] : [])],
     postSteps: api.postSteps.map((step) => ({ app: 'api', ...step })),
     values: {
-      // Backend values may themselves name the pinned uv version.
-      ...Object.fromEntries(Object.entries(api.values).map(([key, value]) => [key, value.replaceAll('__UV_VERSION__', pinned.uv!)])),
+      // Backend values may themselves name the pinned uv or Java version.
+      ...Object.fromEntries(
+        Object.entries(api.values).map(([key, value]) => [key, value.replaceAll('__UV_VERSION__', pinned.uv!).replaceAll('__JAVA_VERSION__', pinned.java!)]),
+      ),
       UV_VERSION: pinned.uv!,
+      JAVA_VERSION: pinned.java!,
+      TEMURIN_VERSION: pinned.temurin!,
       // The same commands as a Terraform list, for the ECS task definitions.
       API_COMMAND_HCL: hclList(api.values.API_COMMAND),
       MIGRATE_COMMAND_HCL: hclList(api.values.MIGRATE_COMMAND),

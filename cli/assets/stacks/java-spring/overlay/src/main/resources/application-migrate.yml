@@ -1,0 +1,6 @@
+# Applies the pending migrations and exits: 0 when done, not 0 when one fails.
+spring:
+  main:
+    web-application-type: none
+  flyway:
+    enabled: true

@@ -131,14 +131,18 @@ export const QUESTIONS: Question[] = [
           { implies: { 'backend.framework': 'fastapi', 'data.orm': 'sqlalchemy', 'workflow.unit': 'pytest' } },
         ],
         go: ['Go', 'Go', { implies: { 'data.orm': 'gorm', 'workflow.unit': 'go-test' } }],
-        java: ['Java', 'Java', { implies: { 'data.orm': 'hibernate', 'workflow.unit': 'junit' } }],
+        java: [
+          'Java',
+          'Java',
+          { implies: { 'backend.framework': 'spring-boot', 'data.orm': 'hibernate', 'workflow.unit': 'junit' } },
+        ],
         kotlin: ['Kotlin', 'Kotlin', { implies: { 'data.orm': 'hibernate', 'workflow.unit': 'junit' } }],
         csharp: ['C#', 'C#', { implies: { 'data.orm': 'ef-core', 'workflow.unit': 'xunit' } }],
         php: ['PHP', 'PHP', { implies: { 'data.orm': 'eloquent', 'workflow.unit': 'phpunit' } }],
         rust: ['Rust', 'Rust', { implies: { 'data.orm': 'none', 'workflow.unit': 'cargo-test' } }],
         ruby: ['Ruby', 'Ruby', { implies: { 'data.orm': 'none', 'workflow.unit': 'rspec' } }],
       },
-      { t1: ['typescript', 'python'] },
+      { t1: ['typescript', 'python', 'java'] },
     ),
   },
   {
@@ -168,7 +172,7 @@ export const QUESTIONS: Question[] = [
         rails: ['Ruby on Rails', 'Ruby on Rails', lang('ruby')],
         elysia: ['Elysia (Bun)', 'Elysia (Bun)', { ...lang('typescript'), implies: { 'workflow.unit': 'bun-test' } }],
       },
-      { t1: ['nestjs', 'fastapi'], t2: ['fastify', 'hono', 'express', 'gin', 'echo', 'chi', 'spring-boot'] },
+      { t1: ['nestjs', 'fastapi', 'spring-boot'], t2: ['fastify', 'hono', 'express', 'gin', 'echo', 'chi'] },
     ),
   },
   {
@@ -330,7 +334,7 @@ export const QUESTIONS: Question[] = [
         'ef-core': ['EF Core', 'EF Core', lang('csharp')],
         eloquent: ['Eloquent', 'Eloquent', lang('php')],
       },
-      { t1: ['prisma', 'sqlalchemy'], t2: ['drizzle'] },
+      { t1: ['prisma', 'sqlalchemy', 'hibernate'], t2: ['drizzle'] },
     ),
   },
   {
@@ -535,7 +539,7 @@ export const QUESTIONS: Question[] = [
         rspec: ['RSpec', 'RSpec', lang('ruby')],
         'bun-test': ['bun test', 'bun test', lang('typescript')],
       },
-      { t1: ['jest', 'vitest', 'pytest'] },
+      { t1: ['jest', 'vitest', 'pytest', 'junit'] },
     ),
   },
   {

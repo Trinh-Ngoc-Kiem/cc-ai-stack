@@ -106,7 +106,7 @@ Target AWS (0.11.0) chưa chạy trên tài khoản AWS thật: hãy thử trên
 | `update [dir]` | Đưa file do tool quản lý lên version này, giữ chỗ bạn đã sửa. Cờ: `--dry-run`, `--yes`, `--no-branch` |
 | `remove` | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
 
-Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` và `nest-vue-pg` (`nest-react-pg` dùng Nuxt hoặc Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` thêm app Expo ở `apps/mobile`), `nest-next-aws` (`nest-next-pg` deploy lên AWS ECS Fargate bằng Terraform).
+Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` và `nest-vue-pg` (`nest-react-pg` dùng Nuxt hoặc Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `spring-next-pg` (Spring Boot + Next.js + PostgreSQL/JPA + Flyway, cần JDK 25), `nest-next-expo-pg` (`nest-next-pg` thêm app Expo ở `apps/mobile`), `nest-next-aws` (`nest-next-pg` deploy lên AWS ECS Fargate bằng Terraform).
 
 ## Lệnh trong Claude Code (`/cc:*`)
 

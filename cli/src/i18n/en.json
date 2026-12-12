@@ -47,6 +47,7 @@
   "scaffold.packs": "Overlays",
   "scaffold.later": "Declared but not generated (add them as tasks)",
   "scaffold.uv": "Scaffolding a FastAPI project needs uv {version} or newer: {url}",
+  "scaffold.java": "Scaffolding a Spring Boot project needs a JDK (not only a JRE) {version} or newer: {url}",
   "scaffold.node": "Node {version} is too old for the generators. Use 22.22.3+, 24.15+ or 26+.",
   "scaffold.noCommands": "CLAUDE.md has no \"Commands\" placeholder; add the project commands there yourself.",
   "scaffold.next": "Next: copy .env.example to .env, then pnpm install && pnpm db:up && pnpm lint && pnpm test && pnpm build",
