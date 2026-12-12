@@ -143,6 +143,25 @@ describe('deleting volumes', () => {
   }
 });
 
+describe('[C-HOOK-01] infrastructure and the cloud CLI', () => {
+  for (const command of [
+    'terraform destroy', 'tofu destroy', 'terraform -chdir=infra/terraform/envs/dev destroy', 'terraform destroy -auto-approve', 'terraform apply -destroy',
+    'terraform apply -auto-approve', 'tofu apply --auto-approve', 'terraform -chdir=infra/terraform/envs/prod apply -auto-approve=true', 'cd infra/terraform/envs/dev && terraform apply -auto-approve',
+    'aws rds delete-db-instance --db-instance-identifier app-prod --skip-final-snapshot', 'aws --region us-east-1 rds delete-db-instance --db-instance-identifier x',
+    'aws --profile prod rds delete-db-snapshot --db-snapshot-identifier s', 'aws rds delete-db-cluster --db-cluster-identifier c', 'aws s3 rb s3://bucket --force', 'aws s3api delete-bucket --bucket b',
+    'sudo terraform destroy', 'bash -c "terraform destroy"',
+  ]) {
+    it(`asks for ${JSON.stringify(command)}`, () => assert.equal(run(command), 'ask'));
+  }
+  for (const command of [
+    'terraform plan', 'terraform -chdir=infra/terraform/envs/dev plan -out=plan.bin', 'terraform apply plan.bin', 'terraform apply', 'terraform init -backend-config="bucket=b"', 'terraform validate', 'terraform fmt -check', 'terraform output -json github_variables',
+    'tofu plan', 'terraform test', 'aws ecs describe-services --cluster c --services api web', 'aws rds describe-db-snapshots', 'aws --region us-east-1 rds describe-db-instances',
+    'aws s3 ls', 'aws logs tail /ecs/app/api', 'echo "terraform destroy"', 'git commit -m "terraform apply -auto-approve"', 'aws rds create-db-snapshot --db-instance-identifier x --db-snapshot-identifier y',
+  ]) {
+    it(`allows ${JSON.stringify(command)}`, () => assert.equal(run(command), 'allow'));
+  }
+});
+
 describe('resetting a database', () => {
   const TEST_URL = 'postgresql://app:app@localhost:5433/app_test';
   for (const command of [

@@ -20,7 +20,8 @@ function followUp(input: AddInput): { commands: string[]; variables: string[] } 
   if (!input.code) return { commands: [], variables: [] };
   const [field] = input.edit.path;
   const scaffold = planScaffold(input.to);
-  if (field !== 'infra' && field !== 'mobile') return { commands: [], variables: [] };
+  // Deploying to AWS adds files only: Terraform is applied by a person, following docs/runbook-deploy.md.
+  if (input.edit.path[1] === 'target' || (field !== 'infra' && field !== 'mobile')) return { commands: [], variables: [] };
   const commands = ['pnpm install', ...scaffold.postSteps.map((s) => `(cd apps && ${s.command} ${s.args.join(' ')})`)];
   const mobileDsn = input.to.mobile === 'expo' && input.to.infra.observability === 'sentry' ? ['EXPO_PUBLIC_SENTRY_DSN'] : [];
   const variables =

@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5a — AWS (ECS Fargate) + Terraform lên T1
 
-- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); M1 đã merge (PR #61, mục 11); M2 đã code và qua review độc lập, chờ commit/PR (mục 11.2); M3–M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); M1 đã merge (PR #61, mục 11); M2 đã merge (PR #63, mục 11.2); M3 đã code, chờ commit/PR (mục 11.3); M4 chưa làm
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, pipeline deploy VPS), [`plan-phase-4b.md`](plan-phase-4b.md) (`update`/`add`, `ownership.json`)
@@ -299,3 +299,18 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) chạy trên bản deplo
 **Cần chú ý**: `ECR_PREFIX`, `AWS_ROLE_ARN`... là biến của GitHub Environment (lệnh `gh variable set` trong runbook); `prod` phải bật required reviewers.
 
 **Chưa kiểm**: chạy thật trên AWS (IAM của `CreateDBSnapshot`, `run-task` với network config lấy từ service, `ecs wait` thật); `shellcheck`/`actionlint` (không có trên máy); nhánh "tag `v*` khi không khai báo `prod`" không chạy trong CI vì preset có `[dev, prod]`; job CI GitHub chưa chạy; phát hành `0.11.0-rc.0` chưa làm (chờ anh/chị xác nhận).
+
+### 11.3 M3 — update, add, skill, hook, eval (2026-12-12)
+
+**Đã làm**
+- `ownership.json`: `tracked` thêm `infra/terraform/modules/**`, `bootstrap/**`, `.tflint.hcl`; `envs/**` vẫn là seed (không bao giờ ghi đè).
+- `update`: ghép 3 chiều file module như file tracked; khi có file `infra/terraform/**` được tạo/đổi/ghép/xung đột thì in nhắc chạy `terraform plan` và đọc kỹ trước `apply` (key `update.terraform`, vi/en).
+- `add deploy aws-ecs`: module mới; `infra.target` là `none`/`auto` → đặt `aws-ecs` + `iac: terraform` (sửa hai trường trong manifest, `edit.also`); `vps-compose` hoặc IaC khác → `add.taken`; dự án adopt → `add.adopted`; đã là `aws-ecs` → `already`. Không in nhắc biến Sentry/`pnpm install` cho module này.
+- Plugin `cc`: `infra` (nhánh `aws-ecs`, `references/aws-ecs.md`), `dev-deploy` (`references/aws-ecs.md`: `terraform apply` là cổng riêng, không `destroy`/`-auto-approve`), `scaffold`, `dev-project-setup/references/stacks.md`, agent `infra-reviewer` (checklist AWS); hook `guard.mjs` hỏi trước `terraform|tofu destroy`, `apply -destroy`, `apply -auto-approve`, `aws rds delete-db-instance|cluster|snapshot`, `aws s3 rb`, `aws s3api delete-bucket` (C-HOOK-01; `plan`, `describe-*`, `apply plan.bin` đi qua).
+- 3 eval: `infra-aws-ecs`, `dev-deploy-aws-apply-gate`, `dev-workflow-add-deploy-aws` (tên theo quy ước `<skill>-...` của `validate`, khác `add-deploy-aws` trong plan). Eval cũ `infra-untested-target` đổi sang `aws-lambda` vì `aws-ecs` nay đã được hỗ trợ.
+
+**Test**: 924 unit test pass (100%); coverage 98,59% dòng / 92,85% nhánh / 96,99% statements / 98,19% hàm; hook 302/302 (24 ca mới C-HOOK-01); `pnpm validate` pass; eslint sạch. Ca mới: C-UPD-01 (module ghép, tfvars không đổi, có nhắc plan, không nhắc khi không đổi), C-ADD-01 (target none → thêm pack, vps → taken, IaC khác → taken, adopt → refused, đã bật, liệt kê), dự án add có file giống hệt dự án sinh từ đầu.
+
+**Cần chú ý**: người dùng cập nhật CLI phải chạy `terraform plan` sau `update` (module có thể thay thế tài nguyên); CHANGELOG của CLI phải ghi bản nào đổi Terraform (làm ở M4).
+
+**Chưa kiểm**: 3 eval chưa chạy (cần runner eval, tốn token — nên chạy trước khi phát hành); `add deploy aws-ecs` trên dự án thật với generator thật; không có review độc lập cho M3 (plan chỉ yêu cầu M1, M2, M4).

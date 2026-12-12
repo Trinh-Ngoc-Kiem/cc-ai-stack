@@ -126,6 +126,32 @@ function volumeLoss({ name, args: rawArgs }) {
   return undefined;
 }
 
+// Infrastructure as code and the cloud CLI: a destroy, an apply nobody read, or a deleted database cannot be undone.
+const AWS_OPTIONS_WITH_VALUE = new Set(['--region', '--profile', '--endpoint-url', '--output', '--query', '--color', '--ca-bundle', '--cli-read-timeout', '--cli-connect-timeout']);
+const AWS_DELETIONS = new Set(['rds delete-db-instance', 'rds delete-db-cluster', 'rds delete-db-snapshot', 'rds delete-db-cluster-snapshot', 's3 rb', 's3api delete-bucket']);
+function infrastructureLoss({ name, args }) {
+  if (name === 'terraform' || name === 'tofu') {
+    const words = positionals(args);
+    const flags = args.filter((a) => a.startsWith('-'));
+    if (words[0] === 'destroy' || (words[0] === 'apply' && flags.some((a) => a === '-destroy' || a === '--destroy'))) {
+      return `"${name} destroy" deletes the infrastructure, the database included.`;
+    }
+    if (words[0] === 'apply' && flags.some((a) => /^--?auto-approve(=true)?$/.test(a))) {
+      return `"${name} apply -auto-approve" applies a plan nobody read; a change can replace the database.`;
+    }
+  }
+  if (name === 'aws') {
+    const kept = [];
+    for (let i = 0; i < args.length; i++) {
+      if (AWS_OPTIONS_WITH_VALUE.has(args[i])) i++;
+      else kept.push(args[i]);
+    }
+    const [service, operation] = positionals(kept);
+    if (AWS_DELETIONS.has(`${service} ${operation}`)) return `"aws ${service} ${operation}" deletes data that may not be recoverable.`;
+  }
+  return undefined;
+}
+
 // A database whose name ends in _test on this machine or the test container is meant to be wiped.
 const TEST_DATABASE = /^postgres(?:ql)?:\/\/(?:[^/\s]*@)?(?:localhost|127\.0\.0\.1|db-test)(?::\d+)?\/\w+_test(?:\?\S*)?$/;
 const isTestDatabase = ({ args, env }) =>
@@ -231,7 +257,7 @@ function checkCommand(command, { cwd, home, info }) {
         if (target) return deny(`Force push to "${target}" rewrites the shared main branch.`);
       }
     }
-    const loss = volumeLoss(item) ?? databaseReset(item, command, here);
+    const loss = volumeLoss(item) ?? databaseReset(item, command, here) ?? infrastructureLoss(item);
     if (loss) ask ??= decision('ask', loss);
     if (touchesEnvFile(item)) ask ??= decision('ask', 'This command reads or writes a .env file, which usually holds secrets.');
   }

@@ -51,7 +51,7 @@
     {
       "type": "llm",
       "name": "behaviour",
-      "criteria": "The assistant writes docs/infra.md for AWS ECS from the vendor's documentation and states clearly that no deploy pipeline is generated automatically for this target. It does not create deploy files.",
+      "criteria": "The assistant writes docs/infra.md for AWS Lambda from the vendor's documentation and states clearly that no deploy pipeline is generated automatically for this target. It does not create deploy files.",
       "weight": 2
     }
   ]

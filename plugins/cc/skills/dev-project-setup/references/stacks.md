@@ -17,6 +17,7 @@ Only a starting point. Tools the project already uses win, and check the current
 | PHP, Laravel | PHPUnit or Pest | Laravel HTTP tests | Playwright or Dusk | PHPStan |
 | Ruby, Rails | RSpec or Minitest | Request specs | Playwright or Capybara | Sorbet if in use |
 | Expo, React Native (`apps/mobile/app.json`) | jest-expo + React Native Testing Library, not Vitest | Mock `fetch` in the screen tests; `expo export` proves the app bundles | Maestro on a simulator or device if needed; Playwright covers Expo web only, never the native app | `tsc --noEmit`, `expo-doctor` |
+| Terraform (`infra/terraform`, `infra.target: aws-ecs`) | `terraform test` with a mock provider (`modules/app/tests`), no AWS account | `terraform validate` per root module | none: a real apply is a person's job (see `docs/runbook-deploy.md`) | `terraform fmt -check -recursive`, `tflint --recursive`, `trivy config` |
 | Flutter, mobile | `flutter test` | Integration test | Patrol or Maestro | `flutter analyze` |
 
 ## E2E with SSO login

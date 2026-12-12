@@ -95,11 +95,12 @@ function rewrite(managed: Managed, path: string, before: string, after: string):
 }
 
 /** Keeps the comments and the layout of the user. */
-function manifestItem(root: string, managed: Managed, { path, value, append }: Edit): Item {
+function manifestItem(root: string, managed: Managed, { path, value, append, also = [] }: Edit): Item {
   const before = readText(root, MANIFEST_PATH)!;
   const document = parseDocument(before);
   if (append) document.addIn(path, value);
   else document.setIn(path, value);
+  for (const field of also) document.setIn(field.path, field.value);
   return rewrite(managed, MANIFEST_PATH, before, String(document));
 }
 

@@ -138,6 +138,7 @@
   "update.pending": "Cần ghép tay, bản mới nằm ở: {files}",
   "update.conflicts": "Hãy giải dấu xung đột trong: {files}",
   "update.operations": "Lưu ý vận hành của các bản phát hành ở giữa",
+  "update.terraform": "File Terraform có thay đổi: chạy \"terraform plan\" ở từng môi trường và đọc kỹ trước khi \"apply\". Thay đổi có thể thay thế tài nguyên như database.",
   "update.plugin": "Cập nhật cả plugin: claude plugin update cc@cc-ai-stack",
   "update.dirty": "Working tree có file chưa commit hoặc chưa theo dõi. Hãy commit hoặc stash rồi chạy lại.",
   "next.added": "Đã thêm module",

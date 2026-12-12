@@ -9,6 +9,7 @@ import { planScaffold } from '../scaffold/plan';
 export const MODULES: Record<string, readonly string[]> = {
   sentry: [],
   mobile: ['expo'],
+  deploy: ['aws-ecs'],
   agent: IDS.agent,
   'dependency-bot': IDS.dependencyBot,
 };
@@ -28,7 +29,7 @@ export type Change =
       slug: string;
       manifest: Manifest;
       /** The one field to write into project.yaml. */
-      edit: { path: string[]; value: string; append?: boolean };
+      edit: { path: string[]; value: string; append?: boolean; /** Fields written together with it. */ also?: { path: string[]; value: string }[] };
     };
 
 const refused = (key: string, values?: Record<string, string>): Change => ({ kind: 'refused', key, values });
@@ -69,6 +70,18 @@ export function moduleChange(name: string, id: string, project: Project): Change
     if (!['none', 'auto'].includes(manifest.mobile)) return refused('add.taken', { field: 'mobile', value: manifest.mobile });
     if (exists) return refused('add.mobileExists');
     return codeChange(project, change(manifest, `mobile-${id}`, ['mobile'], id));
+  }
+
+  if (name === 'deploy') {
+    if (infra.target === id) return { kind: 'already' };
+    if (!['none', 'auto'].includes(infra.target)) return refused('add.taken', { field: 'infra.target', value: infra.target });
+    if (!['none', 'auto', 'terraform'].includes(infra.iac)) return refused('add.taken', { field: 'infra.iac', value: infra.iac });
+    const result = change(manifest, `deploy-${id}`, ['infra', 'target'], id);
+    if (result.kind === 'change') {
+      result.manifest.infra.iac = 'terraform';
+      result.edit.also = [{ path: ['infra', 'iac'], value: 'terraform' }];
+    }
+    return codeChange(project, result);
   }
 
   if (name === 'agent') {
