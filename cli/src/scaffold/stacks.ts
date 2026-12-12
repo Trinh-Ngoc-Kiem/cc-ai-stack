@@ -231,5 +231,5 @@ export type DeployTarget = {
 
 export const TARGETS: Record<string, DeployTarget> = {
   'vps-compose': { packs: ['deploy-vps-compose'], githubPacks: ['deploy-github-vps'] },
-  'aws-ecs': { requiresIac: 'terraform', packs: ['infra-aws-terraform'], githubPacks: [], envPack: 'infra-aws-terraform' },
+  'aws-ecs': { requiresIac: 'terraform', packs: ['infra-aws-terraform'], githubPacks: ['deploy-github-aws'], envPack: 'infra-aws-terraform' },
 };

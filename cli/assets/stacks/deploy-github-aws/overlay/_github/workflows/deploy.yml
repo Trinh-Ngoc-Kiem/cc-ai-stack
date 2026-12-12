@@ -1,0 +1,117 @@
+# Builds the images, pushes them to ECR and deploys to ECS with scripts/aws-deploy.sh. No access key is stored in GitHub:
+# the job assumes the deploy role of its GitHub Environment with OIDC (the role is made by infra/terraform).
+#   push to main      -> dev
+#   tag v*            -> prod
+#   manual            -> the chosen environment (prod waits for the reviewers set on the GitHub Environment)
+# One-time setup (Terraform apply, the environment variables, required reviewers on prod) is in docs/runbook-deploy.md.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to deploy
+        type: choice
+        options: __DEPLOY_ENVIRONMENTS__
+        default: __DEPLOY_DEFAULT_ENV__
+      ref:
+        description: Branch, tag or SHA to deploy (default is the selected ref)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.plan.outputs.environment }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - id: plan
+        env:
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          declared=" __DEPLOY_ENV_WORDS__ "
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then environment=$INPUT_ENVIRONMENT
+          elif [[ $GITHUB_REF == refs/tags/v* ]]; then environment=prod
+          else environment=dev; fi
+          # An environment this project does not declare is skipped, never redirected to another one.
+          case "$declared" in *" $environment "*) ;; *) echo "::notice::environment '$environment' is not declared for this project; nothing to deploy"; environment= ;; esac
+          {
+            echo "environment=$environment"
+            echo "tag=$(git rev-parse --short=12 HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+  # One job, one approval: the role of the environment is needed to push the images and to deploy them.
+  deploy:
+    needs: plan
+    if: needs.plan.outputs.environment != ''
+    runs-on: ubuntu-latest
+    environment: ${{ needs.plan.outputs.environment }}
+    concurrency:
+      group: deploy-${{ needs.plan.outputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ENVIRONMENT: ${{ needs.plan.outputs.environment }}
+      IMAGE_TAG: ${{ needs.plan.outputs.tag }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+      ECR_PREFIX: ${{ vars.ECR_PREFIX }}
+      DB_INSTANCE_ID: ${{ vars.DB_INSTANCE_ID }}
+      APP_URL: ${{ vars.APP_URL }}
+      NAME_PREFIX: ${{ vars.NAME_PREFIX }}
+      DESIRED_COUNT: ${{ vars.DESIRED_COUNT }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      # The tags are immutable: an image that is already there (a re-run, a redeploy of the same commit) is not pushed again.
+      - id: api-exists
+        name: Look for the api image
+        run: |
+          if aws ecr describe-images --repository-name "${ECR_PREFIX#*/}-api" --image-ids "imageTag=$IMAGE_TAG" > /dev/null 2>&1; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
+      - id: web-exists
+        name: Look for the web image
+        run: |
+          if aws ecr describe-images --repository-name "${ECR_PREFIX#*/}-web" --image-ids "imageTag=$IMAGE_TAG" > /dev/null 2>&1; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.api-exists.outputs.found != 'true' || steps.web-exists.outputs.found != 'true'
+        uses: docker/setup-buildx-action@v4
+      - if: steps.api-exists.outputs.found != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          provenance: false
+          tags: ${{ vars.ECR_PREFIX }}-api:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - if: steps.web-exists.outputs.found != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile__WEB_BUILD_ARGS__
+          push: true
+          provenance: false
+          tags: ${{ vars.ECR_PREFIX }}-web:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+      - name: Deploy
+        run: bash scripts/aws-deploy.sh "$ENVIRONMENT" "$IMAGE_TAG"

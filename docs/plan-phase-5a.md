@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5a — AWS (ECS Fargate) + Terraform lên T1
 
-- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); **M1 đã code và qua review độc lập, chờ commit/PR** (xem mục 11); M2–M4 chưa làm
+- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); M1 đã merge (PR #61, mục 11); M2 đã code và qua review độc lập, chờ commit/PR (mục 11.2); M3–M4 chưa làm
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, pipeline deploy VPS), [`plan-phase-4b.md`](plan-phase-4b.md) (`update`/`add`, `ownership.json`)
@@ -282,3 +282,20 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) chạy trên bản deplo
 - Tên tài nguyên AWS rút gọn từ tên dự án (chữ thường, tối đa 20 ký tự).
 
 **Chưa kiểm**: `apply` thật (M4); `terraform show -json` của plan thật để chứng minh mật khẩu không vào state (hiện chỉ kiểm gián tiếp qua `password == null`); job CI trên GitHub chưa chạy.
+
+### 11.2 M2 — pipeline deploy AWS (2026-12-12)
+
+**Đã làm**
+- Pack `deploy-github-aws` (thêm vào `TARGETS['aws-ecs'].githubPacks`): `deploy.yml` (OIDC, job `plan` + job `deploy`), `terraform.yml`, `scripts/aws-deploy.sh`, `aws-rollback.sh`, `aws-lib.sh`; runbook `runbook-deploy-aws.md` vi/en (ghi ra `docs/runbook-deploy.md`); giá trị `TERRAFORM_VERSION` từ `versions.json`.
+- A5c: `ci/fake-aws/aws` (aws CLI giả có trạng thái, chèn lỗi bằng biến môi trường) và `ci/aws-deploy-e2e.sh`; chạy trong job `terraform` của `scaffold-e2e.yml` (nest-next-aws + terraform) trên dự án sinh thật.
+- Quyền mới cho role deploy: `rds:AddTagsToResource` (review nghi `CreateDBSnapshot` cần khi `copy_tags_to_snapshot`; **chưa xác minh**, kiểm ở M4).
+
+**Test**: 907 unit test pass (100%); coverage 98,59% dòng / 92,79% nhánh / 96,97% statements / 98,19% hàm. A5c pass (C-DEP-01..07, thêm: register lỗi, migrate chạy quá waiter, snapshot lỗi, image thiếu). Mutation thủ công 8 lần trên script, test bắt cả 8 (một lần phải siết test: ECR giả chưa có tag `bootstrap`). `terraform-check.sh` vẫn sạch; `terraform fmt`/`tflint` chạy được trên `terraform.yml`.
+
+**Review độc lập**: sửa — (1) `set -e` không chạy trong `$(...)`: `register_with_image` lỗi vẫn trả chuỗi rỗng → thêm `shopt -s inherit_errexit`, kiểm ARN, `|| die` ở chỗ gọi, có test; (2) waiter `tasks-stopped` hết hạn bị báo nhầm là migrate lỗi → chờ tiếp tới `STOPPED`, quá giới hạn thì dừng, không bao giờ chạy migrate lần hai; (5) assertion health yếu; (6) snapshot `creating` (không có thời gian tạo) không bị xoá; (7) rollback lần hai: ghi chú trong script, nên truyền tag; (4) `ref` của lần chạy tay không bị quy tắc nhánh của Environment kiểm: runbook ghi required reviewers là lớp bảo vệ duy nhất của `prod`. Giữ: không có.
+
+**Lệch so với plan**: job Terraform của dự án sinh ra nằm ở `.github/workflows/terraform.yml` (có path filter), không phải job trong `ci.yml`; `build` và `deploy` gộp một job (`prod` chỉ duyệt một lần); rollback đăng ký revision mới (cấu hình hiện tại + image cũ) thay vì quay về đúng ARN revision cũ; rollback không tham số đi ngược tối đa 10 revision.
+
+**Cần chú ý**: `ECR_PREFIX`, `AWS_ROLE_ARN`... là biến của GitHub Environment (lệnh `gh variable set` trong runbook); `prod` phải bật required reviewers.
+
+**Chưa kiểm**: chạy thật trên AWS (IAM của `CreateDBSnapshot`, `run-task` với network config lấy từ service, `ecs wait` thật); `shellcheck`/`actionlint` (không có trên máy); nhánh "tag `v*` khi không khai báo `prod`" không chạy trong CI vì preset có `[dev, prod]`; job CI GitHub chưa chạy; phát hành `0.11.0-rc.0` chưa làm (chờ anh/chị xác nhận).

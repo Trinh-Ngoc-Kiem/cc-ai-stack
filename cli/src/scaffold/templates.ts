@@ -25,6 +25,7 @@ const packValues = (manifest: Manifest, plan: Plan): Record<string, string> => (
   DEPLOY_DEFAULT_ENV: manifest.infra.envs[0]!,
   DEPLOY_ENV_WORDS: manifest.infra.envs.join(' '),
   AWS_NAME: awsName(manifest.name),
+  TERRAFORM_VERSION: versions().terraform!,
   ...plan.values,
 });
 
@@ -39,9 +40,9 @@ export function applyTemplates(directory: string, manifest: Manifest, plan: Plan
       applyEnvironment(directory, envPack, `infra/terraform/envs/${env}`, { ...values, ENV_NAME: env, ENV_IS_PROD: String(env === 'prod'), ENV_SENTRY: String(manifest.infra.observability === 'sentry') });
     }
   }
-  if (manifest.infra.target === 'vps-compose') {
+  if (manifest.infra.target === 'vps-compose' || manifest.infra.target === 'aws-ecs') {
     // Next to the generic runbook, which the user may already have edited.
     mkdirSync(join(directory, 'docs'), { recursive: true });
-    writeFileSync(join(directory, 'docs/runbook-deploy.md'), render(readAsset(`templates/${manifest.ai.lang}/docs/runbook-deploy.md`), manifest));
+    writeFileSync(join(directory, 'docs/runbook-deploy.md'), render(readAsset(`templates/${manifest.ai.lang}/docs/runbook-deploy${manifest.infra.target === 'aws-ecs' ? '-aws' : ''}.md`), manifest));
   }
 }

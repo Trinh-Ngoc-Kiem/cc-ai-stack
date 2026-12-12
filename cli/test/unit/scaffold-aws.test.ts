@@ -43,6 +43,8 @@ describe('[C-PL-02] aws-ecs + terraform', () => {
     const plan = planScaffold(aws(preset));
     expect(plan.unsupported).toEqual([]);
     expect(plan.packs).toContain('infra-aws-terraform');
+    expect(plan.packs).toContain('deploy-github-aws');
+    expect(plan.packs.indexOf('deploy-github-aws')).toBeGreaterThan(plan.packs.indexOf('ci-github'));
     expect(plan.packs).not.toContain('deploy-vps-compose');
     expect(plan.packs).not.toContain('deploy-github-vps');
     expect(plan.later.filter((line) => line.startsWith('infra.'))).toEqual([]);
@@ -68,6 +70,7 @@ describe('[C-PL-04] aws-ecs without GitHub', () => {
   it('keeps the Terraform pack and reports the CI as deferred', () => {
     const plan = planScaffold(aws('nest-next-pg', (m) => { m.workflow.git = 'gitlab'; m.workflow.ci = 'gitlab-ci'; }));
     expect(plan.packs).toContain('infra-aws-terraform');
+    expect(plan.packs).not.toContain('deploy-github-aws');
     expect(plan.later).toContain('workflow.ci: gitlab-ci');
   });
 });
@@ -178,5 +181,92 @@ describe('vps-compose does not get Terraform files', () => {
     writeFiles(root, projectFiles(manifest));
     const { written } = await runScaffold(root, manifest, fakeGenerate);
     expect(written.filter((path) => path.startsWith('infra/'))).toEqual([]);
+  });
+});
+
+describe('[M2] deploy pipeline of the AWS target', () => {
+  const generate = async (patch: (m: Manifest) => void = () => {}, lang: 'en' | 'vi' = 'en') => {
+    const manifest = aws('nest-next-pg', (m) => { m.ai.lang = lang; patch(m); });
+    const root = tempDir();
+    writeFiles(root, projectFiles(manifest));
+    const { written } = await runScaffold(root, manifest, fakeGenerate);
+    return { root, written, read: (path: string) => readFileSync(join(root, path), 'utf8') };
+  };
+
+  it('[C-PL-02] writes the workflows, the scripts and the runbook, and no VPS file', async () => {
+    const { written } = await generate();
+    expect(written).toEqual(expect.arrayContaining([
+      '.github/workflows/deploy.yml', '.github/workflows/terraform.yml', 'scripts/aws-deploy.sh', 'scripts/aws-rollback.sh', 'scripts/aws-lib.sh', 'docs/runbook-deploy.md',
+    ]));
+    expect(written).not.toContain('scripts/ci-deploy.sh');
+    expect(written).not.toContain('docker-compose.prod.yml');
+  });
+
+  it('leaves no placeholder in the generated workflows, scripts and runbook', async () => {
+    const { written, read } = await generate((m) => { m.infra.observability = 'sentry'; });
+    for (const path of written.filter((p) => /^(\.github\/workflows\/(deploy|terraform)\.yml|scripts\/aws-.*|docs\/runbook-deploy\.md)$/.test(p))) {
+      expect(read(path), path).not.toMatch(/__[A-Z][A-Z_]*__|\{\{[a-z]/);
+    }
+  });
+
+  it('[C-PL-05] lists exactly the declared environments and skips an undeclared one', async () => {
+    const { read } = await generate((m) => { m.infra.envs = ['dev', 'staging', 'prod'] as Manifest['infra']['envs']; });
+    const deploy = read('.github/workflows/deploy.yml');
+    expect(deploy).toContain('options: [dev, staging, prod]');
+    expect(deploy).toContain('declared=" dev staging prod "');
+    expect(deploy).toContain('is not declared for this project; nothing to deploy');
+  });
+
+  it('assumes the role with OIDC and keeps no access key', async () => {
+    const { read } = await generate();
+    const deploy = read('.github/workflows/deploy.yml');
+    expect(deploy).toContain('id-token: write');
+    expect(deploy).toContain('role-to-assume: ${{ vars.AWS_ROLE_ARN }}');
+    expect(deploy).not.toMatch(/AWS_ACCESS_KEY|AWS_SECRET|secrets\.AWS/);
+    // The role trusts the GitHub Environment, so the job that assumes it must run in that environment, and only one job needs it.
+    expect(deploy).toContain('environment: ${{ needs.plan.outputs.environment }}');
+    expect(deploy.match(/id-token: write/g)).toHaveLength(1);
+    // Tags are immutable in ECR: an image that exists is not pushed again.
+    expect(deploy).toContain("steps.api-exists.outputs.found != 'true'");
+    expect(deploy).toContain("steps.web-exists.outputs.found != 'true'");
+  });
+
+  it('passes the Sentry DSN of the browser to the web build only with Sentry', async () => {
+    expect((await generate()).read('.github/workflows/deploy.yml')).not.toContain('build-args');
+    const { read } = await generate((m) => { m.infra.observability = 'sentry'; });
+    expect(read('.github/workflows/deploy.yml')).toMatch(/build-args: \w+=\$\{\{ vars\.\w+ \}\}/);
+  });
+
+  it('pins the Terraform version of the generated check to the one the module was tested with', async () => {
+    const { read } = await generate();
+    expect(read('.github/workflows/terraform.yml')).toContain(`terraform_version: ${JSON.parse(readFileSync(join(__dirname, '../../assets/stacks/versions.json'), 'utf8')).terraform}`);
+    // Never plan or apply in CI: that needs a role able to create the whole infrastructure.
+    expect(read('.github/workflows/terraform.yml').replace(/^\s*#.*$/gm, '')).not.toMatch(/terraform (plan|apply)|id-token/);
+  });
+
+  it('[C-DEP-01] the deploy script takes the snapshot before the migration and the migration before the services', async () => {
+    const { read } = await generate();
+    const script = read('scripts/aws-deploy.sh');
+    const at = (text: string) => script.indexOf(text);
+    expect(at('aws rds create-db-snapshot')).toBeGreaterThan(0);
+    expect(at('aws rds create-db-snapshot')).toBeLessThan(at('register_with_image'));
+    expect(at('register_with_image')).toBeLessThan(at('aws ecs run-task'));
+    expect(at('aws ecs run-task')).toBeLessThan(at('update_service api'));
+    expect(at('update_service api')).toBeLessThan(at('update_service web'));
+    expect(at('update_service web')).toBeLessThan(at('health_check'));
+  });
+
+  it('[C-DEP-05] the rollback script never reaches the database', async () => {
+    const { read } = await generate();
+    expect(read('scripts/aws-rollback.sh')).not.toMatch(/aws rds|run-task|migrate/);
+  });
+
+  it.each(['en', 'vi'] as const)('writes the runbook in %s with the project name', async (lang) => {
+    const { read } = await generate(() => {}, lang);
+    const runbook = read('docs/runbook-deploy.md');
+    expect(runbook).toContain('demo');
+    expect(runbook).toContain('scripts/aws-deploy.sh');
+    expect(runbook).toContain('terraform output -json github_variables');
+    expect(runbook).not.toContain('docker compose');
   });
 });
