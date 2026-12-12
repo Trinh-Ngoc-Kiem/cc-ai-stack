@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- CLI: `--help` lists `deploy aws-ecs` among the modules of `add`.
+
 ## 0.11.0
 
 The AWS target has not run on a real AWS account yet (see "Not verified yet"); try it in a sandbox first, with `docs/aws-sandbox-checklist.md`.
