@@ -33,7 +33,7 @@ export const matrix: [string, Manifest][] = [
   ),
   ['nest-next-expo-pg', build('nest-next-expo-pg', 'en', () => {})],
   ['nest-next-pg vi', build('nest-next-pg', 'vi', () => {})],
-  ['nest-next-pg without a deploy target', build('nest-next-pg', 'en', (m) => { m.infra.target = 'aws-ecs'; })],
+  ['nest-next-pg without a deploy target', build('nest-next-pg', 'en', (m) => { m.infra.target = 'aws-lambda'; })],
   ['nest-next-pg without GitHub', build('nest-next-pg', 'en', (m) => { m.workflow.ci = 'none'; })],
   ['nest-next-pg with renovate and codex', build('nest-next-pg', 'en', (m) => {
     m.workflow.dependencyBot = 'renovate';

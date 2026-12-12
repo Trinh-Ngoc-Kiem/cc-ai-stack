@@ -67,10 +67,10 @@ describe('FastAPI scaffold plan', () => {
   });
 
   it('[C-PL-05] adds no deploy pipeline for another target', () => {
-    const plan = planScaffold(preset((m) => { m.infra.target = 'aws-ecs'; }));
+    const plan = planScaffold(preset((m) => { m.infra.target = 'aws-lambda'; }));
     expect(plan.packs).not.toContain('deploy-vps-compose');
     expect(plan.packs).not.toContain('deploy-github-vps');
-    expect(plan.later).toContain('infra.target (no deploy pipeline is generated): aws-ecs');
+    expect(plan.later).toContain('infra.target (no deploy pipeline is generated): aws-lambda');
   });
 });
 
@@ -140,7 +140,7 @@ describe('FastAPI in the catalog', () => {
     };
     expect([tier('language', 'python'), tier('backend.framework', 'fastapi'), tier('data.orm', 'sqlalchemy'), tier('workflow.unit', 'pytest')])
       .toEqual(['T1', 'T1', 'T1', 'T1']);
-    expect([tier('frontend.framework', 'vue-vite'), tier('frontend.framework', 'nuxt'), tier('infra.target', 'aws-ecs')])
+    expect([tier('frontend.framework', 'vue-vite'), tier('frontend.framework', 'nuxt'), tier('infra.target', 'aws-lambda')])
       .toEqual(['T1', 'T1', 'T2']);
   });
 

@@ -50,12 +50,12 @@ describe('deploy packs: which projects get a pipeline', () => {
 
   it('adds no pipeline for another target, and says so', () => {
     const manifest = preset();
-    manifest.infra.target = 'aws-ecs';
+    manifest.infra.target = 'aws-lambda';
     const plan = planScaffold(manifest);
     expect(plan.packs).not.toContain('deploy-vps-compose');
     expect(plan.packs).not.toContain('deploy-github-vps');
     expect(plan.packs).toContain('infra-vps-compose'); // the local compose file is still needed
-    expect(plan.later).toContain('infra.target (no deploy pipeline is generated): aws-ecs');
+    expect(plan.later).toContain('infra.target (no deploy pipeline is generated): aws-lambda');
   });
 });
 
@@ -97,11 +97,11 @@ describe('deploy packs: generated files', () => {
   });
 
   it('keeps the disabled deploy.yml and writes no deploy files for another target', async () => {
-    const { root, result } = await scaffolded((m) => { m.infra.target = 'aws-ecs'; });
+    const { root, result } = await scaffolded((m) => { m.infra.target = 'aws-lambda'; });
     expect(read(root, '.github/workflows/deploy.yml')).toContain('not configured yet');
     for (const path of DEPLOY_FILES) expect(existsSync(join(root, path)), path).toBe(false);
     expect(read(root, 'CLAUDE.md')).not.toContain('scripts/deploy.sh');
-    expect(result.later).toContain('infra.target (no deploy pipeline is generated): aws-ecs');
+    expect(result.later).toContain('infra.target (no deploy pipeline is generated): aws-lambda');
   });
 
   it.each([['en', 'First time', 'Never run'], ['vi', 'Lần đầu', 'Không bao giờ chạy']] as const)('writes the deploy runbook in %s', async (lang, first, never) => {
@@ -118,7 +118,7 @@ describe('deploy packs: generated files', () => {
   });
 
   it('writes no deploy runbook for another target', async () => {
-    const { root } = await scaffolded((m) => { m.infra.target = 'aws-ecs'; });
+    const { root } = await scaffolded((m) => { m.infra.target = 'aws-lambda'; });
     expect(existsSync(join(root, 'docs/runbook-deploy.md'))).toBe(false);
   });
 

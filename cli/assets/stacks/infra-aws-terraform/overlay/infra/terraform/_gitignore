@@ -1,0 +1,5 @@
+# Terraform and OpenTofu write these next to the configuration.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log

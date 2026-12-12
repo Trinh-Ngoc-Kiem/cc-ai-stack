@@ -46,6 +46,8 @@ describe('question engine', () => {
       'django-orm',
     );
     expect(defaultValue(q('data.db'), { ...base, 'infra.target': 'vercel' })).toBe('neon');
+    expect(defaultValue(q('infra.iac'), { ...base, 'infra.target': 'aws-ecs' })).toBe('terraform');
+    expect(defaultValue(q('infra.iac'), { ...base, 'infra.target': 'vps-compose' })).toBe('none');
     expect(defaultValue(q('data.db'), { ...base, 'backend.framework': 'nestjs' })).toBe('postgres');
     expect(defaultValue(q('workflow.unit'), { ...base, 'backend.framework': 'none' })).toBe('vitest');
     expect(defaultValue(q('workflow.tasks'), { 'workflow.git': 'gitlab' })).toBe('gitlab-issues');

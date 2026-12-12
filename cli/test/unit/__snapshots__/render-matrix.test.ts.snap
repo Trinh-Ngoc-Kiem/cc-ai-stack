@@ -1087,7 +1087,7 @@ exports[`[C-RND-02] init and scaffold output > nest-next-pg without GitHub is un
 
 exports[`[C-RND-02] init and scaffold output > nest-next-pg without a deploy target is unchanged 1`] = `
 [
-  ".claude-stack/project.yaml fb7db5c7abacc2b77faaf8447bfdb22d9cf3100120fc9d5a17ef10c07b5d09e0",
+  ".claude-stack/project.yaml 9dc88a7f1e104c363933457085ec85b9ea8f1c29862a45733492a2e7ec08d0f6",
   ".claude/settings.json a8f06a217179bdc969d8830c37a2cadaa80717d3c3854a2b1102dc6dafb5e1b2",
   ".claude/test-checklist.md 510144f97399b7c4dc460636c9dc811d6e2ab97f3d35408d03229da6d129c04e",
   ".dockerignore cb9455e292f6fce2b83764415b077b9db2047f57928e605159b68f406c62b8e4",
@@ -1102,7 +1102,7 @@ exports[`[C-RND-02] init and scaffold output > nest-next-pg without a deploy tar
   ".gitignore 3821df6d70e1d98fe5018a42d4d6f28ee695ba00f85d845588c7cb56567f4ea5",
   ".prettierignore b7d3b8f63c6634bd4f09d06fa561d742ab63c25a7840ebf36daea8377f766c25",
   ".prettierrc f583ff6d8ba542b76af46c4c024a0941b77aee51133bb0f69ec6eb1fa613de7e",
-  "CLAUDE.md 861b1d8c6df23081bd2de1b9b0353172862e76785ef34e32fb2533a5f1922d13",
+  "CLAUDE.md 7a3e6d213d987ebac4398d71070a89c56500ec18e5dbe8dc045a26811c275ed9",
   "apps/api/Dockerfile f1ac5e9ce6e8480129a4872d020cf0c8d1f1a87ba7bbdac7741a63ee370dc719",
   "apps/api/eslint.config.mjs e173f044746db0bbf6d1e9c4b33e67f84883bf6ee2c06189cfd3c386116eec0f",
   "apps/api/jest.config.js ef28b86c6134882f900ca59b84c25471130cebf9159b830fe92bdb19fe3c7289",
@@ -1148,7 +1148,7 @@ exports[`[C-RND-02] init and scaffold output > nest-next-pg without a deploy tar
   "docs/adr/0000-template.md 5597fdcd218082f6af81762cd2c164058c565449b8386f970a9c697dc015c5ea",
   "docs/plan.md c4e7db81cdcb6bba9d0abe1585202bc51a75a0247f291c9095344c08a2ed1bc6",
   "docs/prd.md f580d5057976ed93b2fadffeb7dac33a81f775b999eabeb5a02946baeb80136d",
-  "docs/runbook.md a6521e76fb813772cc7474fe1efbe2a14f171e16cea4e34a510054a945d0bb99",
+  "docs/runbook.md 458c4baf4b4fb15b02056987ef79107d0a376433f493820ddfd536595be853de",
   "docs/test-matrix.md ff208455bd834bc3f26d9817d579ab3fc27892b0d11156b668b050ac5e2a6d08",
   "package.json 8ad68f19d9b431a16874614941be242674fdddcd1edb425e574f65b762438c78",
   "pnpm-workspace.yaml 296052a636824ef174df2a1763b26c2b0f3ae6568c41686cfa4c691e0a37cd82",

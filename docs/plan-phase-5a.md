@@ -1,6 +1,6 @@
 # Plan: Giai đoạn 5a — AWS (ECS Fargate) + Terraform lên T1
 
-- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); chưa triển khai
+- **Trạng thái:** Đã duyệt 2026-12-12 (mục 10 chốt theo đề xuất); **M1 đã code và qua review độc lập, chờ commit/PR** (xem mục 11); M2–M4 chưa làm
 - **Ngày tạo:** 2026-12-12
 - **Plan tổng:** [`plan-claude-stack-ai.md`](plan-claude-stack-ai.md) (mục 4b bảng mức hỗ trợ, mục 7 giai đoạn 5)
 - **Plan trước:** [`plan-phase-3b.md`](plan-phase-3b.md) (bảng pack, pipeline deploy VPS), [`plan-phase-4b.md`](plan-phase-4b.md) (`update`/`add`, `ownership.json`)
@@ -250,4 +250,35 @@ Round 2 (Claude in Chrome) và round 3 (Playwright MCP) chạy trên bản deplo
 
 ## 11. Kết quả triển khai
 
-_Chưa bắt đầu._
+### M1 (nhánh `feat/phase-5a-m1-aws-terraform`, chưa commit)
+
+**Đã làm**
+
+- Bảng `TARGETS` (`stacks.ts`), `plan.ts` dùng bảng này; `aws-ecs` + `terraform` → pack `infra-aws-terraform`, `iac` khác → `unsupported`. Golden C-PL-01: hash file của 4 biến thể giữ nguyên; chỉ snapshot `render-matrix` "without a deploy target" đổi 3 hash (`project.yaml`, `CLAUDE.md`, `docs/runbook.md`) vì đầu vào đổi `aws-ecs` → `aws-lambda` (target T2 còn lại) và 3 file này in tên target.
+- Catalog: `aws-ecs`, `terraform` T1; `aws-ecs` ngầm định `iac: terraform`. Preset `nest-next-aws`. `doctor` cảnh báo thiếu `terraform`/`tofu`/`aws`; `detect` nhận `aws_ecs_service`.
+- Pack `infra-aws-terraform`: `bootstrap/`, `modules/app/` (VPC, ALB, ECS Fargate + Service Connect, RDS, ECR, Secrets Manager, role deploy OIDC), `envs/<env>` (sinh theo `infra.envs`, bỏ `preview`; `terraform.tfvars` là file người dùng), `.tflint.hcl`, `.gitignore`, 13 `run` trong `terraform test` (mock provider).
+- `ci/terraform-check.sh` + job `terraform` trong `scaffold-e2e.yml` (Terraform + OpenTofu; tflint và trivy chạy một lần). Phiên bản ghim trong `versions.json`: Terraform 1.17.3, OpenTofu 1.13.11, tflint 0.66.0, trivy 0.77.0.
+
+**Kết quả đã kiểm (máy cục bộ)**
+
+- Giả định write-only: **đúng** trên cả Terraform 1.17.3 và OpenTofu 1.13.11 (`ephemeral "random_password"` + `password_wo` + `secret_string_wo`, 13/13 `terraform test` pass ở cả hai).
+- `fmt -check`, `validate` (bootstrap, module, envs/dev, envs/prod), `tflint` sạch; `trivy config` HIGH/CRITICAL: 0 (có 4 `trivy:ignore` kèm lý do: ALB công khai, HTTP listener khi không có domain, egress 443, S3 SSE-S3).
+- Mutation thủ công (C-TF-02): 7/7 sửa (DB public, không mã hoá, bỏ deletion protection, lưu password, `ecs:*`, mở DB ra 0.0.0.0/0, trust mọi environment) đều làm test fail.
+- Unit test CLI: 897/897 pass; coverage 98,59% lines, 92,77% branches, 96,97% statements; `tsc` và `eslint` sạch. `terraform test`: 16/16 trên Terraform 1.17.3 và OpenTofu 1.13.11; `ci/terraform-check.sh` exit 0 cho cả hai.
+
+**Review độc lập (7 finding)**
+
+- Đã sửa: (1) `password_wo_version` và `secret_string_wo_version` dùng chung biến `db_password_version` (đổi một chỗ để xoay mật khẩu, hoặc để đồng bộ lại sau một lần apply lỗi giữa hai bước); (2) staging/prod không có `domain` bị `validation` từ chối trừ khi `allow_plain_http = true` (lệch plan 3.2: dev vẫn HTTP khi `domain` rỗng); (3) test đọc file kiểm `prevent_destroy` (RDS, state bucket) và `ignore_changes` của hai service; (5) assertion IAM chặt hơn (wildcard một phần như `ecs:Update*`, `Resource` lẫn `"*"`), thử đột biến cả hai đều fail; (6) test văn bản: chỉ `alb_http`/`alb_https` có CIDR, thêm run cho staging; (7) tên dự án 1 ký tự được đệm thành `x-app`.
+- Giữ nguyên, có lý do: (4) `rds:DeleteDBSnapshot` giới hạn `predeploy-*` vì M2 phải dọn snapshot cũ (C-DEP-07); ghi lệch so với liệt kê quyền ở 3.2. Phần C-PL-02 "thiếu react-vite": `nest-react-pg` đã là Nest + React/Vite.
+- Chưa kiểm được ở M1 (để M4): quyền thực tế khi `CreateDBSnapshot`, `id` của `aws_ecs_service` là ARN ở provider v6 (mock đang giả định).
+
+**Lệch so với plan (cần ghi nhận)**
+
+- Role deploy nằm trong `modules/app` (mỗi env một role), không phải `bootstrap`: quyền tối thiểu cần ARN tài nguyên của env. `bootstrap` chỉ tạo state bucket và OIDC provider (tuỳ chọn `create_github_oidc_provider`).
+- `backend.tf` không ghi bucket/region: truyền qua `-backend-config` từ output `state_bucket` của bootstrap.
+- Cần thêm biến `github_repository` (owner/repo) trong `terraform.tfvars`; giá trị mặc định `OWNER/REPO` bị validation từ chối.
+- ECR tạo theo env (`<name>-<env>-api|web`), tag `IMMUTABLE`: bước build của M2 phải bỏ qua push nếu tag SHA đã tồn tại.
+- OpenTofu `test` để lại `errored_test.tfstate` (teardown bị `prevent_destroy` chặn, exit code vẫn 0); script CI xoá file này.
+- Tên tài nguyên AWS rút gọn từ tên dự án (chữ thường, tối đa 20 ký tự).
+
+**Chưa kiểm**: `apply` thật (M4); `terraform show -json` của plan thật để chứng minh mật khẩu không vào state (hiện chỉ kiểm gián tiếp qua `password == null`); job CI trên GitHub chưa chạy.

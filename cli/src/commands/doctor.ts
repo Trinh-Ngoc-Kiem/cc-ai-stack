@@ -29,6 +29,8 @@ const PACKAGE_MANAGER_HINTS: Record<string, string> = {
   bun: 'https://bun.sh',
 };
 
+const TERRAFORM_HINT = 'Terraform >= 1.11 (https://developer.hashicorp.com/terraform/install) or OpenTofu (https://opentofu.org/docs/intro/install/)';
+
 const COMPOSE_TARGETS = ['vps-compose', 'coolify', 'dokploy'];
 
 export async function runDoctor(options: {
@@ -94,6 +96,13 @@ export async function runDoctor(options: {
     if (platform === 'darwin') {
       checks.push(await probe('xcodebuild', 'xcodebuild -version', false, `iOS simulator: install Xcode from the App Store, ${phone}`));
     }
+  }
+
+  // Scaffolding writes the Terraform files without these tools: only applying them needs both.
+  if (manifest?.infra.target === 'aws-ecs') {
+    const terraform = await probe('terraform', 'terraform version', false, TERRAFORM_HINT);
+    checks.push(terraform.ok ? terraform : await probe('tofu', 'tofu version', false, TERRAFORM_HINT));
+    checks.push(await probe('aws', 'aws --version', false, 'https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html'));
   }
 
   checks.push(

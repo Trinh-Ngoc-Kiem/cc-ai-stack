@@ -5,8 +5,15 @@ import { join } from 'node:path';
 import { readAsset } from '../assets-dir';
 import type { Manifest } from '../manifest/schema';
 import { render } from '../render/render';
-import { applyPack } from './overlay';
+import { applyEnvironment, applyPack } from './overlay';
 import { versions, type Plan } from './plan';
+import { TARGETS } from './stacks';
+
+// Lowercase letters, digits and hyphens, from 2 to 20 characters, starting with a letter: it prefixes the names of the AWS resources.
+export const awsName = (name: string): string => {
+  const clean = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^(?![a-z])/, 'a').slice(0, 20).replace(/-+$/, '');
+  return clean.length < 2 ? `${clean}-app` : clean;
+};
 
 const packValues = (manifest: Manifest, plan: Plan): Record<string, string> => ({
   PROJECT_NAME: manifest.name,
@@ -17,6 +24,7 @@ const packValues = (manifest: Manifest, plan: Plan): Record<string, string> => (
   DEPLOY_ENVIRONMENTS: `[${manifest.infra.envs.join(', ')}]`,
   DEPLOY_DEFAULT_ENV: manifest.infra.envs[0]!,
   DEPLOY_ENV_WORDS: manifest.infra.envs.join(' '),
+  AWS_NAME: awsName(manifest.name),
   ...plan.values,
 });
 
@@ -24,6 +32,13 @@ const packValues = (manifest: Manifest, plan: Plan): Record<string, string> => (
 export function applyTemplates(directory: string, manifest: Manifest, plan: Plan): void {
   const values = packValues(manifest, plan);
   for (const pack of plan.packs) applyPack(directory, pack, values);
+  // One directory per environment, in the files the user edits afterwards. A preview environment has no fixed infrastructure.
+  const envPack = TARGETS[manifest.infra.target]?.envPack;
+  if (envPack) {
+    for (const env of manifest.infra.envs.filter((id) => id !== 'preview')) {
+      applyEnvironment(directory, envPack, `infra/terraform/envs/${env}`, { ...values, ENV_NAME: env, ENV_IS_PROD: String(env === 'prod'), ENV_SENTRY: String(manifest.infra.observability === 'sentry') });
+    }
+  }
   if (manifest.infra.target === 'vps-compose') {
     // Next to the generic runbook, which the user may already have edited.
     mkdirSync(join(directory, 'docs'), { recursive: true });
