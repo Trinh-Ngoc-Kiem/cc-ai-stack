@@ -65,6 +65,26 @@ describe('scaffold command', () => {
     expect(output.join('\n')).toContain('uv lock --directory api');
   });
 
+  // The mocked runner answers every command with the same output, so "uv" stands for javac here.
+  it.each([
+    ['without javac (a JRE only)', { ok: false, output: '' }],
+    ['with JDK 21', { ok: true, output: 'javac 21.0.8' }],
+  ])('[C-DOC-01] stops before writing anything when a Spring project is scaffolded %s', async (_, javac) => {
+    const dir = project((m) => Object.assign(m, loadPreset('spring-next-pg', { name: 'demo', lang: 'en' })));
+    uv = javac;
+    await expect(scaffold({ dir, lang: 'en' })).rejects.toThrow('needs a JDK (not only a JRE) 25 or newer');
+    expect(runScaffold).not.toHaveBeenCalled();
+    for (const output of ['javac 25.0.5.1', 'javac 25']) {
+      uv = { ok: true, output };
+      expect(await scaffold({ dir, lang: 'en' })).toBe(0);
+    }
+  });
+
+  it('does not ask for a JDK when the project is not a Spring one', async () => {
+    uv = { ok: false, output: '' };
+    expect(await scaffold({ dir: project(), lang: 'en' })).toBe(0);
+  });
+
   it('refuses a Node version the generators do not support', async () => {
     setNode('20.19.0');
     await expect(scaffold({ dir: project(), lang: 'en' })).rejects.toThrow('20.19.0');

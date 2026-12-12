@@ -16,6 +16,13 @@ for (const entry of readdirSync(stacks, { withFileTypes: true }).filter((e) => e
 collect(JSON.parse(readFileSync(join(stacks, 'monorepo-turbo/overlay/package.json'), 'utf8').replace(/__[A-Z_]+__/g, 'x')));
 
 for (const [name, pinned] of [...pins].sort()) {
-  const latest = execFileSync('npm', ['view', name, 'version'], { encoding: 'utf8' }).trim();
+  // Tools that are not npm packages (uv, terraform, java...) have to be checked by hand.
+  let latest;
+  try {
+    latest = execFileSync('npm', ['view', name, 'version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch (error) {
+    if (String(error.stderr ?? '').includes('E404')) continue;
+    throw error;
+  }
   if (latest !== pinned) console.log(`${name.padEnd(32)} ${pinned.padEnd(12)} latest ${latest}`);
 }

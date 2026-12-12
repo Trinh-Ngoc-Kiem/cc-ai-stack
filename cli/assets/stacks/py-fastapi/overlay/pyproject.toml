@@ -7,7 +7,7 @@ dependencies = [
   "fastapi==0.166.0",
   "psycopg[binary]==3.3.10",
   "pydantic==2.14.4",
-  "pydantic-settings==2.16.4",__PY_SENTRY_DEPENDENCY__
+  "pydantic-settings==2.16.4",__API_SENTRY_DEPENDENCY__
   "sqlalchemy==2.1.10",
   "uvicorn[standard]==0.56.0",
 ]

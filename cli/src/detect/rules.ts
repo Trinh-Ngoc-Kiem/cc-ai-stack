@@ -179,7 +179,9 @@ export const RULES: Rule[] = [
   file('workflow.unit', 'pytest', named('pytest\\.ini|conftest\\.py')),
   text('workflow.unit', 'pytest', named('pyproject\\.toml'), /\[tool\.pytest/),
   file('workflow.unit', 'go-test', /_test\.go$/),
-  text('workflow.unit', 'junit', BUILD, /junit|starter-test/),
+  // Spring Boot 4 splits the test starter by module: spring-boot-starter-webmvc-test.
+  text('workflow.unit', 'junit', BUILD, /junit|starter(-[a-z]+)*-test/),
+  file('workflow.unit', 'junit', /(^|\/)src\/test\/java\/.*Tests?\.java$/),
   text('workflow.unit', 'xunit', CSPROJ, /xunit/),
   dep('workflow.unit', 'phpunit', 'phpunit/phpunit'),
   dep('workflow.unit', 'rspec', 'rspec', 'rspec-rails'),

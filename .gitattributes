@@ -1,0 +1,2 @@
+# The Maven wrapper script for Windows must keep its CRLF line endings.
+cli/assets/stacks/java-spring/overlay/mvnw.cmd -text

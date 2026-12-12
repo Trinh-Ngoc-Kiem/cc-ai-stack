@@ -20,6 +20,8 @@ const packValues = (manifest: Manifest, plan: Plan): Record<string, string> => (
   // The apps are always "api", "web" and "mobile", and pnpm filters by package name.
   ROOT_PACKAGE: ['api', 'web', 'mobile'].includes(manifest.name) ? `${manifest.name}-root` : manifest.name,
   COVERAGE: String(manifest.workflow.coverage),
+  // JaCoCo takes a ratio.
+  COVERAGE_RATIO: String(manifest.workflow.coverage / 100),
   PNPM_VERSION: versions().pnpm!,
   DEPLOY_ENVIRONMENTS: `[${manifest.infra.envs.join(', ')}]`,
   DEPLOY_DEFAULT_ENV: manifest.infra.envs[0]!,

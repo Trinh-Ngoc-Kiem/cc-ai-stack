@@ -8,6 +8,7 @@
 | `Cannot find module '../generated/prisma/client'` | Run `pnpm --filter api exec prisma generate` |
 | CI fails on `--frozen-lockfile` | `pnpm-lock.yaml` was not committed |
 | `uv` missing or too old (FastAPI) | `npx cc-ai-stack doctor` names the version; install or `uv self update` |
+| JDK missing, only a JRE, or older than 25 (Spring Boot) | `npx cc-ai-stack doctor` names it; install a Temurin JDK 25, then rerun. `javac -version` must work |
 | `uv sync --locked` fails (FastAPI) | `apps/api/uv.lock` is missing or does not match `pyproject.toml`; run `uv lock` in `apps/api` and commit it |
 | Docker build cannot find the lockfile | Run `pnpm install` before `docker compose build` |
 | Nuxt container proxies `/api` to the wrong address | `API_URL` is fixed when the Nuxt image is built (build argument, default `http://api:3001`); rebuild after changing it |

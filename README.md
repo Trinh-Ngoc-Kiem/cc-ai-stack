@@ -29,6 +29,7 @@ Discovery → Architecture & infra → Scaffold → Backlog → Plan → Code �
 | GitHub CLI `gh` (logged in) | creating repos, issues, PRs |
 | Docker + Docker Compose | local DB, tests, deploy (T1 stack) |
 | [uv](https://docs.astral.sh/uv/) 0.13.13+ | FastAPI projects only; it downloads Python itself |
+| JDK 25 (e.g. [Temurin](https://adoptium.net/)) | Spring Boot projects only; Maven comes with the project (`mvnw`) |
 
 Run `npx cc-ai-stack doctor` to check them.
 
@@ -106,7 +107,7 @@ The AWS target (0.11.0) has not run on a real AWS account yet: try it in a sandb
 | `update [dir]` | Bring the files this tool manages up to this version, keeping your edits. Flags: `--dry-run`, `--yes`, `--no-branch` |
 | `remove` | Remove everything cc-ai-stack added (asks about files you changed) |
 
-Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` and `nest-vue-pg` (`nest-react-pg` with Nuxt or Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`), `nest-next-aws` (`nest-next-pg` deployed to AWS ECS Fargate with Terraform).
+Presets: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` and `nest-vue-pg` (`nest-react-pg` with Nuxt or Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `spring-next-pg` (Spring Boot + Next.js + PostgreSQL/JPA + Flyway, needs JDK 25), `nest-next-expo-pg` (`nest-next-pg` plus an Expo app in `apps/mobile`), `nest-next-aws` (`nest-next-pg` deployed to AWS ECS Fargate with Terraform).
 
 ## Claude Code commands (`/cc:*`)
 
@@ -194,7 +195,7 @@ Only T1 has a tested overlay today. The T2 reference docs are _(planned)_; T2 an
 
 | Tier | Meaning | Examples |
 |---|---|---|
-| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), AWS ECS Fargate + RDS with Terraform (OIDC deploy workflow, snapshot before each migration, rollback script; verified without an AWS account, not yet on a real one), GitHub Actions, Expo (React Native) next to the web app with a manual EAS build workflow, Sentry (API, web and mobile) |
+| **T1** ★ | Tested overlay + preset, scaffolded nightly in CI | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. Java 25: Spring Boot, PostgreSQL/JPA + Flyway, JUnit, Maven. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose on VPS (Caddy, GHCR, deploy and rollback scripts, GitHub Actions deploy workflow), AWS ECS Fargate + RDS with Terraform (OIDC deploy workflow, snapshot before each migration, rollback script; verified without an AWS account, not yet on a real one), GitHub Actions, Expo (React Native) next to the web app with a manual EAS build workflow, Sentry (API, web and mobile) |
 | **T2** (beta) | Reference docs for skills; overlay planned | Go, Spring Boot, Fastify/Hono, Drizzle, AWS Lambda, Pulumi |
 | **T3** (AI-guided) | Selectable; scaffolded with the official generator | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 

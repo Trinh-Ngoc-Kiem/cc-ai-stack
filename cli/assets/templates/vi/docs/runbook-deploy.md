@@ -40,6 +40,7 @@ Deploy dừng trước khi container mới được chạy, nên bản cũ vẫn
   `(set -a; . .deploy/env; docker compose -f docker-compose.prod.yml run --rm migrate node_modules/.bin/prisma migrate resolve --rolled-back <tên-migration>)`
   Nếu lỗi ở ngay lần deploy đầu tiên thì chưa có `.deploy/env`: chạy `export IMAGE_PREFIX=ghcr.io/<owner>/<repo> IMAGE_TAG=<tag>` trước và bỏ `. .deploy/env;`.
 - Alembic (FastAPI): migration chạy trong một transaction nên được hoàn tác. Sửa rồi deploy lại. Ngoại lệ là câu lệnh không chạy được trong transaction (ví dụ `CREATE INDEX CONCURRENTLY`): phải kiểm bằng tay.
+- Flyway (Spring Boot): trên PostgreSQL migration chạy trong transaction nên được hoàn tác và không ghi nhận gì, không cần `repair`. Sửa file rồi deploy lại. Ngoại lệ là câu lệnh không chạy được trong transaction (như `CREATE INDEX CONCURRENTLY`): kiểm tra tay. Không sửa migration đã áp dụng (checksum lệch và các lần deploy sau bị từ chối): thêm file `V<n>__ten.sql` mới.
 
 ## Backup và khôi phục
 

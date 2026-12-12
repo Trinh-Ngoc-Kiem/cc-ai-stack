@@ -1,0 +1,8 @@
+# Used by the *IT classes, which run against DATABASE_URL_TEST.
+spring:
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      # A model that drifts from the migrations fails the tests.
+      ddl-auto: validate

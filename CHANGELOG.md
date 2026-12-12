@@ -2,8 +2,28 @@
 
 ## [Unreleased]
 
+### Added
+- CLI: Spring Boot (Java 25, Maven) is a tested backend (T1). `language: java` with `backend.framework: spring-boot` generates `apps/api` with Spring Data JPA / Hibernate, Flyway, JUnit and JaCoCo, springdoc at `/api/docs`, and the same `/api/health` and `/api/items` contract as the NestJS and FastAPI backends (invalid input answers 400 with the same body, a number or boolean title is refused). New preset `spring-next-pg`. It works with every web app, Expo, Sentry (`sentry-spring-boot-4`), `vps-compose` and `aws-ecs`; `add sentry`, `add mobile expo`, `add deploy aws-ecs` and `update` work on it.
+- Spring: `DATABASE_URL` keeps its `postgresql://user:password@host:port/db` form; the app turns it into the JDBC settings itself, so compose, Terraform and the deploy scripts are unchanged. Flyway runs only as its own step (`java -jar app.jar --spring.profiles.active=migrate`: the `migrate` service on a VPS, the one-off task on AWS), never when the production app starts; `pnpm dev` migrates on start. A failed migration is rolled back on PostgreSQL and needs no repair.
+- CLI: `doctor` and `scaffold` check for a JDK (`javac`, 25 or newer) when the backend is Spring Boot. The Maven wrapper (`mvnw`, scripts only) downloads Maven on first use.
+- CLI: on AWS the api task gets 1024 MiB for Spring Boot (512 for the other backends), set as `api_memory` in `terraform.tfvars`; about 4-5 USD a month more for `dev`.
+- `cc` plugin: `scaffold`, `infra` and `dev-project-setup` know the Java API; three new eval cases.
+
+### Changed
+- `docs/runbook-deploy.md` (and the AWS one) explain Flyway next to Prisma and Alembic. `update` offers the new text; the hash of the file changes for every project.
+- CLI: `dependabot.yml` lists each place of a monorepo with its own directory: `npm` at `/`, and `uv` (Python) or `maven` (Java) at `/apps/api`.
+
 ### Fixed
 - CLI: `--help` lists `deploy aws-ecs` among the modules of `add`.
+- CLI: a FastAPI project got a `pip` entry at `/` and no entry for the web apps in `dependabot.yml`.
+- CLI: `detect` recognises JUnit through the split starters of Spring Boot 4 (`spring-boot-starter-webmvc-test`).
+
+### Operations
+- Spring Boot projects need a JDK 25 on the machine for `pnpm dev/test/build` (Docker images build with their own). `.env` gains no variable. The Docker image of the api is larger than the Node or Python ones (a JRE).
+- Windows: `pnpm` scripts of the Java API call `sh ./mvnw`; use WSL or Git Bash.
+
+### Not verified yet
+- Spring on AWS: Terraform and the deploy scripts are checked like the other backends (`terraform test`, the fake `aws` CLI), nothing ran on a real account, and the 60 s start-up grace period of the api service has not been tried with a JVM on 0.25 vCPU.
 
 ## 0.11.0
 

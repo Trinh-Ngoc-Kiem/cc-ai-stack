@@ -1,0 +1,10 @@
+# Error reporting. An empty SENTRY_DSN leaves it off. What is sent: the error with its message and the stack.
+sentry:
+  dsn: ${SENTRY_DSN:}
+  send-default-pii: false
+  # Breadcrumbs would carry queries, URLs and the like.
+  max-breadcrumbs: 0
+  # Invalid input is the caller's mistake, answered with 400: not an error of this application.
+  ignored-exceptions-for-type:
+    - org.springframework.web.bind.MethodArgumentNotValidException
+    - org.springframework.http.converter.HttpMessageNotReadableException

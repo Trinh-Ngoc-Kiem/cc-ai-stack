@@ -14,6 +14,7 @@ Only a starting point. Tools the project already uses win, and check the current
 | Nuxt (`nuxt.config.ts`) | Vitest + Vue Test Utils; `@nuxt/test-utils` only for components that rely on auto-imports or Nuxt runtime | Mock the API at network level | Playwright | `nuxt typecheck` (needs `vue-tsc`) |
 | Go | `go test` | `go test` + testcontainers | Playwright | `go vet` |
 | Java, Spring | JUnit 5 | Spring Boot Test + Testcontainers | Playwright | Compiler |
+| Java API in a pnpm monorepo (`apps/api/pom.xml` + `package.json`) | JUnit through the package scripts (`pnpm test`, JaCoCo threshold), Maven only through the wrapper (`sh ./mvnw`; the file is not executable), never a global install | `pnpm test:e2e` (`*IT` classes, failsafe) against the `_test` database that `pnpm db:up` starts, so no Testcontainers | Playwright | `pnpm typecheck` (compile), `pnpm lint` (Spotless) |
 | PHP, Laravel | PHPUnit or Pest | Laravel HTTP tests | Playwright or Dusk | PHPStan |
 | Ruby, Rails | RSpec or Minitest | Request specs | Playwright or Capybara | Sorbet if in use |
 | Expo, React Native (`apps/mobile/app.json`) | jest-expo + React Native Testing Library, not Vitest | Mock `fetch` in the screen tests; `expo export` proves the app bundles | Maestro on a simulator or device if needed; Playwright covers Expo web only, never the native app | `tsc --noEmit`, `expo-doctor` |

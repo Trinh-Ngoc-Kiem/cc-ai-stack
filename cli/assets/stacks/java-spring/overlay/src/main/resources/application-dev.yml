@@ -1,0 +1,4 @@
+# "pnpm dev": migrate on start so nobody has to remember "pnpm db:migrate".
+spring:
+  flyway:
+    enabled: true

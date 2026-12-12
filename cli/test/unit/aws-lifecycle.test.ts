@@ -101,6 +101,23 @@ describe('[C-ADD-01] add deploy aws-ecs', () => {
     }
   });
 
+  it('gives a Spring Boot project the 1024 MiB task and the Flyway commands, like one built for AWS from the start', async () => {
+    const spring = (change: (m: Manifest) => void): Manifest => {
+      const manifest = loadPreset('spring-next-pg', { name: 'demo', lang: 'en' }) as Manifest;
+      change(manifest);
+      return manifest;
+    };
+    const toAws = (m: Manifest) => { m.infra.target = 'aws-ecs'; m.infra.iac = 'terraform'; };
+    const root = await project({ manifest: spring(noTarget) });
+    expect(await addDeploy(root)).toBe(0);
+    const fresh = await project({ manifest: spring(toAws) });
+    for (const path of ['infra/terraform/modules/app/ecs.tf', 'infra/terraform/envs/dev/terraform.tfvars']) {
+      expect(read(root, path), path).toBe(read(fresh, path));
+    }
+    expect(read(root, 'infra/terraform/envs/dev/terraform.tfvars')).toMatch(/^api_memory\s+= 1024$/m);
+    expect(read(root, 'infra/terraform/modules/app/ecs.tf')).toContain('--spring.profiles.active=migrate');
+  });
+
   it('says it is enabled when the target is already AWS', async () => {
     const root = await project({ manifest: aws() });
     expect(await addDeploy(root)).toBe(0);

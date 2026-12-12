@@ -1,0 +1,21 @@
+{
+  "target": "apps/api",
+  "verbatim": [
+    "mvnw",
+    "mvnw.cmd"
+  ],
+  "package": {
+    "name": "api",
+    "private": true,
+    "scripts": {
+      "dev": "sh ./mvnw -q spring-boot:run -Dspring-boot.run.profiles=dev",
+      "start:prod": "java -jar target/app.jar",
+      "lint": "sh ./mvnw -q spotless:check",
+      "format": "sh ./mvnw -q spotless:apply",
+      "typecheck": "sh ./mvnw -q test-compile",
+      "test": "sh ./mvnw -q test jacoco:report jacoco:check",
+      "test:e2e": "sh ./mvnw -q test-compile failsafe:integration-test failsafe:verify",
+      "build": "sh ./mvnw -q -DskipTests package"
+    }
+  }
+}

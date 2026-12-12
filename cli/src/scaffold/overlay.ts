@@ -5,7 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { assetUrl, readAsset } from '../assets-dir';
 
 type Json = Record<string, unknown>;
-export type Pack = { target: string; remove?: string[]; package?: Json };
+export type Pack = {
+  target: string;
+  remove?: string[];
+  package?: Json;
+  /** Overlay files copied as they are: they hold text that looks like a placeholder, such as the Maven wrapper scripts. */
+  verbatim?: string[];
+};
 
 export const listFiles = (root: string, dir = root): string[] =>
   readdirSync(dir, { withFileTypes: true })
@@ -39,12 +45,13 @@ const fill = (text: string, values: Record<string, string>): string =>
   });
 
 /** Copies the files of one asset directory under "target", filling the placeholders. */
-function copyDirectory(source: string, target: string, values: Record<string, string>): void {
+function copyDirectory(source: string, target: string, values: Record<string, string>, verbatim: string[] = []): void {
   if (!existsSync(source)) return;
   for (const path of listFiles(source)) {
     const destination = join(target, toTargetPath(path));
     mkdirSync(dirname(destination), { recursive: true });
-    writeFileSync(destination, fill(readFileSync(join(source, path), 'utf8'), values));
+    const text = readFileSync(join(source, path), 'utf8');
+    writeFileSync(destination, verbatim.includes(path.split(sep).join('/')) ? text : fill(text, values));
   }
 }
 
@@ -60,7 +67,7 @@ export function applyPack(staging: string, name: string, values: Record<string, 
 
   for (const path of pack.remove ?? []) rmSync(join(target, path), { recursive: true, force: true });
 
-  copyDirectory(fileURLToPath(assetUrl(`stacks/${name}/overlay`)), target, values);
+  copyDirectory(fileURLToPath(assetUrl(`stacks/${name}/overlay`)), target, values, pack.verbatim);
 
   if (pack.package) {
     const file = join(target, 'package.json');

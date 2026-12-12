@@ -29,6 +29,7 @@ Khám phá yêu cầu → Kiến trúc & infra → Dựng base code → Backlog 
 | GitHub CLI `gh` (đã đăng nhập) | tạo repo, issue, PR |
 | Docker + Docker Compose | DB local, test, deploy (stack T1) |
 | [uv](https://docs.astral.sh/uv/) 0.13.13+ | Chỉ dự án FastAPI; `uv` tự tải Python |
+| JDK 25 (ví dụ [Temurin](https://adoptium.net/)) | Chỉ dự án Spring Boot; Maven đi kèm dự án (`mvnw`) |
 
 Chạy `npx cc-ai-stack doctor` để kiểm tra.
 
@@ -106,7 +107,7 @@ Target AWS (0.11.0) chưa chạy trên tài khoản AWS thật: hãy thử trên
 | `update [dir]` | Đưa file do tool quản lý lên version này, giữ chỗ bạn đã sửa. Cờ: `--dry-run`, `--yes`, `--no-branch` |
 | `remove` | Gỡ mọi thứ cc-ai-stack đã thêm (hỏi với file bạn đã sửa) |
 
-Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` và `nest-vue-pg` (`nest-react-pg` dùng Nuxt hoặc Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `nest-next-expo-pg` (`nest-next-pg` thêm app Expo ở `apps/mobile`), `nest-next-aws` (`nest-next-pg` deploy lên AWS ECS Fargate bằng Terraform).
+Preset: `nest-next-pg` (NestJS + Next.js + PostgreSQL/Prisma), `nest-react-pg` (NestJS + React/Vite + PostgreSQL/Prisma), `nest-nuxt-pg` và `nest-vue-pg` (`nest-react-pg` dùng Nuxt hoặc Vue + Vite), `fastapi-next-pg` (FastAPI + Next.js + PostgreSQL/SQLAlchemy), `spring-next-pg` (Spring Boot + Next.js + PostgreSQL/JPA + Flyway, cần JDK 25), `nest-next-expo-pg` (`nest-next-pg` thêm app Expo ở `apps/mobile`), `nest-next-aws` (`nest-next-pg` deploy lên AWS ECS Fargate bằng Terraform).
 
 ## Lệnh trong Claude Code (`/cc:*`)
 
@@ -194,7 +195,7 @@ Hiện chỉ T1 có overlay đã kiểm thử. Tài liệu tham chiếu cho T2 l
 
 | Mức | Ý nghĩa | Ví dụ |
 |---|---|---|
-| **T1** ★ | Overlay + preset đã kiểm thử, CI chạy thử scaffold hằng đêm | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose trên VPS (Caddy, GHCR, script deploy và rollback, workflow deploy trên GitHub Actions), AWS ECS Fargate + RDS bằng Terraform (workflow deploy OIDC, snapshot trước mỗi lần migrate, script rollback; đã kiểm chứng không cần tài khoản AWS, chưa chạy trên tài khoản thật), GitHub Actions, Expo (React Native) đi cùng web, có workflow build EAS chạy tay, Sentry (API, web và mobile) |
+| **T1** ★ | Overlay + preset đã kiểm thử, CI chạy thử scaffold hằng đêm | Python: FastAPI, PostgreSQL/SQLAlchemy + Alembic, pytest. Java 25: Spring Boot, PostgreSQL/JPA + Flyway, JUnit, Maven. TypeScript: NestJS, Next.js, React + Vite, Nuxt, Vue + Vite, PostgreSQL/Prisma, pnpm + Turborepo, Docker Compose trên VPS (Caddy, GHCR, script deploy và rollback, workflow deploy trên GitHub Actions), AWS ECS Fargate + RDS bằng Terraform (workflow deploy OIDC, snapshot trước mỗi lần migrate, script rollback; đã kiểm chứng không cần tài khoản AWS, chưa chạy trên tài khoản thật), GitHub Actions, Expo (React Native) đi cùng web, có workflow build EAS chạy tay, Sentry (API, web và mobile) |
 | **T2** (beta) | Có tài liệu tham chiếu cho skill; overlay đang làm | Go, Spring Boot, Fastify/Hono, Drizzle, AWS Lambda, Pulumi |
 | **T3** (AI dẫn dắt) | Chọn được; dựng bằng generator chính chủ | Django, ASP.NET Core, Laravel, Rails, Rust/Axum, Angular, SvelteKit, Flutter, Kubernetes, Cloud Run, Vercel, … |
 

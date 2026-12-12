@@ -41,6 +41,10 @@ jobs:
           - { name: nest-vue-pg, preset: nest-vue-pg }
           - { name: nest-nuxt-pg, preset: nest-nuxt-pg }
           - { name: fastapi-next-pg, preset: fastapi-next-pg }
+          - { name: spring-next-pg, preset: spring-next-pg }
+          # Not presets: Sentry in the Java api and the Vite web app, then CORS, Expo and Sentry next to Vue.
+          - { name: spring-vite-sentry, preset: spring-next-pg, observability: sentry, web: react-vite }
+          - { name: spring-vue-expo-sentry, preset: spring-next-pg, observability: sentry, web: vue-vite, mobile: expo }
           # Not presets: together they build every Sentry pack.
           - { name: nest-next-sentry, preset: nest-next-pg, observability: sentry }
           - { name: fastapi-vite-sentry, preset: fastapi-next-pg, observability: sentry, web: react-vite }
@@ -62,6 +66,12 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.13'
+      # Keep in step with "java" in cli/assets/stacks/versions.json.
+      - if: startsWith(matrix.preset, 'spring')
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the CLI
         run: pnpm install --frozen-lockfile && pnpm build
       - name: Generate and exercise the project
@@ -121,6 +131,8 @@ jobs:
           - { name: nest-next-aws, preset: nest-next-aws, tool: tofu }
           # Not a preset: the Python backend and the Vite web app, with Sentry for the optional secret.
           - { name: fastapi-vite-aws, preset: fastapi-next-pg, tool: terraform, web: react-vite, observability: sentry }
+          # Not a preset: the Java backend (1024 MiB for the api task) and the Vite web app.
+          - { name: spring-vite-aws, preset: spring-next-pg, tool: terraform, web: react-vite }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -132,6 +144,12 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.13'
+      # Keep in step with "java" in cli/assets/stacks/versions.json.
+      - if: startsWith(matrix.preset, 'spring')
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
       - if: matrix.tool == 'terraform'
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
@@ -183,7 +201,7 @@ jobs:
           bash "$GITHUB_WORKSPACE/ci/terraform-check.sh" "$PWD" "$TOOL"
       # A5c: the deploy and rollback scripts of the project against a fake aws CLI. Once is enough: the scripts do not depend on the tool.
       - name: Deploy scripts against a fake aws CLI
-        if: matrix.name == 'nest-next-aws' && matrix.tool == 'terraform'
+        if: (matrix.name == 'nest-next-aws' || matrix.name == 'spring-vite-aws') && matrix.tool == 'terraform'
         run: bash ci/aws-deploy-e2e.sh "$RUNNER_TEMP/app"
 
   # C-E2E-UPD and C-E2E-ADD: a project changed in place has to keep working like a fresh one.
@@ -257,7 +275,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [nest-next-pg, nest-nuxt-pg, fastapi-next-pg]
+        preset: [nest-next-pg, nest-nuxt-pg, fastapi-next-pg, spring-next-pg]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -269,6 +287,12 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.13'
+      # Keep in step with "java" in cli/assets/stacks/versions.json.
+      - if: startsWith(matrix.preset, 'spring')
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the CLI
         run: pnpm install --frozen-lockfile && pnpm build
       - name: Generate the project

@@ -8,6 +8,7 @@ import { remove } from '../../src/commands/remove';
 import { update, type UpdateOptions } from '../../src/commands/update';
 import { cliVersion } from '../../src/assets-dir';
 import { hashOf } from '../../src/fs/writer';
+import { loadPreset } from '../../src/presets';
 import { tempDir } from './helpers';
 import { asOlder, commit, git, gitEnv, has, managedOf, project, read, write } from './update-helpers';
 
@@ -429,5 +430,36 @@ describe('cc-ai-stack update of an adopted project', () => {
     expect(await run(root)).toBe(0);
     expect(JSON.parse(read(root, SETTINGS))).toEqual(JSON.parse(latest));
     expect(managedOf(root).json[SETTINGS].keys.find((e: { path: string[] }) => e.path[1] === 'cc@cc-ai-stack').value).toBe(true);
+  });
+});
+
+describe('cc-ai-stack update on a Spring Boot project', () => {
+  const POM = 'apps/api/pom.xml';
+  const CONTROLLER = 'apps/api/src/main/java/com/example/api/items/ItemController.java';
+  const DOCKERFILE = 'apps/api/Dockerfile';
+
+  it('[C-UPD-01] leaves the code the user changed alone and brings the Dockerfile up to date', async () => {
+    const root = await project({ manifest: loadPreset('spring-next-pg', { name: 'demo', lang: 'en' }) });
+    const latest = read(root, DOCKERFILE);
+    asOlder(root, DOCKERFILE, (c) => `${c}# old line\n`);
+    const pom = `${read(root, POM)}<!-- mine -->\n`;
+    const controller = `${read(root, CONTROLLER)}// mine\n`;
+    write(root, POM, pom);
+    write(root, CONTROLLER, controller);
+    commit(root);
+
+    expect(await run(root)).toBe(0);
+    expect(read(root, DOCKERFILE)).toBe(latest);
+    expect(read(root, POM)).toBe(pom);
+    expect(read(root, CONTROLLER)).toBe(controller);
+  });
+
+  it('keeps the Maven wrapper tracked: a changed script is merged, not overwritten silently', async () => {
+    const root = await project({ manifest: loadPreset('spring-next-pg', { name: 'demo', lang: 'en' }) });
+    const latest = read(root, 'apps/api/mvnw');
+    asOlder(root, 'apps/api/mvnw', (c) => `${c}# old\n`);
+    commit(root);
+    expect(await run(root)).toBe(0);
+    expect(read(root, 'apps/api/mvnw')).toBe(latest);
   });
 });

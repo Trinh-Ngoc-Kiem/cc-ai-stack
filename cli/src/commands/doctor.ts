@@ -17,7 +17,7 @@ export const execRunner: Runner = async (command, args) => {
   return { ok: result.exitCode === 0, output: String(result.stdout ?? '') };
 };
 
-export const versionOf = (output: string): string => output.match(/\d+\.\d+(\.\d+)?/)?.[0] ?? '';
+export const versionOf = (output: string): string => output.match(/\d+(?:\.\d+)*/)?.[0] ?? '';
 
 export const atLeast = (version: string, minimum: string): boolean =>
   version.localeCompare(minimum, 'en', { numeric: true }) >= 0;
@@ -28,6 +28,8 @@ const PACKAGE_MANAGER_HINTS: Record<string, string> = {
   yarn: 'corepack enable yarn',
   bun: 'https://bun.sh',
 };
+
+export const JDK_HINT = 'https://adoptium.net/temurin/releases/?version=25 (a JDK, not only a JRE)';
 
 const TERRAFORM_HINT = 'Terraform >= 1.11 (https://developer.hashicorp.com/terraform/install) or OpenTofu (https://opentofu.org/docs/intro/install/)';
 
@@ -87,6 +89,14 @@ export async function runDoctor(options: {
         ? { ...uv, ok: false, required: false, hint: `uv ${uv.detail} is older than ${minimum}: uv self update` }
         : uv,
     );
+  }
+
+  // Maven comes with the project (the wrapper downloads it); the JDK has to be installed. A JRE has no javac.
+  if (manifest?.backend.framework === 'spring-boot') {
+    const minimum = versions().java!;
+    const javac = await probe('java', 'javac -version', true, `JDK ${minimum}+: ${JDK_HINT}`);
+    const current = javac.ok && atLeast(javac.detail, minimum);
+    checks.push(javac.ok && !current ? { ...javac, ok: false, hint: `JDK ${javac.detail} is older than ${minimum}: ${JDK_HINT}` } : javac);
   }
 
   // Only to run the app on this computer: a phone with Expo Go needs neither.
