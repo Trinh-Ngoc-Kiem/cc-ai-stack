@@ -188,6 +188,38 @@ describe('Gin generated project', () => {
   });
 });
 
+describe('[C-DEP-03] the runbook explains goose only for Gin', () => {
+  it.each([['vps-compose', 'none'], ['aws-ecs', 'terraform']])('has the goose paragraph on %s, and not in a Spring project', async (target, iac) => {
+    const setup = (m: Manifest) => { m.infra.target = target; m.infra.iac = iac as Manifest['infra']['iac']; };
+    const { root } = await scaffolded(setup);
+    const runbook = read(root, 'docs/runbook-deploy.md');
+    expect(runbook).toMatch(/^- goose \(Gin\):.*NO TRANSACTION/m);
+    expect(runbook).not.toContain('{{');
+    expect(runbook).toMatch(/Flyway \(Spring Boot\)[^\n]*\n- goose/);
+    const spring = tempDir();
+    const manifest = loadPreset('spring-next-pg', { name: 'demo', lang: 'en' });
+    setup(manifest);
+    writeFiles(spring, projectFiles(manifest));
+    await runScaffold(spring, manifest, async (step, cwd) => {
+      mkdirSync(join(cwd, step.app), { recursive: true });
+      writeFileSync(join(cwd, step.app, 'package.json'), '{"name":"g","scripts":{}}');
+    });
+    expect(read(spring, 'docs/runbook-deploy.md')).not.toContain('goose');
+  });
+
+  it('is translated', async () => {
+    const root = tempDir();
+    const manifest = preset((m) => { m.ai.lang = 'vi'; });
+    writeFiles(root, projectFiles(manifest));
+    await runScaffold(root, manifest, async (step, cwd) => {
+      if (step.command === 'go') return;
+      mkdirSync(join(cwd, step.app), { recursive: true });
+      writeFileSync(join(cwd, step.app, 'package.json'), '{"name":"g","scripts":{}}');
+    });
+    expect(read(root, 'docs/runbook-deploy.md')).toMatch(/^- goose \(Gin\):.*Migration chỉ đi tới/m);
+  });
+});
+
 describe('[C-TF-01] Gin on AWS', () => {
   it('gives the api task 512 MiB and runs the api and the migration as two commands of the same image', async () => {
     const { root } = await scaffolded((m) => { m.infra.target = 'aws-ecs'; m.infra.iac = 'terraform'; });
