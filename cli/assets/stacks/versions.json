@@ -6,7 +6,7 @@
   "create-vite": "9.4.0",
   "create-vue": "3.24.0",
   "eas-cli": "28.2.0",
-  "expo-template-default": "58.0.38",
+  "expo-template-default": "58.0.39",
   "opentofu": "1.13.11",
   "pnpm": "12.23.0",
   "terraform": "1.17.3",

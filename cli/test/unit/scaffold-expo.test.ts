@@ -59,7 +59,7 @@ describe('[C-PL-02] plan with Expo', () => {
     expect(plan.packs.indexOf('ts-expo')).toBe(plan.packs.indexOf('web-common') + 1);
     const step = plan.steps.find((s) => s.app === 'mobile')!;
     expect(step.args).toContain('create-expo-app@5.0.0');
-    expect(step.args).toContain('expo-template-default@58.0.38');
+    expect(step.args).toContain('expo-template-default@58.0.39');
   });
 
   it('supports FastAPI with Vite and Expo', () => {
